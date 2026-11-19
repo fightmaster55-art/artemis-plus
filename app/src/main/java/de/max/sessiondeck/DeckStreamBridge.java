@@ -166,6 +166,11 @@ public final class DeckStreamBridge implements ComputerManagerListener {
                 case "hosts.add":   addHost(r, reply, parseAddress(r.args.optString("address", null))); break;
                 case "hosts.pair":  pair(r, reply, uuidArg(r.args)); break;
                 case "apps.list":   listApps(r, reply, uuidArg(r.args)); break;
+                case "apps.quit":   quit(r, reply, uuidArg(r.args)); break;
+                case "settings.open":
+                    act.startActivity(new Intent(act, com.limelight.preferences.StreamSettings.class));
+                    send(reply, ok(r.reqId, new JSONObject()));
+                    break;
                 case "stream.start": start(r, reply, uuidArg(r.args), r.args.optInt("appId", -1), modeArg(r.args)); break;
                 default:            send(reply, error(r.reqId, "BAD_ARGS", "unknown method " + r.method));
             }
@@ -266,6 +271,27 @@ public final class DeckStreamBridge implements ComputerManagerListener {
                 out = ok(r.reqId, a);
             } catch (Exception e) {
                 LimeLog.warning("deck apps: " + e);
+                out = error(r.reqId, "INTERNAL", String.valueOf(e.getMessage()));
+            }
+            final String res = out;
+            act.runOnUiThread(() -> send(reply, res));
+        });
+    }
+
+    // ends the running app on the PC, like "Quit" in Artemis' app list
+    void quit(Request r, JavaScriptReplyProxy reply, String uuid) {
+        final ComputerDetails d = ready(r, reply, uuid);
+        if (d == null) return;
+        final ComputerManagerService.ComputerManagerBinder b = binder;
+        io.execute(() -> {
+            String out;
+            try {
+                NvHTTP http = new NvHTTP(ServerHelper.getCurrentAddressFromComputer(d), d.httpsPort, b.getUniqueId(),
+                        d.serverCert, PlatformBinding.getCryptoProvider(act));
+                out = http.quitApp() ? ok(r.reqId, new JSONObject()) : error(r.reqId, "INTERNAL", "the PC refused to quit the app");
+                b.invalidateStateForComputer(uuid);
+            } catch (Exception e) {
+                LimeLog.warning("deck quit: " + e);
                 out = error(r.reqId, "INTERNAL", String.valueOf(e.getMessage()));
             }
             final String res = out;
