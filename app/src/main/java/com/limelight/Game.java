@@ -4248,6 +4248,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         finish();
     }
 
+    // deck: quit without Artemis' yes/no dialog; the Deck menu confirms with a second tap
+    public void deckQuit() {
+        quitOnStop = true;
+        finish();
+    }
+
     public void quit() {
         Context context;
         if (isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null) {

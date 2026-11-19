@@ -87,7 +87,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         l.add(new Item("Beenden", true, () -> {
             long now = System.currentTimeMillis();
             if (now - quitAsk > 4000) { quitAsk = now; android.widget.Toast.makeText(game, "Nochmal tippen: App auf dem PC beenden", android.widget.Toast.LENGTH_SHORT).show(); return; }
-            hideMenu(); game.quit();
+            hideMenu(); game.deckQuit();
         }));
         return l;
     }
