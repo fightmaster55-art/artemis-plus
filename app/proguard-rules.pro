@@ -46,3 +46,5 @@
 # MPAndroidChart
 -keep class com.github.mikephil.charting.** { *; }
 -dontwarn com.github.mikephil.charting.**
+# deck: keep the Deck activity (and later its JS bridge) intact
+-keep class de.max.sessiondeck.** { *; }

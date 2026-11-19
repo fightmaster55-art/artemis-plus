@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- deck: theme of the Deck WebView activity, same as the old Deck APK -->
+    <style name="Deck" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#11111b</item>
+        <item name="android:statusBarColor">#11111b</item>
+        <item name="android:navigationBarColor">#11111b</item>
+    </style>
+</resources>

@@ -46,4 +46,4 @@ app/.externalNativeBuild/
 .cxx/
 
 # agent files
-AGENTS.md
+AGENTS.md/out
