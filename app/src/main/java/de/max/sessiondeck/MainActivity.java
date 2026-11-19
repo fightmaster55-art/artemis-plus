@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     ValueCallback<Uri[]> fileCallback;
     PermissionRequest micRequest;
     WebView reader;                          // invisible WebView that reads a shared link on the phone
+    DeckStreamBridge stream;                 // PCs and streams for the Deck page (Artemis)
     static final Pattern LINK = Pattern.compile("https?://\\S+");
     // Reddit post plus comments when it is one, else the main text; title and URL first; plus up to 6 images
     // (Reddit: its image hosts; elsewhere >= 300 px), video posters first, and the video's stream link; open shadow roots included
@@ -110,6 +111,9 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        // before the first load: the listener only applies to pages loaded after it
+        stream = new DeckStreamBridge(this);
+        if (!stream.attach(web, ORIGIN)) stream = null;
         if (!handle(getIntent())) web.loadUrl(ORIGIN + "/");
     }
 
@@ -263,5 +267,18 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         CookieManager.getInstance().flush();
+        if (stream != null) stream.pause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (stream != null) stream.resume();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (stream != null) stream.destroy();
+        super.onDestroy();
     }
 }
