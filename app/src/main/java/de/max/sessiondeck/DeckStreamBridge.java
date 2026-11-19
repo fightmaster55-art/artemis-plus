@@ -166,6 +166,18 @@ public final class DeckStreamBridge implements ComputerManagerListener {
                 case "hosts.add":   addHost(r, reply, parseAddress(r.args.optString("address", null))); break;
                 case "hosts.pair":  pair(r, reply, uuidArg(r.args)); break;
                 case "apps.list":   listApps(r, reply, uuidArg(r.args)); break;
+                case "menu.get":
+                    // builtin: the factory defaults, for "Auf Standard zurück"
+                    send(reply, ok(r.reqId, (r.args.optBoolean("builtin") ? DeckMenuConfig.defaults()
+                            : DeckMenuConfig.load(act, DeckMenuConfig.keyArg(r.args))).toJson()));
+                    break;
+                case "menu.set": {
+                    String key = DeckMenuConfig.keyArg(r.args);
+                    DeckMenuConfig c = DeckMenuConfig.parse(r.args.optJSONObject("config"));
+                    DeckMenuConfig.save(act, key, c);
+                    send(reply, ok(r.reqId, c.toJson()));
+                    break;
+                }
                 case "apps.quit":   quit(r, reply, uuidArg(r.args)); break;
                 case "settings.open":
                     act.startActivity(new Intent(act, com.limelight.preferences.StreamSettings.class));

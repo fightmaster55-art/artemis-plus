@@ -17,7 +17,6 @@ import com.limelight.Game;
 import com.limelight.GameMenu;
 import com.limelight.R;
 import com.limelight.binding.input.GameInputDevice;
-import com.limelight.binding.input.KeyboardTranslator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,42 +69,38 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
     // close first, then act: actions like PiP or the keyboard need the stream view in front again
     Runnable closing(Runnable r) { return () -> { hideMenu(); r.run(); }; }
 
-    short[] keys(int... k) { short[] s = new short[k.length]; for (int i = 0; i < k.length; i++) s[i] = (short) k[i]; return s; }
 
     List<Item> mainItems() {
+        // per PC, else the Deck-wide default; edited in the Deck's Streamen sheet
+        DeckMenuConfig cfg = DeckMenuConfig.load(game, game.getIntent().getStringExtra(Game.EXTRA_PC_UUID));
         List<Item> l = new ArrayList<>();
-        l.add(new Item("Deck", false, closing(this::toDeck)));
-        l.add(new Item("Bild im Bild", false, closing(game::deckEnterPip)));
-        l.add(new Item("Tastatur", false, closing(game::toggleKeyboard)));
-        l.add(new Item("Tastenkombis", false, () -> showPage("Tastenkombis", comboItems(), true)));
-        if (game.allowChangeMouseMode) l.add(new Item("Maus-Modus", false, () -> showPage("Maus-Modus", mouseItems(), true)));
-        l.add(new Item("Statistik", false, closing(game::toggleHUD)));
-        // settings apply from the next start; the stream stays in PiP meanwhile
-        l.add(new Item("Einstellungen", false, closing(() -> { toDeck(); openSettings(); })));
-        l.add(new Item("Mehr …", false, closing(() -> artemis.showMenu(device))));
-        l.add(new Item("Trennen", false, closing(game::disconnect)));
-        l.add(new Item("Beenden", true, () -> {
-            long now = System.currentTimeMillis();
-            if (now - quitAsk > 4000) { quitAsk = now; android.widget.Toast.makeText(game, "Nochmal tippen: App auf dem PC beenden", android.widget.Toast.LENGTH_SHORT).show(); return; }
-            hideMenu(); game.deckQuit();
-        }));
+        for (String id : cfg.visible) {
+            switch (id) {
+                case "deck":       l.add(new Item("Deck", false, closing(this::toDeck))); break;
+                case "pip":        l.add(new Item("Bild im Bild", false, closing(game::deckEnterPip))); break;
+                case "keyboard":   l.add(new Item("Tastatur", false, closing(game::toggleKeyboard))); break;
+                case "combos":     l.add(new Item("Tastenkombis", false, () -> showPage("Tastenkombis", comboItems(cfg), true))); break;
+                case "mouse":      if (game.allowChangeMouseMode) l.add(new Item("Maus-Modus", false, () -> showPage("Maus-Modus", mouseItems(), true))); break;
+                case "stats":      l.add(new Item("Statistik", false, closing(game::toggleHUD))); break;
+                // settings apply from the next start; the stream stays in PiP meanwhile
+                case "settings":   l.add(new Item("Einstellungen", false, closing(() -> { toDeck(); openSettings(); }))); break;
+                case "more":       l.add(new Item("Mehr …", false, closing(() -> artemis.showMenu(device)))); break;
+                case "disconnect": l.add(new Item("Trennen", false, closing(game::disconnect))); break;
+                case "quit":       l.add(new Item("Beenden", true, () -> {
+                    long now = System.currentTimeMillis();
+                    if (now - quitAsk > 4000) { quitAsk = now; android.widget.Toast.makeText(game, "Nochmal tippen: App auf dem PC beenden", android.widget.Toast.LENGTH_SHORT).show(); return; }
+                    hideMenu(); game.deckQuit();
+                })); break;
+            }
+        }
         return l;
     }
 
-    List<Item> comboItems() {
+    List<Item> comboItems(DeckMenuConfig cfg) {
         List<Item> l = new ArrayList<>();
-        l.add(combo("Win", KeyboardTranslator.VK_LWIN));
-        l.add(combo("Alt+Tab", KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_TAB));
-        l.add(combo("Alt+F4", KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_F4));
-        l.add(combo("Esc", KeyboardTranslator.VK_ESCAPE));
-        l.add(combo("Win+D", KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_D));
-        l.add(combo("Task-Manager", KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_ESCAPE));
-        l.add(combo("Strg+C", KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_C));
-        l.add(combo("Strg+V", KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_V));
+        for (DeckMenuConfig.Combo c : cfg.combos) { final short[] s = c.codes(); l.add(new Item(c.label, false, closing(() -> game.sendKeys(s)))); }
         return l;
     }
-
-    Item combo(String label, int... k) { final short[] s = keys(k); return new Item(label, false, closing(() -> game.sendKeys(s))); }
 
     List<Item> mouseItems() {
         List<Item> l = new ArrayList<>();
