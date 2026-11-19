@@ -76,6 +76,13 @@ public class DeckStreamBridgeTest {
     }
 
     @Test
+    public void modeOnlyFullForNow() throws Exception {
+        assertEquals("FULL", DeckStreamBridge.modeArg(new JSONObject()));
+        assertEquals("FULL", DeckStreamBridge.modeArg(new JSONObject().put("mode", "FULL")));
+        try { DeckStreamBridge.modeArg(new JSONObject().put("mode", "PIP")); fail(); } catch (DeckStreamBridge.BadArgs expected) { }
+    }
+
+    @Test
     public void hostJsonMapsServerAndPairing() throws Exception {
         ComputerDetails d = new ComputerDetails();
         d.uuid = "47E5AF13-E775-AD00-6B98-0B2D5713A041";

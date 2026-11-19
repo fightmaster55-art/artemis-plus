@@ -18,6 +18,8 @@ import com.limelight.binding.PlatformBinding;
 import com.limelight.computers.ComputerManagerListener;
 import com.limelight.computers.ComputerManagerService;
 import com.limelight.nvstream.http.ComputerDetails;
+import com.limelight.nvstream.http.NvApp;
+import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.nvstream.http.PairingManager.PairState;
@@ -44,6 +46,7 @@ public final class DeckStreamBridge implements ComputerManagerListener {
 
     final Activity act;
     final Map<String, ComputerDetails> hosts = new ConcurrentHashMap<>();   // by uuid, filled by the polling service
+    final Map<String, java.util.List<NvApp>> apps = new ConcurrentHashMap<>(); // by PC uuid, from the last apps.list
     final ExecutorService io = Executors.newCachedThreadPool();               // add and pair block on the network
     volatile ComputerManagerService.ComputerManagerBinder binder;
     volatile JavaScriptReplyProxy page;                                      // main frame of the Deck page, for pushes
@@ -142,6 +145,13 @@ public final class DeckStreamBridge implements ComputerManagerListener {
         return uuid;
     }
 
+    static String modeArg(JSONObject args) throws BadArgs {
+        String m = args.optString("mode", "FULL");
+        // SPLIT and SPLIT_TB come with task 11
+        if (!m.equals("FULL")) throw new BadArgs("mode must be FULL");
+        return m;
+    }
+
     void onMessage(String raw, JavaScriptReplyProxy reply) {
         Request r;
         try { r = parse(raw); }
@@ -155,6 +165,8 @@ public final class DeckStreamBridge implements ComputerManagerListener {
                     break;
                 case "hosts.add":   addHost(r, reply, parseAddress(r.args.optString("address", null))); break;
                 case "hosts.pair":  pair(r, reply, uuidArg(r.args)); break;
+                case "apps.list":   listApps(r, reply, uuidArg(r.args)); break;
+                case "stream.start": start(r, reply, uuidArg(r.args), r.args.optInt("appId", -1), modeArg(r.args)); break;
                 default:            send(reply, error(r.reqId, "BAD_ARGS", "unknown method " + r.method));
             }
         } catch (BadArgs e) {
@@ -222,6 +234,57 @@ public final class DeckStreamBridge implements ComputerManagerListener {
                 updatePolling();
             });
         });
+    }
+
+    /** Paired and online PC, else null after sending the error. */
+    ComputerDetails ready(Request r, JavaScriptReplyProxy reply, String uuid) {
+        final ComputerManagerService.ComputerManagerBinder b = binder;
+        if (b == null) { send(reply, error(r.reqId, "INTERNAL", "PC service not ready yet")); return null; }
+        ComputerDetails d = b.getComputer(uuid);
+        if (d == null) { send(reply, error(r.reqId, "UNKNOWN_HOST", "no PC with this uuid")); return null; }
+        if (d.state != ComputerDetails.State.ONLINE || d.activeAddress == null) { send(reply, error(r.reqId, "HOST_OFFLINE", d.name + " is offline")); return null; }
+        if (d.pairState != PairState.PAIRED) { send(reply, error(r.reqId, "NOT_PAIRED", d.name + " is not paired")); return null; }
+        return d;
+    }
+
+    void listApps(Request r, JavaScriptReplyProxy reply, String uuid) {
+        final ComputerDetails d = ready(r, reply, uuid);
+        if (d == null) return;
+        final ComputerManagerService.ComputerManagerBinder b = binder;
+        io.execute(() -> {
+            String out;
+            try {
+                NvHTTP http = new NvHTTP(ServerHelper.getCurrentAddressFromComputer(d), d.httpsPort, b.getUniqueId(),
+                        d.serverCert, PlatformBinding.getCryptoProvider(act));
+                java.util.List<NvApp> list = http.getAppList();
+                apps.put(uuid, list);
+                JSONArray a = new JSONArray();
+                for (NvApp app : list) {
+                    a.put(new JSONObject().put("id", app.getAppId()).put("name", app.getAppName())
+                            .put("isHdrSupported", app.isHdrSupported()).put("isRunning", app.getAppId() == d.runningGameId));
+                }
+                out = ok(r.reqId, a);
+            } catch (Exception e) {
+                LimeLog.warning("deck apps: " + e);
+                out = error(r.reqId, "INTERNAL", String.valueOf(e.getMessage()));
+            }
+            final String res = out;
+            act.runOnUiThread(() -> send(reply, res));
+        });
+    }
+
+    void start(Request r, JavaScriptReplyProxy reply, String uuid, int appId, String mode) {
+        final ComputerDetails d = ready(r, reply, uuid);
+        if (d == null) return;
+        NvApp app = null;
+        java.util.List<NvApp> list = apps.get(uuid);
+        if (list != null) for (NvApp a : list) if (a.getAppId() == appId) app = a;
+        if (app == null) { send(reply, error(r.reqId, "BAD_ARGS", "unknown appId, call apps.list first")); return; }
+        // same choice as a tap in Artemis' app list: virtual display when set and the PC can do it
+        PreferenceConfiguration prefs = PreferenceConfiguration.readPreferences(act);
+        boolean vDisplay = prefs.useVirtualDisplay && d.vDisplaySupported && d.vDisplayDriverReady;
+        act.startActivity(ServerHelper.createStartIntent(act, app, d, binder, vDisplay));
+        send(reply, ok(r.reqId, new JSONObject()));
     }
 
     // ---- JSON ----
