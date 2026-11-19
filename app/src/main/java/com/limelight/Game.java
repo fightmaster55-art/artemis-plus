@@ -878,7 +878,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
         });
 
-        gameMenuCallbacks = new GameMenu(this);
+        gameMenuCallbacks = new de.max.sessiondeck.DeckMenu(this); // deck: Deck-style Back menu, GameMenu stays under "Mehr"
 
         floatingMenuButton = findViewById(R.id.floatingMenuButton);
         updateFloatingButtonVisibility(prefConfig.enableBackMenu && prefConfig.enableFloatingButton);
@@ -4205,6 +4205,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Always exit zoom mode if mouse mode has changed
         isPanZoomMode = false;
         updateZoomButtonAppearance();
+    }
+
+    // deck: PiP on request from the Deck menu, also when Artemis' auto-PiP setting is off
+    public void deckEnterPip() {
+        if (isInPictureInPictureMode() || isOnExternalDisplay()) return;
+        try { enterPictureInPictureMode(getPictureInPictureParams(false)); } catch (Exception e) { e.printStackTrace(); }
+    }
+
+    // deck: mouse mode chosen in the Deck menu, same effect as Artemis' mouse mode dialog
+    public void deckApplyMouseMode(int mode) {
+        applyMouseMode(mode);
+        if (prefConfig.rememberMouseMode) {
+            ProfilesManager.getInstance().getOverlayingSharedPreferences(this).edit()
+                    .putString("mouse_mode_list", String.valueOf(mode)).apply();
+        }
     }
 
     public void toggleHUD() {

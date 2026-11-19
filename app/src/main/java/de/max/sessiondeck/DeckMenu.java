@@ -1,0 +1,224 @@
+package de.max.sessiondeck;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.GridLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.limelight.Game;
+import com.limelight.GameMenu;
+import com.limelight.R;
+import com.limelight.binding.input.GameInputDevice;
+import com.limelight.binding.input.KeyboardTranslator;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The stream's Back menu in Deck style, in place of Artemis' list dialog (GameMenu).
+ * A panel over the stream inside the Game window; Back again or a tap beside it closes it.
+ * Everything we do not show ourselves stays reachable under "Mehr" (the original GameMenu).
+ */
+public final class DeckMenu implements Game.GameMenuCallbacks {
+    // Deck palette (Catppuccin Mocha, same as the web Deck)
+    static final int BASE = 0xff1e1e2e, S0 = 0xff313244, S1 = 0xff45475a,
+            TEXT = 0xffcdd6f4, SUB = 0xffa6adc8, MAUVE = 0xffcba6f7, RED = 0xfff38ba8;
+
+    static final class Item {
+        final String label; final boolean danger; final Runnable run;
+        Item(String label, boolean danger, Runnable run) { this.label = label; this.danger = danger; this.run = run; }
+    }
+
+    final Game game;
+    final GameMenu artemis;   // "Mehr": the original menu with everything else
+    FrameLayout overlay;
+    GameInputDevice device;
+    long quitAsk;             // second tap on "Beenden" within 4 s confirms
+
+    public DeckMenu(Game game) {
+        this.game = game;
+        this.artemis = new GameMenu(game);
+    }
+
+    int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, game.getResources().getDisplayMetrics())); }
+
+    @Override
+    public void showMenu(GameInputDevice device) {
+        if (isMenuOpen()) { hideMenu(); return; }   // Back again closes
+        this.device = device;
+        showPage("Stream", mainItems(), false);
+    }
+
+    @Override
+    public void hideMenu() {
+        if (overlay != null) ((ViewGroup) overlay.getParent()).removeView(overlay);
+        overlay = null;
+        artemis.hideMenu();
+    }
+
+    @Override
+    public boolean isMenuOpen() { return overlay != null || artemis.isMenuOpen(); }
+
+    // close first, then act: actions like PiP or the keyboard need the stream view in front again
+    Runnable closing(Runnable r) { return () -> { hideMenu(); r.run(); }; }
+
+    short[] keys(int... k) { short[] s = new short[k.length]; for (int i = 0; i < k.length; i++) s[i] = (short) k[i]; return s; }
+
+    List<Item> mainItems() {
+        List<Item> l = new ArrayList<>();
+        l.add(new Item("Deck", false, closing(this::toDeck)));
+        l.add(new Item("Bild im Bild", false, closing(game::deckEnterPip)));
+        l.add(new Item("Tastatur", false, closing(game::toggleKeyboard)));
+        l.add(new Item("Tastenkombis", false, () -> showPage("Tastenkombis", comboItems(), true)));
+        if (game.allowChangeMouseMode) l.add(new Item("Maus-Modus", false, () -> showPage("Maus-Modus", mouseItems(), true)));
+        l.add(new Item("Statistik", false, closing(game::toggleHUD)));
+        // settings apply from the next start; the stream stays in PiP meanwhile
+        l.add(new Item("Einstellungen", false, closing(() -> { toDeck(); openSettings(); })));
+        l.add(new Item("Mehr …", false, closing(() -> artemis.showMenu(device))));
+        l.add(new Item("Trennen", false, closing(game::disconnect)));
+        l.add(new Item("Beenden", true, () -> {
+            long now = System.currentTimeMillis();
+            if (now - quitAsk > 4000) { quitAsk = now; android.widget.Toast.makeText(game, "Nochmal tippen: App auf dem PC beenden", android.widget.Toast.LENGTH_SHORT).show(); return; }
+            hideMenu(); game.quit();
+        }));
+        return l;
+    }
+
+    List<Item> comboItems() {
+        List<Item> l = new ArrayList<>();
+        l.add(combo("Win", KeyboardTranslator.VK_LWIN));
+        l.add(combo("Alt+Tab", KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_TAB));
+        l.add(combo("Alt+F4", KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_F4));
+        l.add(combo("Esc", KeyboardTranslator.VK_ESCAPE));
+        l.add(combo("Win+D", KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_D));
+        l.add(combo("Task-Manager", KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_ESCAPE));
+        l.add(combo("Strg+C", KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_C));
+        l.add(combo("Strg+V", KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_V));
+        return l;
+    }
+
+    Item combo(String label, int... k) { final short[] s = keys(k); return new Item(label, false, closing(() -> game.sendKeys(s))); }
+
+    List<Item> mouseItems() {
+        List<Item> l = new ArrayList<>();
+        String[] names = game.getResources().getStringArray(R.array.mouse_mode_names);
+        for (int i = 0; i < names.length; i++) { final int m = i; l.add(new Item(names[i], false, closing(() -> game.deckApplyMouseMode(m)))); }
+        return l;
+    }
+
+    // "Deck": the stream keeps running in PiP (Artemis ends it when the window disappears), the Deck comes to the front
+    void toDeck() {
+        game.deckEnterPip();
+        game.startActivity(new Intent(game, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+    }
+
+    void openSettings() {
+        game.startActivity(new Intent(game, com.limelight.preferences.StreamSettings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    void showPage(String title, List<Item> items, boolean sub) {
+        if (overlay != null) ((ViewGroup) overlay.getParent()).removeView(overlay);
+        overlay = new FrameLayout(game);
+        overlay.setBackgroundColor(0x99000000);
+        overlay.setClickable(true);                       // touches never reach the stream below
+        overlay.setOnClickListener(v -> hideMenu());
+
+        LinearLayout panel = new LinearLayout(game);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(16), dp(14), dp(16), dp(16));
+        panel.setClickable(true);                         // a tap on the panel itself does not close
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(BASE);
+        float r = dp(20);
+        bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        bg.setStroke(dp(1), S0);
+        panel.setBackground(bg);
+
+        LinearLayout head = new LinearLayout(game);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        if (sub) head.addView(chip("‹", () -> showPage("Stream", mainItems(), false), dp(44)));
+        TextView t = new TextView(game);
+        t.setText(title);
+        t.setTextColor(TEXT);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(sub ? dp(10) : 0, 0, 0, 0);
+        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        head.addView(chip("✕", this::hideMenu, dp(44)));
+        panel.addView(head);
+
+        GridLayout grid = new GridLayout(game);
+        int cols = Math.max(2, Math.min(5, (Math.min(game.getResources().getDisplayMetrics().widthPixels, dp(600)) - dp(32)) / dp(120)));
+        grid.setColumnCount(cols);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        glp.topMargin = dp(10);
+        panel.addView(grid, glp);
+        View first = null;
+        for (Item it : items) {
+            TextView b = tile(it);
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
+            lp.width = 0;
+            lp.height = dp(48);
+            lp.setMargins(dp(3), dp(3), dp(3), dp(3));
+            grid.addView(b, lp);
+            if (first == null) first = b;
+        }
+
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(Math.min(game.getResources().getDisplayMetrics().widthPixels, dp(600)),
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        overlay.addView(panel, plp);
+        game.addContentView(overlay, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (first != null) first.requestFocus();   // gamepad / D-pad can navigate right away
+        if (!sub) { panel.setTranslationY(dp(40)); panel.setAlpha(0f); panel.animate().translationY(0).alpha(1f).setDuration(180).start(); }
+    }
+
+    TextView tile(Item it) {
+        TextView b = new TextView(game);
+        b.setText(it.label);
+        b.setGravity(Gravity.CENTER);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        b.setTextColor(it.danger ? RED : TEXT);
+        b.setMaxLines(1);
+        b.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        b.setPadding(dp(8), 0, dp(8), 0);
+        b.setBackground(tileBg(it.danger));
+        b.setFocusable(true);
+        b.setClickable(true);
+        b.setOnClickListener(v -> it.run.run());
+        return b;
+    }
+
+    android.graphics.drawable.StateListDrawable tileBg(boolean danger) {
+        android.graphics.drawable.StateListDrawable s = new android.graphics.drawable.StateListDrawable();
+        s.addState(new int[]{android.R.attr.state_pressed}, round(S1, danger ? RED : S1));
+        s.addState(new int[]{android.R.attr.state_focused}, round(S0, MAUVE));
+        s.addState(new int[]{}, round(danger ? 0x22f38ba8 : S0, danger ? 0x55f38ba8 : Color.TRANSPARENT));
+        return s;
+    }
+
+    GradientDrawable round(int fill, int stroke) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(dp(12));
+        d.setStroke(dp(1), stroke);
+        return d;
+    }
+
+    TextView chip(String label, Runnable run, int size) {
+        TextView c = tile(new Item(label, false, run));
+        c.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        c.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        c.setBackground(tileBg(false));
+        c.setTextColor(SUB);
+        return c;
+    }
+}
