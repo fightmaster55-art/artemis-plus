@@ -29,8 +29,8 @@ import java.io.InputStream;
 
 // The whole deck in a WebView, plus share target and the way back from the browser login.
 public class MainActivity extends Activity {
-    static final String ORIGIN = "https://hub.wyvern-hue.ts.net";
-    static final String HOST = "hub.wyvern-hue.ts.net";
+    static final String ORIGIN = "https://homeass.net";
+    static final String HOST = "homeass.net";
     static final int MAX_IMAGE = 15 << 20;   // same cap as the server
     static final int REQ_FILE = 1, REQ_MIC = 2;
 
