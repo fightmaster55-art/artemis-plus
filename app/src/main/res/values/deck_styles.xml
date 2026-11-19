@@ -6,4 +6,36 @@
         <item name="android:statusBarColor">#11111b</item>
         <item name="android:navigationBarColor">#11111b</item>
     </style>
+
+    <!-- deck: Artemis' stream settings in Deck colors (Catppuccin Mocha) -->
+    <style name="DeckSettings" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/deck_crust</item>
+        <item name="android:colorBackground">@color/deck_crust</item>
+        <item name="android:statusBarColor">@color/deck_crust</item>
+        <item name="android:navigationBarColor">@color/deck_crust</item>
+        <item name="android:textColorPrimary">@color/deck_text</item>
+        <item name="android:textColorSecondary">@color/deck_sub</item>
+        <item name="colorPrimary">@color/deck_base</item>
+        <item name="colorPrimaryDark">@color/deck_crust</item>
+        <item name="colorAccent">@color/deck_mauve</item>
+        <item name="colorControlActivated">@color/deck_mauve</item>
+        <item name="colorControlNormal">@color/deck_sub</item>
+        <item name="android:listDivider">@color/deck_s0</item>
+        <item name="alertDialogTheme">@style/DeckDialog</item>
+        <item name="android:alertDialogTheme">@style/DeckDialog</item>
+    </style>
+    <style name="DeckDialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/deck_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/deck_text</item>
+        <item name="android:textColorSecondary">@color/deck_sub</item>
+        <item name="colorAccent">@color/deck_mauve</item>
+        <item name="colorControlActivated">@color/deck_mauve</item>
+    </style>
+    <color name="deck_crust">#11111b</color>
+    <color name="deck_mantle">#181825</color>
+    <color name="deck_base">#1e1e2e</color>
+    <color name="deck_s0">#313244</color>
+    <color name="deck_text">#cdd6f4</color>
+    <color name="deck_sub">#a6adc8</color>
+    <color name="deck_mauve">#cba6f7</color>
 </resources>

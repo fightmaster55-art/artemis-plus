@@ -98,6 +98,7 @@ public class StreamSettings extends AppCompatActivity {
         UiHelper.setLocale(this);
 
         setContentView(R.layout.activity_stream_settings);
+        de.max.sessiondeck.DeckSettingsSearch.attach(this); // deck: search bar that also finds collapsed entries
 
 //        UiHelper.notifyNewRootView(this);
     }
