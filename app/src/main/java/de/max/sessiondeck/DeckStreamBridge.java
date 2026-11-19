@@ -234,6 +234,7 @@ public final class DeckStreamBridge implements ComputerManagerListener {
                     .put("name", d.name == null ? "" : d.name)
                     .put("state", d.state == null ? "UNKNOWN" : d.state.name())
                     .put("isPaired", d.pairState == PairState.PAIRED)
+                    .put("address", d.activeAddress != null ? d.activeAddress.address : d.manualAddress != null ? d.manualAddress.address : JSONObject.NULL)
                     // only Apollo reports virtual display support
                     .put("server", !online ? "UNKNOWN" : d.vDisplaySupported ? "APOLLO" : d.nvidiaServer ? "UNKNOWN" : "SUNSHINE");
         } catch (JSONException e) { throw new AssertionError(e); }
