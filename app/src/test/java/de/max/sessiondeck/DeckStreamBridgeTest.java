@@ -76,9 +76,9 @@ public class DeckStreamBridgeTest {
     }
 
     @Test
-    public void modeOnlyFullForNow() throws Exception {
+    public void modes() throws Exception {
         assertEquals("FULL", DeckStreamBridge.modeArg(new JSONObject()));
-        assertEquals("FULL", DeckStreamBridge.modeArg(new JSONObject().put("mode", "FULL")));
+        assertEquals("SPLIT_TB", DeckStreamBridge.modeArg(new JSONObject().put("mode", "SPLIT_TB")));
         try { DeckStreamBridge.modeArg(new JSONObject().put("mode", "PIP")); fail(); } catch (DeckStreamBridge.BadArgs expected) { }
     }
 

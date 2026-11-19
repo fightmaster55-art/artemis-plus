@@ -147,8 +147,7 @@ public final class DeckStreamBridge implements ComputerManagerListener {
 
     static String modeArg(JSONObject args) throws BadArgs {
         String m = args.optString("mode", "FULL");
-        // SPLIT and SPLIT_TB come with task 11
-        if (!m.equals("FULL")) throw new BadArgs("mode must be FULL");
+        if (!m.equals("FULL") && !m.equals("SPLIT") && !m.equals("SPLIT_TB")) throw new BadArgs("mode must be FULL, SPLIT or SPLIT_TB");
         return m;
     }
 
@@ -321,7 +320,15 @@ public final class DeckStreamBridge implements ComputerManagerListener {
         // same choice as a tap in Artemis' app list: virtual display when set and the PC can do it
         PreferenceConfiguration prefs = PreferenceConfiguration.readPreferences(act);
         boolean vDisplay = prefs.useVirtualDisplay && d.vDisplaySupported && d.vDisplayDriverReady;
-        act.startActivity(ServerHelper.createStartIntent(act, app, d, binder, vDisplay));
+        final Intent i = ServerHelper.createStartIntent(act, app, d, binder, vDisplay);
+        if (mode.equals("FULL")) { act.startActivity(i); send(reply, ok(r.reqId, new JSONObject())); return; }
+        // the stream opens next to the Deck; Game has its own task, so it can share the screen with it
+        i.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT | Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (mode.equals("SPLIT")) { act.startActivity(i); send(reply, ok(r.reqId, new JSONObject())); return; }
+        // SPLIT_TB: One UI splits top/bottom when the screen is portrait, and no API picks the direction,
+        // so the Deck turns portrait first; MainActivity frees the orientation again when the split ends
+        act.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> act.startActivity(i), 600);
         send(reply, ok(r.reqId, new JSONObject()));
     }
 

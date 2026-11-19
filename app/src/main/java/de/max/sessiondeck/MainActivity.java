@@ -270,6 +270,13 @@ public class MainActivity extends Activity {
         if (stream != null) stream.pause();
     }
 
+    // a top/bottom split (SPLIT_TB) locked the Deck to portrait; once the split ends the phone may rotate again
+    @Override
+    public void onMultiWindowModeChanged(boolean isInMultiWindowMode, android.content.res.Configuration c) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, c);
+        if (!isInMultiWindowMode) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();

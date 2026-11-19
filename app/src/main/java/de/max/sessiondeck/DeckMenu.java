@@ -78,6 +78,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
             switch (id) {
                 case "deck":       l.add(new Item("Deck", false, closing(this::toDeck))); break;
                 case "pip":        l.add(new Item("Bild im Bild", false, closing(game::deckEnterPip))); break;
+                case "split":      l.add(new Item("Geteilt", false, closing(this::splitWithDeck))); break;
                 case "keyboard":   l.add(new Item("Tastatur", false, closing(game::toggleKeyboard))); break;
                 case "combos":     l.add(new Item("Tastenkombis", false, () -> showPage("Tastenkombis", comboItems(cfg), true))); break;
                 case "mouse":      if (game.allowChangeMouseMode) l.add(new Item("Maus-Modus", false, () -> showPage("Maus-Modus", mouseItems(), true))); break;
@@ -113,6 +114,11 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
     void toDeck() {
         game.deckEnterPip();
         game.startActivity(new Intent(game, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+    }
+
+    // from the full-screen stream: the Deck opens next to it, the stream keeps running
+    void splitWithDeck() {
+        game.startActivity(new Intent(game, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT));
     }
 
     void openSettings() {
