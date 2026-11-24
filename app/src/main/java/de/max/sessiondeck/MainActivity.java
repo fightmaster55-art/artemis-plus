@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
 import android.view.KeyEvent;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -56,6 +57,14 @@ public class MainActivity extends Activity {
         + "im=ps.concat(im).filter(function(s,i,a){return a.indexOf(s)===i}).slice(0,6);"
         + "return JSON.stringify({v:vd,i:im,t:document.title+'\\n'+location.href+'\\n\\n'+t.slice(0,40000)+'\\n\\n[Medien: '+im.length+' Bilder, Video '+(vd?'ja':'nein')+']'})})()";
 
+    // deck: FLAG_SECURE only while the deck WebView shows /studio/
+    private void secureFor(String url) {
+        Uri u = Uri.parse(url);
+        String p = u.getPath();
+        if (HOST.equals(u.getHost()) && p != null && p.startsWith("/studio/")) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -81,6 +90,14 @@ public class MainActivity extends Activity {
                 openExternal(u);
                 return true;
             }
+
+            // deck: the studio must not show up in Recents or screenshots; set before it renders, cleared on leaving
+            @Override
+            public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { secureFor(url); }
+
+            // deck: also catches history navigation (back out of the studio, pushState inside it)
+            @Override
+            public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { secureFor(url); }
 
             @Override
             public void onPageFinished(WebView v, String url) {
