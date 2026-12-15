@@ -132,8 +132,10 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
     private final PreferenceConfiguration prefConfig;
     private short currentControllers, initialControllers;
+    public static boolean deckPadGamepad; // deck: set once the Deck-Pad sends gamepad input
 
     public ControllerHandler(Activity activityContext, NvConnection conn, GameGestures gestures, PreferenceConfiguration prefConfig) {
+        deckPadGamepad = false; // deck: each stream starts without the Deck-Pad gamepad
         this.activityContext = activityContext;
         this.conn = conn;
         this.gestures = gestures;
@@ -1075,7 +1077,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
     private short getActiveControllerMask() {
         if (prefConfig.multiController) {
-            return (short)(currentControllers | initialControllers | (prefConfig.onscreenController ? 1 : 0));
+            return (short)(currentControllers | initialControllers | (prefConfig.onscreenController || deckPadGamepad ? 1 : 0)); // deck: Deck-Pad gamepad
         }
         else {
             // Only Player 1 is active with multi-controller disabled

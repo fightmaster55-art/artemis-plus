@@ -169,6 +169,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private Handler timerHandler;
 
     private ControllerHandler controllerHandler;
+    public de.max.sessiondeck.pad.PadController deckPad; // deck: Deck-Pad
     private KeyboardTranslator keyboardTranslator;
     private VirtualController virtualController;
 
@@ -470,6 +471,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) streamContainer.getLayoutParams();
             params.gravity = Gravity.CENTER_HORIZONTAL|Gravity.TOP;
         }
+        // deck: Deck-Pad panel at the bottom; shown again after layout if it was on last time
+        deckPad = new de.max.sessiondeck.pad.PadController(this, (FrameLayout) rootView, streamContainer);
+        streamContainer.post(() -> { if (deckPad != null) deckPad.restore(); });
         // Listen for touch events on the background touch view to enable trackpad mode
         // to work on areas outside of the StreamView itself. We use a separate View
         // for this rather than just handling it at the Activity level, because that
@@ -1204,6 +1208,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             keyBoardLayoutController.refreshLayout();
         }
 
+        // deck: Deck-Pad hides in PiP and comes back afterwards
+        if (deckPad != null) deckPad.onPip(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode());
+
         // Hide on-screen overlays in PiP mode
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (isInPictureInPictureMode()) {
@@ -1701,6 +1708,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (deckPad != null) { deckPad.release(); deckPad = null; } // deck: Deck-Pad
 
         instance = null;
         timerHandler.removeCallbacksAndMessages(null);
@@ -2043,6 +2051,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public boolean handleKeyDown(KeyEvent event) {
+        if (deckPad != null && deckPad.externalKey(event)) return true; // deck: Deck-Pad remapped controller buttons
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
@@ -2134,6 +2143,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public boolean handleKeyUp(KeyEvent event) {
+        if (deckPad != null && deckPad.externalKey(event)) return true; // deck: Deck-Pad remapped controller buttons
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
@@ -4206,6 +4216,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         isPanZoomMode = false;
         updateZoomButtonAppearance();
     }
+
+    // deck: Deck-Pad sends its virtual gamepad through Artemis' controller handler
+    public ControllerHandler deckControllerHandler() { return controllerHandler; }
+
+    // deck: Deck-Pad on/off from the Deck menu
+    public void deckTogglePad() { if (deckPad != null) deckPad.toggle(); }
 
     // deck: PiP on request from the Deck menu, also when Artemis' auto-PiP setting is off
     public void deckEnterPip() {

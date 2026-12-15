@@ -1,0 +1,229 @@
+package de.max.sessiondeck.pad;
+
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.limelight.Game;
+
+import java.io.File;
+
+/**
+ * Deck-Pad: own control panel at the bottom of the stream. Owns the profiles, the panel with its
+ * toolbar, the rear display paddles and the remapping of external controller buttons.
+ */
+public final class PadController implements PadView.Host, PaddleView.Sink {
+    private final Game game;
+    private final FrameLayout root;
+    private final View stream;
+    private final PadStore store;
+    private final PadModel.Data data;
+    private final PadInput input;
+    private final PadView view;
+    private final LinearLayout box, bar;
+    private final PadEditor editor;
+    private final RearPaddles rear;
+    private boolean shown, editing, paddleToast;
+    private int savedGravity = -1;
+
+    public PadController(Game game, FrameLayout root, View stream) {
+        this.game = game;
+        this.root = root;
+        this.stream = stream;
+        this.store = new PadStore(new File(game.getFilesDir(), "deck-pad.json"));
+        this.data = store.load();
+        this.view = new PadView(game, this);
+        this.input = new PadInput(new GamePadOutput(game, view, this));
+        this.editor = new PadEditor(this, game);
+        this.rear = new RearPaddles(game, this);
+
+        box = new LinearLayout(game);
+        box.setOrientation(LinearLayout.VERTICAL);
+        bar = new LinearLayout(game);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(8), dp(4), dp(8), dp(4));
+        bar.setBackgroundColor(0xd911111b);
+        bar.setClickable(true);   // taps between the buttons must not reach the stream below
+        box.addView(bar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(44)));
+        box.addView(view, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        // the panel may take at most 80 % of the screen height
+        root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int max = Math.max(dp(80), (int) ((b - t) * 0.8f) - dp(44));
+            if (max != view.maxHeight) { view.maxHeight = max; view.requestLayout(); }
+        });
+    }
+
+    int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, game.getResources().getDisplayMetrics())); }
+
+    PadModel.Data data() { return data; }
+
+    PadModel.Profile profile() { return data.current(); }
+
+    @Override public PadInput input() { return input; }
+
+    @Override public void haptic() { input.out().haptic(); }
+
+    public boolean isShown() { return shown; }
+
+    /** Shows the pad again if it was on when the last stream ended. */
+    public void restore() { if (data.visible) show(); }
+
+    public void toggle() { if (shown) hide(); else show(); }
+
+    public void show() {
+        if (box.getParent() == null) {
+            root.addView(box, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        }
+        if (root.getHeight() > 0) view.maxHeight = Math.max(dp(80), (int) (root.getHeight() * 0.8f) - dp(44));
+        box.setVisibility(View.VISIBLE);
+        box.bringToFront();
+        shown = true;
+        topAlign(true);
+        view.setProfile(profile());
+        buildBar();
+        rear.start(profile().paddles);
+        data.visible = true;
+        save();
+    }
+
+    public void hide() {
+        view.releaseAll();
+        editing = false;
+        view.setEditing(false);
+        box.setVisibility(View.GONE);
+        shown = false;
+        topAlign(false);
+        rear.stop();
+        data.visible = false;
+        save();
+    }
+
+    /** Picture to the top while the pad is up, so a 16:9 stream leaves the space below for the pad. */
+    private void topAlign(boolean on) {
+        if (!(stream.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) stream.getLayoutParams();
+        if (on) { if (savedGravity == -1) savedGravity = lp.gravity; lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; }
+        else if (savedGravity != -1) { lp.gravity = savedGravity; savedGravity = -1; }
+        stream.setLayoutParams(lp);
+    }
+
+    void switchProfile(String which) {
+        view.releaseAll();
+        data.switchTo(which);
+        view.setProfile(profile());
+        buildBar();
+        if (shown) rear.start(profile().paddles);
+        save();
+        if (!editing) Toast.makeText(game, profile().name, Toast.LENGTH_SHORT).show();
+    }
+
+    void changed() { view.invalidate(); buildBar(); save(); }
+
+    void relayout() { view.setProfile(profile()); changed(); }
+
+    void select(PadModel.Element e) { view.selected = e; view.invalidate(); }
+
+    String rearStatus() { return rear.status(); }
+
+    void restartRear() { rear.stop(); if (shown) rear.start(profile().paddles); }
+
+    private void save() {
+        try { store.save(data); } catch (Exception e) { Log.w("DeckPad", "save", e); }
+    }
+
+    @Override public void editTap(PadModel.Element e, boolean again) { if (e != null && again) editor.elementMenu(e); }
+
+    @Override public void editChanged() { save(); }
+
+    @Override
+    public void paddle(int zone, boolean down) {
+        if (!paddleToast && down) { paddleToast = true; Toast.makeText(game, "Außenbildschirm: Berührung kommt an", Toast.LENGTH_SHORT).show(); }
+        java.util.List<String> p = profile().paddles;
+        if (zone < p.size()) input.press(PadAction.parse(p.get(zone)), down);
+    }
+
+    /** Remapped buttons of a real controller (later the Fold-Grip); true when consumed. */
+    public boolean externalKey(KeyEvent ev) {
+        if (ev.getDevice() == null || ev.getDevice().isVirtual()) return false;
+        String a = profile().remap.get(String.valueOf(ev.getKeyCode()));
+        if (a == null) return false;
+        if (ev.getRepeatCount() == 0) input.press(PadAction.parse(a), ev.getAction() == KeyEvent.ACTION_DOWN);
+        return true;
+    }
+
+    /** PiP: no panel in the small window, everything back afterwards. */
+    public void onPip(boolean pip) {
+        if (!shown) return;
+        if (pip) { view.releaseAll(); box.setVisibility(View.GONE); topAlign(false); rear.stop(); }
+        else if (box.getVisibility() != View.VISIBLE) { box.setVisibility(View.VISIBLE); topAlign(true); rear.start(profile().paddles); }
+    }
+
+    /** Stream window going away: let go of everything, close the cover display. */
+    public void release() { view.releaseAll(); rear.release(); }
+
+    private void setEditing(boolean on) {
+        editing = on;
+        view.setEditing(on);
+        buildBar();
+        save();
+    }
+
+    private void buildBar() {
+        bar.removeAllViews();
+        if (editing) {
+            pill("+ Feld", editor::addElement);
+            pill("Feld …", () -> editor.elementMenu(view.selected()));
+            pill("Profil …", editor::profileMenu);
+            hint("Tippen wählt, nochmal tippen = Optionen, blaue Ecke = Größe");
+            pill("Fertig", () -> setEditing(false));
+        } else {
+            pill(profile().name + "  ▾", () -> PadPicker.list(game, "Profil", names(), i -> switchProfile(data.profiles.get(i).name)));
+            hint("");
+            pill("Bearbeiten", () -> setEditing(true));
+            pill("Ausblenden", this::hide);
+        }
+    }
+
+    private String[] names() {
+        String[] n = new String[data.profiles.size()];
+        for (int i = 0; i < n.length; i++) n[i] = data.profiles.get(i).name;
+        return n;
+    }
+
+    private void hint(String s) {
+        TextView t = new TextView(game);
+        t.setText(s);
+        t.setTextColor(PadView.SUB);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        t.setSingleLine(true);
+        t.setGravity(Gravity.CENTER);
+        bar.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
+    }
+
+    private void pill(String label, Runnable r) {
+        TextView t = new TextView(game);
+        t.setText(label);
+        t.setTextColor(PadView.TEXT);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(14), 0, dp(14), 0);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(PadView.S0);
+        bg.setCornerRadius(dp(18));
+        t.setBackground(bg);
+        t.setOnClickListener(v -> r.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT);
+        lp.setMargins(dp(4), 0, dp(4), 0);
+        bar.addView(t, lp);
+    }
+}

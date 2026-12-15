@@ -188,6 +188,8 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.webkit:webkit:1.12.1' // deck: origin-restricted JS bridge (addWebMessageListener)
+    implementation 'androidx.window:window:1.3.0' // deck: rear display paddles (Deck-Pad)
+    implementation 'androidx.window:window-java:1.3.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.google.android.material:material:1.13.0'
     implementation 'com.github.ByteHamster:SearchPreference:v2.5.1'

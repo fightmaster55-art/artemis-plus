@@ -72,6 +72,13 @@
         <uses-library
             android:name="com.sec.android.app.multiwindow"
             android:required="false" />
+        <!-- deck: rear display paddles (Deck-Pad) need the window extensions -->
+        <uses-library
+            android:name="androidx.window.extensions"
+            android:required="false" />
+        <uses-library
+            android:name="androidx.window.sidecar"
+            android:required="false" />
         <meta-data
             android:name="com.sec.android.support.multiwindow"
             android:value="true" />

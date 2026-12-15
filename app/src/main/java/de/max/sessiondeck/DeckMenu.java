@@ -80,6 +80,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
                 case "pip":        l.add(new Item("Bild im Bild", false, closing(game::deckEnterPip))); break;
                 case "split":      l.add(new Item("Geteilt", false, closing(this::splitWithDeck))); break;
                 case "keyboard":   l.add(new Item("Tastatur", false, closing(game::toggleKeyboard))); break;
+                case "pad":        l.add(new Item(game.deckPad != null && game.deckPad.isShown() ? "Deck-Pad aus" : "Deck-Pad", false, closing(game::deckTogglePad))); break;
                 case "combos":     l.add(new Item("Tastenkombis", false, () -> showPage("Tastenkombis", comboItems(cfg), true))); break;
                 case "mouse":      if (game.allowChangeMouseMode) l.add(new Item("Maus-Modus", false, () -> showPage("Maus-Modus", mouseItems(), true))); break;
                 case "stats":      l.add(new Item("Statistik", false, closing(game::toggleHUD))); break;
