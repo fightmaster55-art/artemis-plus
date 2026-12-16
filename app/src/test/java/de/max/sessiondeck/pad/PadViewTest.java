@@ -91,6 +91,26 @@ public class PadViewTest {
     }
 
     @Test
+    public void fixedHeightStretchesCellsAndStillHits() throws Exception {
+        Host h = new Host();
+        PadModel.Profile p = PadDefaults.desktop();
+        Context c = ApplicationProvider.getApplicationContext();
+        PadView v = new PadView(c, h);
+        v.fixedHeight = 1400;
+        v.setProfile(p);
+        v.measure(View.MeasureSpec.makeMeasureSpec(2256, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        v.layout(0, 0, v.getMeasuredWidth(), v.getMeasuredHeight());
+        assertEquals(1400, v.getMeasuredHeight());
+        tap(v, find(p, "key:DE_Z"));
+        assertEquals("[key 53 down, key 53 up]", h.rec.log.toString());
+        Bitmap b = Bitmap.createBitmap(2256, 1400, Bitmap.Config.ARGB_8888);
+        v.draw(new android.graphics.Canvas(b));
+        File dir = new File(System.getProperty("java.io.tmpdir"), "deck-pad-render");
+        dir.mkdirs();
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(new File(dir, "Desktop-hoch.png"))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+    }
+
+    @Test
     public void wasdStickPressesKeys() {
         Host h = new Host();
         PadModel.Profile p = PadDefaults.game();

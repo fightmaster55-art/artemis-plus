@@ -35,6 +35,8 @@ public final class PadView extends View {
     PadModel.Element selected;
     int maxHeight = Integer.MAX_VALUE;
     float cell = 1, ox;
+    float cw = 1, ch = 1;          // cell width and height; equal unless the profile sets a panel height
+    int fixedHeight;               // px from the profile's height setting, 0 = from the grid
 
     final Set<PadModel.Element> pressed = new HashSet<>();
     final Set<PadModel.Element> latched = new HashSet<>();
@@ -80,17 +82,25 @@ public final class PadView extends View {
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
         if (profile == null) { setMeasuredDimension(w, 0); return; }
+        if (fixedHeight > 0) {
+            int h = Math.min(fixedHeight, maxHeight);
+            cw = w / (float) profile.cols; ch = h / (float) profile.rows;
+            cell = Math.min(cw, ch); ox = 0;
+            setMeasuredDimension(w, h);
+            return;
+        }
         cell = Math.min(w / (float) profile.cols, maxHeight / (float) profile.rows);
+        cw = ch = cell;
         ox = (w - cell * profile.cols) / 2f;
         setMeasuredDimension(w, Math.round(cell * profile.rows));
     }
 
-    float cx(float px) { return (px - ox) / cell; }
-    float cy(float py) { return py / cell; }
+    float cx(float px) { return (px - ox) / cw; }
+    float cy(float py) { return py / ch; }
 
     RectF rect(PadModel.Element e) {
         float in = cell * 0.08f;
-        r.set(ox + e.x * cell + in, e.y * cell + in, ox + (e.x + e.w) * cell - in, (e.y + e.h) * cell - in);
+        r.set(ox + e.x * cw + in, e.y * ch + in, ox + (e.x + e.w) * cw - in, (e.y + e.h) * ch - in);
         return r;
     }
 
@@ -120,7 +130,7 @@ public final class PadView extends View {
         fill.setColor(S1);
         float dot = Math.max(1.5f, cell * 0.05f);
         for (int x = 0; x <= profile.cols; x++)
-            for (int y = 0; y <= profile.rows; y++) c.drawCircle(ox + x * cell, y * cell, dot, fill);
+            for (int y = 0; y <= profile.rows; y++) c.drawCircle(ox + x * cw, y * ch, dot, fill);
     }
 
     private void label(Canvas c, RectF b, String s, int color) {

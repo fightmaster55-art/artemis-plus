@@ -4,6 +4,9 @@ package de.max.sessiondeck.pad;
 public final class PadDefaults {
     private PadDefaults() {}
 
+    /** Data format: 2 = German keyboard in the Desktop profile, panel height. */
+    public static final int VERSION = 2;
+
     public static PadModel.Data data() {
         PadModel.Data d = new PadModel.Data();
         d.profiles.add(desktop());
@@ -37,6 +40,7 @@ public final class PadDefaults {
         }
     }
 
+    /** German QWERTZ keyboard with the trackpad on the left; the back of the Fold clicks. */
     public static PadModel.Profile desktop() {
         PadModel.Profile p = new PadModel.Profile();
         p.name = "Desktop"; p.cols = 40; p.rows = 17;
@@ -46,13 +50,29 @@ public final class PadDefaults {
         p.elements.add(button(5, 14, 5, 3, "mouse:right"));
         int x = 10;
         row(p, x, 0, 2, "ESCAPE:2", "F1:2", "F2:2", "F3:2", "F4:2", "F5:2", "F6:2", "F7:2", "F8:2", "F9:2", "F10:2", "F11:2", "F12:2", "INSERT:2", "FORWARD_DEL:2");
-        row(p, x, 2, 3, "GRAVE:2", "1:2", "2:2", "3:2", "4:2", "5:2", "6:2", "7:2", "8:2", "9:2", "0:2", "MINUS:2", "EQUALS:2", "DEL:4");
-        row(p, x, 5, 3, "TAB:3", "Q:2", "W:2", "E:2", "R:2", "T:2", "Y:2", "U:2", "I:2", "O:2", "P:2", "LEFT_BRACKET:2", "RIGHT_BRACKET:2", "BACKSLASH:3");
-        row(p, x, 8, 3, "CAPS_LOCK:3", "A:2", "S:2", "D:2", "F:2", "G:2", "H:2", "J:2", "K:2", "L:2", "SEMICOLON:2", "APOSTROPHE:2", "ENTER:5");
-        row(p, x, 11, 3, "SHIFT_LEFT:4", "Z:2", "X:2", "C:2", "V:2", "B:2", "N:2", "M:2", "COMMA:2", "PERIOD:2", "SLASH:2", "DPAD_UP:2", "PAGE_UP:2", "PAGE_DOWN:2");
+        row(p, x, 2, 3, "DE_CIRC:2", "1:2", "2:2", "3:2", "4:2", "5:2", "6:2", "7:2", "8:2", "9:2", "0:2", "DE_SS:2", "DE_ACUTE:2", "DEL:4");
+        row(p, x, 5, 3, "TAB:3", "Q:2", "W:2", "E:2", "R:2", "T:2", "DE_Z:2", "U:2", "I:2", "O:2", "P:2", "DE_UE:2", "DE_PLUS:2");
+        row(p, x, 8, 3, "CAPS_LOCK:3", "A:2", "S:2", "D:2", "F:2", "G:2", "H:2", "J:2", "K:2", "L:2", "DE_OE:2", "DE_AE:2", "DE_HASH:2");
+        p.elements.add(button(x + 27, 5, 3, 6, "key:ENTER"));   // ISO Enter over two rows
+        row(p, x, 11, 3, "SHIFT_LEFT:2", "DE_LESS:2", "DE_Y:2", "X:2", "C:2", "V:2", "B:2", "N:2", "M:2", "DE_COMMA:2", "DE_PERIOD:2", "DE_MINUS:2", "DPAD_UP:2", "PAGE_UP:2", "PAGE_DOWN:2");
         row(p, x, 14, 3, "CTRL_LEFT:3", "META_LEFT:2", "ALT_LEFT:3", "SPACE:12", "ALT_RIGHT:2", "DPAD_LEFT:2", "DPAD_DOWN:2", "DPAD_RIGHT:2", "MOVE_END:2");
-        p.elements.get(p.elements.size() - 1).label = "Ende";
+        p.paddles.add("mouse:left");
+        p.paddles.add("mouse:right");
         return p;
+    }
+
+    /** Older files: the US Desktop stays as "Desktop US", the German one takes its place. */
+    public static void upgrade(PadModel.Data d) {
+        if (d.version < 2) {
+            PadModel.Profile old = d.byName("Desktop");
+            if (old != null) {
+                boolean wasActive = "Desktop".equals(d.active);
+                old.name = d.uniqueName("Desktop US");
+                d.profiles.add(d.profiles.indexOf(old), desktop());
+                if (wasActive) d.active = "Desktop";
+            }
+        }
+        d.version = VERSION;
     }
 
     public static PadModel.Profile game() {

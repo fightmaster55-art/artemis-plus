@@ -26,7 +26,7 @@ public final class PadStore {
         if (file.exists()) {
             try (Reader r = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
                 PadModel.Data d = fromJson(r);
-                if (d != null) return d;
+                if (d != null) { PadDefaults.upgrade(d); return d; }
             } catch (Exception ignored) {
                 // broken file: fall through to defaults, the next save overwrites it
             }

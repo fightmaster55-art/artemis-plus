@@ -113,40 +113,67 @@ final class PadEditor {
         PadPicker.action(c, names[i] + " (jetzt: " + PadAction.parse(e.dirs[i]).label() + ")", names(), a -> { e.dirs[i] = a; dirs(e, i + 1); });
     }
 
+    /** New profile: empty, a copy of the current one, or one of the starting profiles; then straight into edit mode. */
+    void newProfile(Runnable thenEdit) {
+        PadModel.Data d = ctl.data();
+        String[] from = {"Leer", "Kopie von „" + p().name + "“", "Vorlage Desktop (QWERTZ)", "Vorlage Spiel", "Vorlage Controller"};
+        PadPicker.list(c, "Neues Profil aus", from, k -> PadPicker.text(c, "Name", d.uniqueName(k == 0 ? "Neu" : k == 1 ? p().name : from[k].substring(8).split(" ")[0]), t -> {
+            String name = d.uniqueName(t.isEmpty() ? "Neu" : t);
+            PadModel.Profile n;
+            switch (k) {
+                case 1: n = p().copy(name); break;
+                case 2: n = PadDefaults.desktop(); break;
+                case 3: n = PadDefaults.game(); break;
+                case 4: n = PadDefaults.controller(); break;
+                default: n = new PadModel.Profile();
+            }
+            n.name = name;
+            d.profiles.add(n);
+            ctl.switchProfile(n.name);
+            if (thenEdit != null) thenEdit.run();
+        }));
+    }
+
+    /** Panel height, live while dragging. */
+    void height() {
+        PadModel.Profile p = p();
+        int start = p.height;
+        PadPicker.slider(c, "Höhe der Fläche", 10, 85, 5, start == 0 ? 10 : start,
+                v -> v <= 10 ? "Automatisch (aus dem Raster)" : v + " % vom Bildschirm",
+                v -> { p.height = v <= 10 ? 0 : v; ctl.applyHeight(); ctl.changed(); });
+    }
+
     void profileMenu() {
         PadModel.Data d = ctl.data();
         PadModel.Profile p = p();
-        String[] items = {"Wechseln zu …", "Neues leeres Profil", "Profil kopieren", "Umbenennen",
-                "Raster: " + p.cols + " × " + p.rows, "Transparenz: " + p.alpha + " %",
+        String[] items = {"Wechseln zu …", "Neues Profil …", "Profil kopieren", "Umbenennen",
+                "Raster: " + p.cols + " × " + p.rows, "Höhe: " + (p.height == 0 ? "automatisch" : p.height + " %"), "Transparenz: " + p.alpha + " %",
                 "Paddles hinten (" + p.paddles.size() + ")", "Controller-Tasten umbelegen (" + p.remap.size() + ")",
                 "Profil löschen", "Startprofile wieder hinzufügen"};
         PadPicker.list(c, "Profil " + p.name, items, i -> {
             switch (i) {
                 case 0: PadPicker.list(c, "Profil", names().toArray(new String[0]), k -> ctl.switchProfile(d.profiles.get(k).name)); break;
-                case 1: PadPicker.text(c, "Name", d.uniqueName("Neu"), t -> {
-                    PadModel.Profile n = new PadModel.Profile();
-                    n.name = d.uniqueName(t.isEmpty() ? "Neu" : t);
-                    d.profiles.add(n); ctl.switchProfile(n.name);
-                }); break;
+                case 1: newProfile(null); break;
                 case 2: { PadModel.Profile n = p.copy(d.uniqueName(p.name)); d.profiles.add(n); ctl.switchProfile(n.name); break; }
                 case 3: PadPicker.text(c, "Name", p.name, t -> { if (!t.isEmpty() && d.byName(t) == null) { p.name = t; d.active = t; ctl.changed(); } }); break;
                 case 4: PadPicker.number(c, "Spalten (4-80)", p.cols, cols -> PadPicker.number(c, "Zeilen (2-60)", p.rows, rows -> {
                     p.cols = cols; p.rows = rows; p.clamp(); ctl.relayout();
                 })); break;
-                case 5: {
+                case 5: height(); break;
+                case 6: {
                     String[] s = {"40", "55", "70", "85", "100"};
                     PadPicker.list(c, "Hintergrund-Deckkraft", s, k -> { p.alpha = Integer.parseInt(s[k]); ctl.changed(); });
                     break;
                 }
-                case 6: new PadRemapDialogs(ctl, c, names()).paddles(); break;
-                case 7: new PadRemapDialogs(ctl, c, names()).remap(); break;
-                case 8:
+                case 7: new PadRemapDialogs(ctl, c, names()).paddles(); break;
+                case 8: new PadRemapDialogs(ctl, c, names()).remap(); break;
+                case 9:
                     if (d.profiles.size() < 2) return;
                     PadPicker.dialog(c, "Profil „" + p.name + "“ löschen?").setPositiveButton("Löschen", (x, w) -> {
                         d.profiles.remove(p); ctl.switchProfile(d.profiles.get(0).name);
                     }).setNegativeButton("Abbrechen", null).show();
                     break;
-                case 9:
+                case 10:
                     for (PadModel.Profile n : PadDefaults.data().profiles) { n.name = d.uniqueName(n.name); d.profiles.add(n); }
                     ctl.changed();
                     break;

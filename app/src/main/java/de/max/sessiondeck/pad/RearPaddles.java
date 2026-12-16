@@ -46,6 +46,8 @@ final class RearPaddles {
 
     String status() { return status; }
 
+    boolean active() { return session != null; }
+
     void start(List<String> zoneActions) {
         zones = new ArrayList<>(zoneActions);
         wanted = !zones.isEmpty();

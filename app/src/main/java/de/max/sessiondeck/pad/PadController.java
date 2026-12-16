@@ -58,8 +58,20 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         // the panel may take at most 80 % of the screen height
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int max = Math.max(dp(80), (int) ((b - t) * 0.8f) - dp(44));
-            if (max != view.maxHeight) { view.maxHeight = max; view.requestLayout(); }
+            int fixed = fixedHeight(b - t);
+            if (max != view.maxHeight || fixed != view.fixedHeight) { view.maxHeight = max; view.fixedHeight = fixed; view.requestLayout(); }
         });
+    }
+
+    /** Panel height from the profile (percent of the screen, toolbar included), 0 = from the grid. */
+    private int fixedHeight(int rootH) {
+        int pct = profile().height;
+        return pct <= 0 || rootH <= 0 ? 0 : Math.max(dp(60), rootH * pct / 100 - dp(44));
+    }
+
+    void applyHeight() {
+        view.fixedHeight = fixedHeight(root.getHeight());
+        view.requestLayout();
     }
 
     int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, game.getResources().getDisplayMetrics())); }
@@ -88,9 +100,10 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         box.bringToFront();
         shown = true;
         topAlign(true);
+        view.fixedHeight = fixedHeight(root.getHeight());
         view.setProfile(profile());
         buildBar();
-        rear.start(profile().paddles);
+        startRear();
         data.visible = true;
         save();
     }
@@ -119,9 +132,10 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     void switchProfile(String which) {
         view.releaseAll();
         data.switchTo(which);
+        view.fixedHeight = fixedHeight(root.getHeight());
         view.setProfile(profile());
         buildBar();
-        if (shown) rear.start(profile().paddles);
+        if (shown) startRear();
         save();
         if (!editing) Toast.makeText(game, profile().name, Toast.LENGTH_SHORT).show();
     }
@@ -134,7 +148,19 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
 
     String rearStatus() { return rear.status(); }
 
-    void restartRear() { rear.stop(); if (shown) rear.start(profile().paddles); }
+    void restartRear() { rear.stop(); if (shown) startRear(); }
+
+    /** Starts the cover display and tells once per start why it did not come up. */
+    private void startRear() {
+        rear.start(profile().paddles);
+        if (profile().paddles.isEmpty()) return;
+        final PadModel.Profile p = profile();
+        box.postDelayed(() -> {
+            if (!shown || profile() != p) return;
+            buildBar();
+            if (!rear.active()) Toast.makeText(game, "Außenbildschirm: " + rear.status(), Toast.LENGTH_LONG).show();
+        }, 2500);
+    }
 
     private void save() {
         try { store.save(data); } catch (Exception e) { Log.w("DeckPad", "save", e); }
@@ -164,7 +190,7 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     public void onPip(boolean pip) {
         if (!shown) return;
         if (pip) { view.releaseAll(); box.setVisibility(View.GONE); topAlign(false); rear.stop(); }
-        else if (box.getVisibility() != View.VISIBLE) { box.setVisibility(View.VISIBLE); topAlign(true); rear.start(profile().paddles); }
+        else if (box.getVisibility() != View.VISIBLE) { box.setVisibility(View.VISIBLE); topAlign(true); startRear(); }
     }
 
     /** Stream window going away: let go of everything, close the cover display. */
@@ -182,15 +208,28 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         if (editing) {
             pill("+ Feld", editor::addElement);
             pill("Feld …", () -> editor.elementMenu(view.selected()));
+            pill("Höhe", editor::height);
             pill("Profil …", editor::profileMenu);
             hint("Tippen wählt, nochmal tippen = Optionen, blaue Ecke = Größe");
             pill("Fertig", () -> setEditing(false));
         } else {
-            pill(profile().name + "  ▾", () -> PadPicker.list(game, "Profil", names(), i -> switchProfile(data.profiles.get(i).name)));
+            pill(profile().name + "  ▾", this::profilePicker);
             hint("");
+            if (!profile().paddles.isEmpty()) pill(rear.active() ? "Hinten ✓" : "Hinten ✕", () -> new PadRemapDialogs(this, game, java.util.Arrays.asList(names())).paddles());
             pill("Bearbeiten", () -> setEditing(true));
             pill("Ausblenden", this::hide);
         }
+    }
+
+    /** Profile list with "new profile" at the end, so a new one is always one tap away. */
+    private void profilePicker() {
+        String[] n = names();
+        String[] items = java.util.Arrays.copyOf(n, n.length + 1);
+        items[n.length] = "＋ Neues Profil …";
+        PadPicker.list(game, "Profil", items, i -> {
+            if (i < n.length) switchProfile(data.profiles.get(i).name);
+            else editor.newProfile(() -> setEditing(true));
+        });
     }
 
     private String[] names() {

@@ -14,7 +14,12 @@ final class GamePadOutput implements PadOutput {
 
     GamePadOutput(Game g, View haptics, PadController ctl) { this.g = g; this.haptics = haptics; this.ctl = ctl; }
 
-    @Override public void key(int code, boolean down) { if (g.connected && code > 0) g.keyboardEvent(down, (short) code); }
+    @Override
+    public void key(int code, boolean down) {
+        if (!g.connected || code <= 0) return;
+        if (code >= KeyNames.RAW_VK) g.deckRawKey(down, (short) (code - KeyNames.RAW_VK));
+        else g.keyboardEvent(down, (short) code);
+    }
 
     @Override public void mouseButton(int button, boolean down) { if (g.connected) g.mouseButtonEvent(button, down); }
 

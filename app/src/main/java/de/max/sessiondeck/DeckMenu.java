@@ -33,6 +33,8 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
 
     static final class Item {
         final String label; final boolean danger; final Runnable run;
+        String icon;          // one symbol above the label, main page only
+        boolean footer;       // Trennen / Beenden: own row at the bottom
         Item(String label, boolean danger, Runnable run) { this.label = label; this.danger = danger; this.run = run; }
     }
 
@@ -75,6 +77,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         DeckMenuConfig cfg = DeckMenuConfig.load(game, game.getIntent().getStringExtra(Game.EXTRA_PC_UUID));
         List<Item> l = new ArrayList<>();
         for (String id : cfg.visible) {
+            int before = l.size();
             // deck: Artemis+ has no Deck to switch to
             if (!com.limelight.BuildConfig.DECK_SHELL && (id.equals("deck") || id.equals("split"))) continue;
             switch (id) {
@@ -96,8 +99,32 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
                     hideMenu(); game.deckQuit();
                 })); break;
             }
+            if (l.size() > before) {
+                Item it = l.get(l.size() - 1);
+                it.icon = icon(id);
+                it.footer = id.equals("disconnect") || id.equals("quit");
+            }
         }
         return l;
+    }
+
+    // text symbols (no emoji: \uFE0E keeps them monochrome)
+    static String icon(String id) {
+        switch (id) {
+            case "deck": return "⌂";
+            case "pip": return "⧉";
+            case "split": return "◫";
+            case "keyboard": return "⌨\uFE0E";
+            case "pad": return "▦";
+            case "combos": return "⌘";
+            case "mouse": return "➚";
+            case "stats": return "▤";
+            case "settings": return "⚙\uFE0E";
+            case "more": return "⋯";
+            case "disconnect": return "⏏\uFE0E";
+            case "quit": return "⏻";
+            default: return null;
+        }
     }
 
     List<Item> comboItems(DeckMenuConfig cfg) {
@@ -131,19 +158,19 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
     void showPage(String title, List<Item> items, boolean sub) {
         if (overlay != null) ((ViewGroup) overlay.getParent()).removeView(overlay);
         overlay = new FrameLayout(game);
-        overlay.setBackgroundColor(0x99000000);
+        overlay.setBackgroundColor(0x80000000);
         overlay.setClickable(true);                       // touches never reach the stream below
         overlay.setOnClickListener(v -> hideMenu());
 
         LinearLayout panel = new LinearLayout(game);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(16), dp(14), dp(16), dp(16));
+        panel.setPadding(dp(18), dp(14), dp(18), dp(18));
         panel.setClickable(true);                         // a tap on the panel itself does not close
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(BASE);
-        float r = dp(20);
-        bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        bg.setCornerRadius(dp(24));
         bg.setStroke(dp(1), S0);
+        panel.setElevation(dp(12));
         panel.setBackground(bg);
 
         LinearLayout head = new LinearLayout(game);
@@ -152,7 +179,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         TextView t = new TextView(game);
         t.setText(title);
         t.setTextColor(TEXT);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setPadding(sub ? dp(10) : 0, 0, 0, 0);
         head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -160,38 +187,62 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         panel.addView(head);
 
         GridLayout grid = new GridLayout(game);
-        int cols = Math.max(2, Math.min(5, (Math.min(game.getResources().getDisplayMetrics().widthPixels, dp(600)) - dp(32)) / dp(120)));
+        int panelW = Math.min(game.getResources().getDisplayMetrics().widthPixels - dp(24), dp(720));
+        int cols = Math.max(2, Math.min(6, (panelW - dp(36)) / dp(104)));
         grid.setColumnCount(cols);
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         glp.topMargin = dp(10);
         panel.addView(grid, glp);
         View first = null;
+        LinearLayout foot = new LinearLayout(game);
         for (Item it : items) {
             TextView b = tile(it);
+            if (it.footer && !sub) {
+                LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(0, dp(50), 1);
+                flp.setMargins(dp(4), 0, dp(4), 0);
+                foot.addView(b, flp);
+                continue;
+            }
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
             lp.width = 0;
-            lp.height = dp(48);
-            lp.setMargins(dp(3), dp(3), dp(3), dp(3));
+            lp.height = it.icon != null && !sub ? dp(78) : dp(52);
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
             grid.addView(b, lp);
             if (first == null) first = b;
         }
+        if (foot.getChildCount() > 0) {
+            LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            flp.topMargin = dp(12);
+            panel.addView(foot, flp);
+        }
 
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(Math.min(game.getResources().getDisplayMetrics().widthPixels, dp(600)),
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        // near the top: the thumbs reach it on the unfolded Fold and the Deck-Pad below stays visible
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(panelW, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        plp.topMargin = dp(28);
         overlay.addView(panel, plp);
         game.addContentView(overlay, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (first != null) first.requestFocus();   // gamepad / D-pad can navigate right away
-        if (!sub) { panel.setTranslationY(dp(40)); panel.setAlpha(0f); panel.animate().translationY(0).alpha(1f).setDuration(180).start(); }
+        if (!sub) { panel.setTranslationY(-dp(32)); panel.setAlpha(0f); panel.animate().translationY(0).alpha(1f).setDuration(200).setInterpolator(new android.view.animation.DecelerateInterpolator()).start(); }
     }
 
     TextView tile(Item it) {
         TextView b = new TextView(game);
-        b.setText(it.label);
+        if (it.icon != null) {
+            android.text.SpannableString sp = new android.text.SpannableString(it.icon + "\n" + it.label);
+            int n = it.icon.length();
+            sp.setSpan(new android.text.style.RelativeSizeSpan(1.9f), 0, n, 0);
+            sp.setSpan(new android.text.style.ForegroundColorSpan(it.danger ? RED : MAUVE), 0, n, 0);
+            b.setText(sp);
+            b.setMaxLines(2);
+            b.setLineSpacing(dp(2), 1f);
+        } else {
+            b.setText(it.label);
+        }
         b.setGravity(Gravity.CENTER);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         b.setTextColor(it.danger ? RED : TEXT);
-        b.setMaxLines(1);
+        if (it.icon == null) b.setMaxLines(1);
         b.setEllipsize(android.text.TextUtils.TruncateAt.END);
         b.setPadding(dp(8), 0, dp(8), 0);
         b.setBackground(tileBg(it.danger));
@@ -212,7 +263,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
     GradientDrawable round(int fill, int stroke) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(fill);
-        d.setCornerRadius(dp(12));
+        d.setCornerRadius(dp(16));
         d.setStroke(dp(1), stroke);
         return d;
     }

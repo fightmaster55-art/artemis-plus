@@ -85,6 +85,45 @@ public class PadLogicTest {
     }
 
     @Test
+    public void germanKeysSendTheKeyAtTheSamePlace() {
+        Rec r = new Rec();
+        PadInput in = new PadInput(r);
+        in.press(PadAction.parse("key:DE_Z"), true);
+        in.press(PadAction.parse("key:DE_UE"), true);
+        in.press(PadAction.parse("key:DE_LESS"), true);
+        assertEquals(java.util.Arrays.asList("key 53 down", "key 71 down", "key " + (KeyNames.RAW_VK + 0xE2) + " down"), r.log);
+        assertEquals("Ü", KeyNames.label("DE_UE"));
+        // the Desktop profile has no plain US-only key left on the letter rows
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (PadModel.Element e : PadDefaults.desktop().elements) keys.add(e.action);
+        assertTrue(keys.contains("key:DE_Z") && keys.contains("key:DE_Y") && !keys.contains("key:Z") && !keys.contains("key:SEMICOLON"));
+    }
+
+    @Test
+    public void oldFilesKeepTheirDesktopAsUs() {
+        PadModel.Data d = PadDefaults.data();
+        d.version = 1;
+        d.profiles.set(0, d.profiles.get(0).copy("Desktop"));
+        PadModel.Data back = PadStore.fromJson(PadStore.toJson(d));
+        PadDefaults.upgrade(back);
+        assertEquals(2, back.version);
+        assertEquals("Desktop", back.profiles.get(0).name);
+        assertEquals("Desktop US", back.profiles.get(1).name);
+        assertEquals("Desktop", back.active);
+        PadDefaults.upgrade(back);
+        assertEquals(4, back.profiles.size());   // only once
+    }
+
+    @Test
+    public void heightIsClampedAndCopied() {
+        PadModel.Profile p = new PadModel.Profile();
+        p.height = 3; p.clamp(); assertEquals(15, p.height);
+        p.height = 99; p.clamp(); assertEquals(85, p.height);
+        p.height = 40; assertEquals(40, p.copy("x").height);
+        p.height = -1; p.clamp(); assertEquals(0, p.height);
+    }
+
+    @Test
     public void profileSwitchWraps() {
         PadModel.Data d = PadDefaults.data();
         assertEquals("Spiel", d.switchTo("next").name);

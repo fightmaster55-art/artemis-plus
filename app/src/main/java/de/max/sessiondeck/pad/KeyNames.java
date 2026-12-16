@@ -14,6 +14,9 @@ public final class KeyNames {
         Key(String name, int code, String label, String group) { this.name = name; this.code = code; this.label = label; this.group = group; }
     }
 
+    /** Codes from here on are Windows VK codes sent as they are (code - RAW_VK), not Android key codes. */
+    public static final int RAW_VK = 0x10000;
+
     private static final Map<String, Key> BY_NAME = new LinkedHashMap<>();
 
     private static void add(String group, String name, int code, String label) { BY_NAME.put(name, new Key(name, code, label, group)); }
@@ -57,6 +60,22 @@ public final class KeyNames {
         add("Zeichen", "COMMA", 55, ",");
         add("Zeichen", "PERIOD", 56, ".");
         add("Zeichen", "SLASH", 76, "/");
+        // German QWERTZ: the host types by key position (Sunshine sends scan codes), so each German key
+        // sends the US key at the same place; the labels are what a German Windows types there.
+        add("Deutsch", "DE_Z", 53, "Z");                 // US Y
+        add("Deutsch", "DE_Y", 54, "Y");                 // US Z
+        add("Deutsch", "DE_UE", 71, "Ü");                // [
+        add("Deutsch", "DE_PLUS", 72, "+ *");            // ]
+        add("Deutsch", "DE_OE", 74, "Ö");                // ;
+        add("Deutsch", "DE_AE", 75, "Ä");                // '
+        add("Deutsch", "DE_HASH", 73, "# '");            // backslash (ISO key left of Enter)
+        add("Deutsch", "DE_SS", 69, "ß ?");              // -
+        add("Deutsch", "DE_ACUTE", 70, "´ `");           // =
+        add("Deutsch", "DE_CIRC", 68, "^ °");            // `
+        add("Deutsch", "DE_MINUS", 76, "- _");           // /
+        add("Deutsch", "DE_COMMA", 55, ", ;");
+        add("Deutsch", "DE_PERIOD", 56, ". :");
+        add("Deutsch", "DE_LESS", RAW_VK + 0xE2, "< > |"); // ISO key next to left Shift (VK_OEM_102)
         for (int i = 0; i <= 9; i++) add("Ziffernblock", "NUMPAD_" + i, 144 + i, "Num" + i);
     }
 

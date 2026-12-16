@@ -11,6 +11,7 @@ import java.util.List;
 /** Small list dialogs for choosing actions, keys, names and numbers. */
 final class PadPicker {
     interface Done<T> { void done(T value); }
+    interface Label { String of(int value); }
 
     private PadPicker() {}
 
@@ -84,6 +85,33 @@ final class PadPicker {
         t.setSelectAllOnFocus(true);
         dialog(c, title).setView(t).setPositiveButton("OK", (d, w) -> done.done(t.getText().toString().trim()))
                 .setNegativeButton("Abbrechen", null).show();
+    }
+
+    /** Slider with live preview; cancel calls change(start) to undo. */
+    static void slider(Context c, String title, int min, int max, int step, int start, Label text, Done<Integer> change) {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(c);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Math.round(20 * c.getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, 0);
+        android.widget.TextView t = new android.widget.TextView(c);
+        t.setTextSize(18);
+        t.setGravity(android.view.Gravity.CENTER);
+        android.widget.SeekBar sb = new android.widget.SeekBar(c);
+        sb.setMax((max - min) / step);
+        sb.setProgress((Math.max(min, Math.min(max, start)) - min) / step);
+        t.setText(text.of(min + sb.getProgress() * step));
+        sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar b, int v, boolean user) { int val = min + v * step; t.setText(text.of(val)); change.done(val); }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar b) { }
+            @Override public void onStopTrackingTouch(android.widget.SeekBar b) { }
+        });
+        box.addView(t);
+        box.addView(sb);
+        AlertDialog d = dialog(c, title).setView(box).setPositiveButton("OK", null)
+                .setNegativeButton("Abbrechen", (x, w) -> change.done(start)).create();
+        // see the panel change behind it
+        if (d.getWindow() != null) { d.getWindow().setDimAmount(0f); d.getWindow().setGravity(android.view.Gravity.TOP); }
+        d.show();
     }
 
     static void number(Context c, String title, int start, Done<Integer> done) {

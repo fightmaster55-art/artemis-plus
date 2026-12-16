@@ -30,7 +30,7 @@ final class PadEditTouch {
             }
             case MotionEvent.ACTION_MOVE: {
                 if (target == null) return;
-                int dx = Math.round((ev.getX() - startX) / v.cell), dy = Math.round((ev.getY() - startY) / v.cell);
+                int dx = Math.round((ev.getX() - startX) / v.cw), dy = Math.round((ev.getY() - startY) / v.ch);
                 if (dx == 0 && dy == 0 && !moved) return;
                 moved = true;
                 PadModel.Profile p = v.profile;

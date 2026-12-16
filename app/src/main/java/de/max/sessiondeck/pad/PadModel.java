@@ -46,13 +46,14 @@ public final class PadModel {
         public String name = "Profil";
         public int cols = 40, rows = 20;
         public int alpha = 85;                              // panel background opacity in percent
+        public int height;                                  // panel height in percent of the screen, 0 = from the grid
         public List<Element> elements = new ArrayList<>();
         public List<String> paddles = new ArrayList<>();    // rear display zones, 0-4
         public Map<String, String> remap = new LinkedHashMap<>(); // external controller key code -> action
 
         public Profile copy(String newName) {
             Profile p = new Profile();
-            p.name = newName; p.cols = cols; p.rows = rows; p.alpha = alpha;
+            p.name = newName; p.cols = cols; p.rows = rows; p.alpha = alpha; p.height = height;
             for (Element e : elements) p.elements.add(e.copy());
             p.paddles.addAll(paddles);
             p.remap.putAll(remap);
@@ -69,6 +70,7 @@ public final class PadModel {
         public void clamp() {
             cols = Math.max(4, Math.min(80, cols));
             rows = Math.max(2, Math.min(60, rows));
+            height = height <= 0 ? 0 : Math.max(15, Math.min(85, height));
             for (Element e : elements) {
                 e.w = Math.max(1, Math.min(cols, e.w));
                 e.h = Math.max(1, Math.min(rows, e.h));
@@ -80,7 +82,7 @@ public final class PadModel {
     }
 
     public static final class Data {
-        public int version = 1;
+        public int version = PadDefaults.VERSION;
         public String active;
         public boolean visible;
         public List<Profile> profiles = new ArrayList<>();

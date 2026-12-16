@@ -4222,6 +4222,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     // deck: Deck-Pad on/off from the Deck menu
     public void deckTogglePad() { if (deckPad != null) deckPad.toggle(); }
+    // deck: Windows VK straight to the host, for keys Android has no key code for (ISO <> key of a German keyboard)
+    public void deckRawKey(boolean down, short vk) {
+        if (conn == null) return;
+        conn.sendKeyboardInput((short) (0x8000 | (vk & 0xff)), down ? KeyboardPacket.KEY_DOWN : KeyboardPacket.KEY_UP, getModifierState(), (byte) 0);
+    }
 
     // deck: PiP on request from the Deck menu, also when Artemis' auto-PiP setting is off
     public void deckEnterPip() {
