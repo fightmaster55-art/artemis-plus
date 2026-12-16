@@ -82,6 +82,7 @@ android {
             }
             resValue "string", "obtainium_app_url", "https://github.com/ClassicOldSong/moonlight-android"
             applicationId "de.max.artemis"
+            versionNameSuffix "-plus4" // deck: shown in the Back menu, so the installed build is easy to check
             dimension "root"
             buildConfigField "boolean", "ROOT_BUILD", "false"
             buildConfigField "boolean", "DECK_SHELL", "false"

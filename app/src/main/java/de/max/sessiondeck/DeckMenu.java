@@ -178,6 +178,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         if (sub) head.addView(chip("‹", () -> showPage("Stream", mainItems(), false), dp(44)));
         TextView t = new TextView(game);
         t.setText(title);
+        if (!sub && !com.limelight.BuildConfig.DECK_SHELL) t.setText(title + "  ·  " + com.limelight.BuildConfig.VERSION_NAME);
         t.setTextColor(TEXT);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         t.setTypeface(Typeface.DEFAULT_BOLD);

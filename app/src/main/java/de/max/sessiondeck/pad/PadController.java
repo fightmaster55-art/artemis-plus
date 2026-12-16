@@ -152,6 +152,7 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
 
     /** Starts the cover display and tells once per start why it did not come up. */
     private void startRear() {
+        if (data.rearOff) { rear.stop(); return; }
         rear.start(profile().paddles);
         if (profile().paddles.isEmpty()) return;
         final PadModel.Profile p = profile();
@@ -215,10 +216,23 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         } else {
             pill(profile().name + "  ▾", this::profilePicker);
             hint("");
-            if (!profile().paddles.isEmpty()) pill(rear.active() ? "Hinten ✓" : "Hinten ✕", () -> new PadRemapDialogs(this, game, java.util.Arrays.asList(names())).paddles());
+            if (!profile().paddles.isEmpty()) pill(data.rearOff ? "Hinten aus" : rear.active() ? "Hinten ✓" : "Hinten ✕", this::rearMenu);
             pill("Bearbeiten", () -> setEditing(true));
             pill("Ausblenden", this::hide);
         }
+    }
+
+    /** Cover display: switch off/on, or change its buttons. */
+    private void rearMenu() {
+        String[] items = {data.rearOff ? "Außenbildschirm einschalten" : "Außenbildschirm ausschalten", "Tasten hinten belegen …"};
+        PadPicker.list(game, "Außenbildschirm" + (data.rearOff ? "" : ": " + rear.status()), items, i -> {
+            if (i == 1) { new PadRemapDialogs(this, game, java.util.Arrays.asList(names())).paddles(); return; }
+            data.rearOff = !data.rearOff;
+            save();
+            if (data.rearOff) rear.stop(); else startRear();
+            buildBar();
+            box.postDelayed(this::buildBar, 1500);
+        });
     }
 
     /** Profile list with "new profile" at the end, so a new one is always one tap away. */

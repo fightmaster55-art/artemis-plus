@@ -85,6 +85,7 @@ public final class PadModel {
         public int version = PadDefaults.VERSION;
         public String active;
         public boolean visible;
+        public boolean rearOff;                             // cover display switched off by hand
         public List<Profile> profiles = new ArrayList<>();
 
         public Profile current() {
