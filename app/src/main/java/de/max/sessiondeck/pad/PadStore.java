@@ -44,6 +44,8 @@ public final class PadStore {
 
     public static String toJson(PadModel.Data d) { return GSON.toJson(d); }
 
+    static String toJsonProfile(PadModel.Profile p) { return GSON.toJson(p); }
+
     /** Parses and repairs: null lists filled, sizes clamped, names unique. Null when there is no usable profile. */
     public static PadModel.Data fromJson(Reader r) {
         PadModel.Data d = GSON.fromJson(r, PadModel.Data.class);

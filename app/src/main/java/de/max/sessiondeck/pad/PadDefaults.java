@@ -5,7 +5,7 @@ public final class PadDefaults {
     private PadDefaults() {}
 
     /** Data format: 2 = German keyboard in the Desktop profile, panel height. */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     public static PadModel.Data data() {
         PadModel.Data d = new PadModel.Data();
@@ -41,14 +41,18 @@ public final class PadDefaults {
     }
 
     /** German QWERTZ keyboard with the trackpad on the left; the back of the Fold clicks. */
-    public static PadModel.Profile desktop() {
+    public static PadModel.Profile desktop() { return desktop(true); }
+
+    /** padRight false: the 2026-12-16 layout with the trackpad on the left (only to recognise it). */
+    static PadModel.Profile desktop(boolean padRight) {
         PadModel.Profile p = new PadModel.Profile();
         p.name = "Desktop"; p.cols = 40; p.rows = 17;
-        PadModel.Element tp = el(PadModel.TRACKPAD, 0, 0, 10, 14);
+        int px = padRight ? 30 : 0;
+        PadModel.Element tp = el(PadModel.TRACKPAD, px, 0, 10, 14);
         p.elements.add(tp);
-        p.elements.add(button(0, 14, 5, 3, "mouse:left"));
-        p.elements.add(button(5, 14, 5, 3, "mouse:right"));
-        int x = 10;
+        p.elements.add(button(px, 14, 5, 3, "mouse:left"));
+        p.elements.add(button(px + 5, 14, 5, 3, "mouse:right"));
+        int x = padRight ? 0 : 10;
         row(p, x, 0, 2, "ESCAPE:2", "F1:2", "F2:2", "F3:2", "F4:2", "F5:2", "F6:2", "F7:2", "F8:2", "F9:2", "F10:2", "F11:2", "F12:2", "INSERT:2", "FORWARD_DEL:2");
         row(p, x, 2, 3, "DE_CIRC:2", "1:2", "2:2", "3:2", "4:2", "5:2", "6:2", "7:2", "8:2", "9:2", "0:2", "DE_SS:2", "DE_ACUTE:2", "DEL:4");
         row(p, x, 5, 3, "TAB:3", "Q:2", "W:2", "E:2", "R:2", "T:2", "DE_Z:2", "U:2", "I:2", "O:2", "P:2", "DE_UE:2", "DE_PLUS:2");
@@ -70,6 +74,19 @@ public final class PadDefaults {
                 old.name = d.uniqueName("Desktop US");
                 d.profiles.add(d.profiles.indexOf(old), desktop());
                 if (wasActive) d.active = "Desktop";
+            }
+        }
+        if (d.version < 3) {
+            // untouched Desktop from version 2: trackpad moves to the right; edited ones stay as they are
+            PadModel.Profile cur = d.byName("Desktop");
+            if (cur != null) {
+                PadModel.Profile old = desktop(false);
+                old.height = cur.height; old.alpha = cur.alpha;
+                if (PadStore.toJsonProfile(old).equals(PadStore.toJsonProfile(cur))) {
+                    PadModel.Profile n = desktop(true);
+                    n.height = cur.height; n.alpha = cur.alpha;
+                    d.profiles.set(d.profiles.indexOf(cur), n);
+                }
             }
         }
         d.version = VERSION;

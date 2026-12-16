@@ -106,12 +106,32 @@ public class PadLogicTest {
         d.profiles.set(0, d.profiles.get(0).copy("Desktop"));
         PadModel.Data back = PadStore.fromJson(PadStore.toJson(d));
         PadDefaults.upgrade(back);
-        assertEquals(2, back.version);
+        assertEquals(PadDefaults.VERSION, back.version);
         assertEquals("Desktop", back.profiles.get(0).name);
         assertEquals("Desktop US", back.profiles.get(1).name);
         assertEquals("Desktop", back.active);
         PadDefaults.upgrade(back);
         assertEquals(4, back.profiles.size());   // only once
+    }
+
+    @Test
+    public void untouchedDesktopGetsTrackpadRightEditedStays() {
+        PadModel.Data d = PadDefaults.data();
+        d.version = 2;
+        d.profiles.set(0, PadDefaults.desktop(false));
+        d.profiles.get(0).height = 45;
+        PadDefaults.upgrade(d);
+        PadModel.Profile p = d.byName("Desktop");
+        assertEquals(30, p.elements.get(0).x);
+        assertEquals(45, p.height);
+
+        PadModel.Data e = PadDefaults.data();
+        e.version = 2;
+        PadModel.Profile edited = PadDefaults.desktop(false);
+        edited.elements.get(5).action = "key:F";
+        e.profiles.set(0, edited);
+        PadDefaults.upgrade(e);
+        assertEquals(0, e.byName("Desktop").elements.get(0).x);
     }
 
     @Test
