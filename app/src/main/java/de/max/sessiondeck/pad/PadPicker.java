@@ -105,8 +105,19 @@ final class PadPicker {
             @Override public void onStartTrackingTouch(android.widget.SeekBar b) { }
             @Override public void onStopTrackingTouch(android.widget.SeekBar b) { }
         });
+        // − / + for single steps, the slider for big moves
+        android.widget.LinearLayout row = new android.widget.LinearLayout(c);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.Button minus = new android.widget.Button(c), plus = new android.widget.Button(c);
+        minus.setText("−"); plus.setText("+");
+        minus.setOnClickListener(v -> sb.setProgress(Math.max(0, sb.getProgress() - 1)));
+        plus.setOnClickListener(v -> sb.setProgress(Math.min(sb.getMax(), sb.getProgress() + 1)));
+        int bw = Math.round(56 * c.getResources().getDisplayMetrics().density);
+        row.addView(minus, new android.widget.LinearLayout.LayoutParams(bw, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+        row.addView(sb, new android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(plus, new android.widget.LinearLayout.LayoutParams(bw, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
         box.addView(t);
-        box.addView(sb);
+        box.addView(row);
         AlertDialog d = dialog(c, title).setView(box).setPositiveButton("OK", null)
                 .setNegativeButton("Abbrechen", (x, w) -> change.done(start)).create();
         // see the panel change behind it

@@ -138,9 +138,9 @@ final class PadEditor {
     void height() {
         PadModel.Profile p = p();
         int start = p.height;
-        PadPicker.slider(c, "Höhe der Fläche", 10, 85, 5, start == 0 ? 10 : start,
-                v -> v <= 10 ? "Automatisch (aus dem Raster)" : v + " % vom Bildschirm",
-                v -> { p.height = v <= 10 ? 0 : v; ctl.applyHeight(); ctl.changed(); });
+        PadPicker.slider(c, "Höhe der Fläche", 14, 85, 1, start == 0 ? 14 : start,
+                v -> v <= 14 ? "Automatisch (aus dem Raster)" : v + " % vom Bildschirm",
+                v -> { p.height = v <= 14 ? 0 : v; ctl.applyHeight(); ctl.changed(); });
     }
 
     void profileMenu() {
