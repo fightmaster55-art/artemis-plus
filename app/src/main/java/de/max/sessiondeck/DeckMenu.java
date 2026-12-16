@@ -75,6 +75,8 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         DeckMenuConfig cfg = DeckMenuConfig.load(game, game.getIntent().getStringExtra(Game.EXTRA_PC_UUID));
         List<Item> l = new ArrayList<>();
         for (String id : cfg.visible) {
+            // deck: Artemis+ has no Deck to switch to
+            if (!com.limelight.BuildConfig.DECK_SHELL && (id.equals("deck") || id.equals("split"))) continue;
             switch (id) {
                 case "deck":       l.add(new Item("Deck", false, closing(this::toDeck))); break;
                 case "pip":        l.add(new Item("Bild im Bild", false, closing(game::deckEnterPip))); break;
@@ -85,7 +87,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
                 case "mouse":      if (game.allowChangeMouseMode) l.add(new Item("Maus-Modus", false, () -> showPage("Maus-Modus", mouseItems(), true))); break;
                 case "stats":      l.add(new Item("Statistik", false, closing(game::toggleHUD))); break;
                 // settings apply from the next start; the stream stays in PiP meanwhile
-                case "settings":   l.add(new Item("Einstellungen", false, closing(() -> { toDeck(); openSettings(); }))); break;
+                case "settings":   l.add(new Item("Einstellungen", false, closing(() -> { if (com.limelight.BuildConfig.DECK_SHELL) toDeck(); else game.deckEnterPip(); openSettings(); }))); break;
                 case "more":       l.add(new Item("Mehr …", false, closing(() -> artemis.showMenu(device)))); break;
                 case "disconnect": l.add(new Item("Trennen", false, closing(game::disconnect))); break;
                 case "quit":       l.add(new Item("Beenden", true, () -> {

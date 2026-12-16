@@ -16,6 +16,7 @@ android {
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'
+        buildConfigField "boolean", "DECK_SHELL", "true" // deck: false in the standalone Artemis+ flavor
     }
 
     // deck: same key as the old Deck APK; it lives outside the repo (back it up, updates need it)
@@ -70,6 +71,20 @@ android {
             applicationId "de.max.sessiondeck" // deck: replaces the old WebView-only Deck APK (same key, so it installs as an update)
             dimension "root"
             buildConfigField "boolean", "ROOT_BUILD", "false"
+        }
+
+        // deck: standalone Artemis with the Deck extras (Deck-Pad, menu), no Deck WebView; installs next to the Deck app
+        artemis {
+            externalNativeBuild {
+                ndkBuild {
+                    arguments "PRODUCT_FLAVOR=nonRoot"
+                }
+            }
+            resValue "string", "obtainium_app_url", "https://github.com/ClassicOldSong/moonlight-android"
+            applicationId "de.max.artemis"
+            dimension "root"
+            buildConfigField "boolean", "ROOT_BUILD", "false"
+            buildConfigField "boolean", "DECK_SHELL", "false"
         }
     }
 
