@@ -196,6 +196,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             .replace(R.id.pcFragmentContainer, new AdapterFragment())
             .commitAllowingStateLoss();
 
+        de.max.sessiondeck.ui.DeckNav.attach(this, de.max.sessiondeck.ui.DeckNav.PCS, null); // deck: bottom bar
+        if (!BuildConfig.DECK_SHELL) settingsButton.setVisibility(View.GONE); // deck: settings are in the bottom bar
+
         noPcFoundLayout = findViewById(R.id.no_pc_found_layout);
         if (pcGridAdapter.getCount() == 0) {
             noPcFoundLayout.setVisibility(View.VISIBLE);
@@ -209,6 +212,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (de.max.sessiondeck.ui.DeckNav.redirectLauncher(this)) return; // deck: Artemis+ starts on its own home screen
 
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
@@ -721,7 +725,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             return;
         }
 
-        Intent i = new Intent(this, AppView.class);
+        // deck: Artemis+ shows the apps on its home screen; hidden ones still need Artemis' own list
+        Intent i = new Intent(this, BuildConfig.DECK_SHELL || showHiddenGames ? AppView.class : de.max.sessiondeck.ui.HomeActivity.class);
+        if (!BuildConfig.DECK_SHELL && !showHiddenGames) i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         i.putExtra(AppView.NAME_EXTRA, computer.name);
         i.putExtra(AppView.UUID_EXTRA, computer.uuid);
         i.putExtra(AppView.NEW_PAIR_EXTRA, newlyPaired);
@@ -825,6 +831,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         managerBinder.removeComputer(details);
 
         new DiskAssetLoader(this).deleteAssetsForComputer(details.uuid);
+        de.max.sessiondeck.ui.StreamPreview.forget(this, details.uuid); // deck: preview pictures of this PC
 
         // Delete hidden games preference value
         getSharedPreferences(AppView.HIDDEN_APPS_PREF_FILENAME, MODE_PRIVATE)
@@ -907,7 +914,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 }
             }
         });
-        UiHelper.applyStatusBarPadding(listView);
+        if (BuildConfig.DECK_SHELL) UiHelper.applyStatusBarPadding(listView);
+        else listView.setPadding(listView.getPaddingLeft(), listView.getPaddingTop(), listView.getPaddingRight(), new de.max.sessiondeck.ui.DeckUi(this).dp(de.max.sessiondeck.ui.DeckNav.SPACE_DP)); // deck: room for the bottom bar
         registerForContextMenu(listView);
     }
 

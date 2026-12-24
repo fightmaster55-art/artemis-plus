@@ -16,13 +16,19 @@
 
     <!-- Application theme. -->
     <style name="AppTheme" parent="AppBaseTheme">
+        <!-- deck: page colour of the app's palette -->
         <!-- All customizations that are NOT specific to a particular API-level can go here. -->
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:statusBarColor">#1A1A1A</item>
-        <item name="android:navigationBarColor">#1A1A1A</item>
-        <item name="android:colorBackground">#1A1A1A</item>
-        <item name="android:windowBackground">#1A1A1A</item>
+        <item name="android:statusBarColor">@color/deck_crust</item>
+        <item name="android:navigationBarColor">@color/deck_crust</item>
+        <item name="android:colorBackground">@color/deck_crust</item>
+        <item name="android:windowBackground">@color/deck_crust</item>
+            <item name="colorPrimary">@color/deck_action</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorAccent">@color/deck_mauve</item>
+        <item name="android:textColorPrimary">@color/deck_text</item>
+        <item name="android:textColorSecondary">@color/deck_sub</item>
     </style>
 
     <style name="StreamBaseTheme" parent="AppBaseTheme">

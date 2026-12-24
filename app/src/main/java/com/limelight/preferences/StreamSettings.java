@@ -70,6 +70,7 @@ public class StreamSettings extends AppCompatActivity {
     private int previousDisplayPixelCount;
 
     private SettingsFragment prefsFragment;
+    private de.max.sessiondeck.SettingsHub deckHub; // deck: overview by topic
 
     // HACK for Android 9
     static DisplayCutout displayCutoutP;
@@ -98,7 +99,7 @@ public class StreamSettings extends AppCompatActivity {
         UiHelper.setLocale(this);
 
         setContentView(R.layout.activity_stream_settings);
-        de.max.sessiondeck.DeckSettingsSearch.attach(this); // deck: search bar that also finds collapsed entries
+        deckHub = de.max.sessiondeck.SettingsHub.attach(this); // deck: overview by topic, with search over everything
 
 //        UiHelper.notifyNewRootView(this);
     }
@@ -142,6 +143,7 @@ public class StreamSettings extends AppCompatActivity {
     @Override
     // NOTE: This will NOT be called on Android 13+ with android:enableOnBackInvokedCallback="true"
     public void onBackPressed() {
+        if (deckHub != null && deckHub.back()) return; // deck: back to the overview first
         finish();
 
         // Language changes are handled via configuration changes in Android 13+,

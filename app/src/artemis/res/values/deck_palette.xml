@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- deck: palette of Artemis+; the Deck app keeps the one in main/res/values/deck_styles.xml -->
+<resources>
+    <color name="deck_crust">#0b0c11</color>
+    <color name="deck_mantle">#11131a</color>
+    <color name="deck_base">#181b24</color>
+    <color name="deck_s0">#252935</color>
+    <color name="deck_s1">#343949</color>
+    <color name="deck_text">#f4f5f9</color>
+    <color name="deck_sub">#a6acbd</color>
+    <color name="deck_mauve">#ff7590</color>
+    <color name="deck_action">#d92b50</color>
+    <color name="deck_danger">#ff8a80</color>
+    <color name="deck_ok">#5fd99a</color>
+</resources>

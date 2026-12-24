@@ -67,6 +67,7 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         }
 
         txtView.setText(obj.details.name);
+        de.max.sessiondeck.ui.PcCard.bind(parentView, obj.details); // deck: state line and menu button
         if (obj.details.state == ComputerDetails.State.ONLINE) {
             txtView.setAlpha(1.0f);
         }

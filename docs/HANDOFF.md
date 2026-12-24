@@ -31,7 +31,14 @@ Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
    - `AutoTune`: Anbindung an `Game`. Gelernt wird je PC und Netzart (wifi/cell/eth, +vpn). Obergrenze ist immer die eingestellte Bitrate.
    - Live-Änderung über `GET /bitrate?bitrate=<kbps>` (HTTPS, gekoppeltes Gerät): Rubylight, Vibepollo, Vibeshine, Foundation Sunshine. Sunshine und Apollo kennen das nicht, dort wird nur der nächste Start angepasst.
    - Menü-Kachel `auto` (neue id in `DeckMenuConfig.IDS`). `AutoTune.label()/isOn()/toggle()` sind für andere Oberflächen gedacht.
-5. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
+5. **Aussehen von Artemis+** (`app/src/main/java/de/max/sessiondeck/ui/`, Farben in `app/src/artemis/res/values/deck_palette.xml`, Bausteine in `DeckUi`).
+   - `HomeActivity`: Startseite mit letztem Stream, früheren Streams und allen Apps. `PcView` bleibt Launcher-Komponente und leitet dorthin weiter, damit das Icon auf dem Homescreen nicht verschwindet.
+   - `DeckNav`: Leiste unten (Start, PCs, Einstellungen). `SettingsHub`: Einstellungen nach Themen; neue Kategorien in `preferences.xml` brauchen einen `android:key` und einen Platz in `SettingsHub.TOPICS` (Test prüft das).
+   - `DeckMenu`: Panel mit Reitern. Neue Kachel: Eintrag in `item()` bzw. `tabItems()`.
+   - `StreamPreview`: letztes Bild je PC und App (`files/stream-preview/`), per PixelCopy in `Game.stopConnection()` und `onPause()`. Einstellung `deck_stream_preview`.
+   - `KeyboardTap` / `ThreeFingerTap`: Tippen mit 3 Fingern in jedem Maus-Modus, Einstellung `deck_three_finger` (pad/android/full/off). Auf dem Trackpad des Deck-Pads bleiben 3 Finger der Rechtsklick.
+   - Bildschirme als PNG: `HomeUiTest` rendert nach `/tmp/deck-ui-render`. Schrift Figtree (OFL), Icons Lucide (ISC), Lizenzen in `docs/licenses/`.
+6. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
 
 Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `docs/deck-pad/plan.md`.
 
@@ -41,7 +48,7 @@ Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `
 - Pure Logik (Raster, Profile, Gesten, Stick-Mathe) ohne Android-Typen, damit JVM-Tests laufen.
 - **Falle Zeilenenden:** `ControllerHandler.java` (und weitere Artemis-Dateien) haben CRLF. Beim Ersetzen mit Skripten CRLF erhalten, sonst ist die ganze Datei im Diff.
 - Upstream holen: `git remote add upstream https://github.com/ClassicOldSong/moonlight-android && git fetch upstream && git merge upstream/moonlight-noir`.
-- Versionsnummer von Artemis+: `versionNameSuffix "-plusN"` im Flavor `artemis` in `app/build.gradle`; bei jedem Build für Max hochzählen (nächste: `-plus6`). Steht im Zurück-Menü, damit Max sieht, welche Version läuft.
+- Versionsnummer von Artemis+: `versionNameSuffix "-plusN"` im Flavor `artemis` in `app/build.gradle`; bei jedem Build für Max hochzählen (nächste: `-plus7`). Steht im Zurück-Menü, damit Max sieht, welche Version läuft.
 - Commits: Conventional Commits, deutsch oder englisch, z. B. `feat(deck): ...`.
 
 ## Bauen

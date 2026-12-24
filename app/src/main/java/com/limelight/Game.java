@@ -171,6 +171,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private ControllerHandler controllerHandler;
     public de.max.sessiondeck.pad.PadController deckPad; // deck: Deck-Pad
     public de.max.sessiondeck.auto.AutoTune deckAuto; // deck: automatic bitrate, size, codec
+    private de.max.sessiondeck.ui.KeyboardTap deckTap; // deck: three-finger tap opens the keyboard
     private KeyboardTranslator keyboardTranslator;
     private VirtualController virtualController;
 
@@ -476,6 +477,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // deck: Deck-Pad panel at the bottom; shown again after layout if it was on last time
         deckPad = new de.max.sessiondeck.pad.PadController(this, (FrameLayout) rootView, streamContainer);
         streamContainer.post(() -> { if (deckPad != null) deckPad.restore(); });
+        deckTap = new de.max.sessiondeck.ui.KeyboardTap(this);
         // Listen for touch events on the background touch view to enable trackpad mode
         // to work on areas outside of the StreamView itself. We use a separate View
         // for this rather than just handling it at the Activity level, because that
@@ -1755,6 +1757,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     protected void onPause() {
+        if (connected) de.max.sessiondeck.ui.StreamPreview.capture(this, streamContainer.getSurfaceView(), false); // deck: in case the surface is gone before the stream stops
         if (isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
@@ -3100,6 +3103,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         return true;
                     }
 
+                    // deck: three-finger tap in every mouse mode; upstream had it only without native touch or with an extra setting
+                    if (deckTap != null && deckTap.touch(event, () -> { if (touchContextMap[0] != null) cancelStaleTouchState(event, view); })) {
+                        return true;
+                    }
+
                     if (isPanZoomMode) {
                         // panning the streamView
                         panZoomHandler.handleTouchEvent(event);
@@ -3317,7 +3325,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         if (eventAction == MotionEvent.ACTION_POINTER_DOWN) {
             if (pointerCount == 3) {
-                threeFingerDownTime = event.getEventTime();
+                threeFingerDownTime = 0; // deck: three fingers belong to deckTap
             } else if (pointerCount == 4) {
                 threeFingerDownTime = 0;
                 fourFingerDownTime = event.getEventTime();
@@ -3466,6 +3474,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void stopConnection() {
         if (connecting || connected) {
+            if (connected) de.max.sessiondeck.ui.StreamPreview.capture(this, streamContainer.getSurfaceView(), true); // deck: last picture, while the surface still exists
             connecting = connected = false;
             deckAuto.stop(); // deck
             updatePipAutoEnter();
@@ -3701,6 +3710,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connected = true;
                 connecting = false;
                 deckAuto.start(decoderRenderer, httpConn); // deck
+                de.max.sessiondeck.ui.StreamPreview.record(Game.this); // deck: "Zuletzt gestreamt" on the home screen
                 updatePipAutoEnter();
 
                 // Hide the mouse cursor now after a short delay.
@@ -4238,6 +4248,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public void deckEnterPip() {
         if (isInPictureInPictureMode() || isOnExternalDisplay()) return;
         try { enterPictureInPictureMode(getPictureInPictureParams(false)); } catch (Exception e) { e.printStackTrace(); }
+    }
+
+    // deck: state for the Deck menu
+    public boolean deckHudOn() { return prefConfig.enablePerfOverlay; }
+    public String deckStreamInfo() {
+        StringBuilder s = new StringBuilder().append(prefConfig.width).append(" × ").append(prefConfig.height).append(", ").append(Math.round(prefConfig.fps)).append(" FPS");
+        if (!connected) return s.toString();
+        long rtt = MoonBridge.getEstimatedRttInfo() >> 32;
+        if (rtt > 0) s.append(", ").append(rtt).append(" ms");
+        int f = decoderRenderer.getActiveVideoFormat();
+        if ((f & MoonBridge.VIDEO_FORMAT_MASK_AV1) != 0) s.append(", AV1");
+        else if ((f & MoonBridge.VIDEO_FORMAT_MASK_H265) != 0) s.append(", HEVC");
+        else if ((f & MoonBridge.VIDEO_FORMAT_MASK_H264) != 0) s.append(", H.264");
+        if ((f & MoonBridge.VIDEO_FORMAT_MASK_10BIT) != 0) s.append(" HDR");
+        return s.toString();
     }
 
     // deck: mouse mode chosen in the Deck menu, same effect as Artemis' mouse mode dialog

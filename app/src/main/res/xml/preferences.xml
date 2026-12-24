@@ -229,6 +229,7 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="category_audio_settings"
         android:title="@string/category_audio_settings"
         app:iconSpaceReserved="false">
         <ListPreference
@@ -372,8 +373,17 @@
     <PreferenceCategory
         android:key="category_input_settings"
         android:title="@string/category_input_settings"
-        app:initialExpandedChildrenCount="1"
+        app:initialExpandedChildrenCount="2"
         app:iconSpaceReserved="false">
+        <!-- deck: what a tap with three fingers opens; values see KeyboardTap -->
+        <ListPreference
+            android:defaultValue="pad"
+            android:entries="@array/deck_three_finger_names"
+            android:entryValues="@array/deck_three_finger_values"
+            android:key="deck_three_finger"
+            android:title="Tippen mit 3 Fingern öffnet"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
         <ListPreference
             android:defaultValue="0"
             android:entries="@array/mouse_mode_names"
@@ -498,6 +508,7 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="category_host_settings"
         android:title="@string/category_host_settings"
         app:iconSpaceReserved="false">
         <CheckBoxPreference
@@ -515,6 +526,7 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="category_general_settings"
         android:title="@string/category_general_settings"
         app:initialExpandedChildrenCount="1"
         app:iconSpaceReserved="false">
@@ -542,8 +554,15 @@
     <PreferenceCategory
         android:key="category_ui_settings"
         android:title="@string/category_ui_settings"
-        app:initialExpandedChildrenCount="3"
+        app:initialExpandedChildrenCount="4"
         app:iconSpaceReserved="false">
+        <!-- deck: last picture of a stream on the home screen -->
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="deck_stream_preview"
+            android:title="Vorschau vom letzten Stream"
+            android:summary="Merkt sich das letzte Bild vor dem Ende und zeigt es auf der Startseite. Bleibt nur auf diesem Gerät."
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_resume_without_confirm"

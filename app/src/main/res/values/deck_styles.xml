@@ -24,6 +24,15 @@
         <item name="alertDialogTheme">@style/DeckDialog</item>
         <item name="android:alertDialogTheme">@style/DeckDialog</item>
     </style>
+    <style name="DeckRoundButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:background">@drawable/deck_round_button</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/deck_text</item>
+    </style>
     <style name="DeckDialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/deck_dialog_bg</item>
         <item name="android:textColorPrimary">@color/deck_text</item>
@@ -38,4 +47,21 @@
     <color name="deck_text">#cdd6f4</color>
     <color name="deck_sub">#a6adc8</color>
     <color name="deck_mauve">#cba6f7</color>
+    <color name="deck_s1">#45475a</color>
+    <color name="deck_action">#7f5bb8</color>
+    <color name="deck_danger">#f38ba8</color>
+    <color name="deck_ok">#a6e3a1</color>
+
+    <string-array name="deck_three_finger_names" translatable="false">
+        <item>Deck-Pad</item>
+        <item>Android-Tastatur</item>
+        <item>Artemis-Tastatur</item>
+        <item>Aus</item>
+    </string-array>
+    <string-array name="deck_three_finger_values" translatable="false">
+        <item>pad</item>
+        <item>android</item>
+        <item>full</item>
+        <item>off</item>
+    </string-array>
 </resources>

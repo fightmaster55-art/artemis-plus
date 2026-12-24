@@ -1,67 +1,89 @@
 package de.max.sessiondeck;
 
+import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
+import android.media.AudioManager;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
-import android.widget.GridLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.preference.PreferenceManager;
+
+import com.limelight.BuildConfig;
 import com.limelight.Game;
 import com.limelight.GameMenu;
 import com.limelight.R;
 import com.limelight.binding.input.GameInputDevice;
+import com.limelight.grid.assets.DiskAssetLoader;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import de.max.sessiondeck.ui.DeckUi;
+import de.max.sessiondeck.ui.KeyboardTap;
+
 /**
- * The stream's Back menu in Deck style, in place of Artemis' list dialog (GameMenu).
- * A panel over the stream inside the Game window; Back again or a tap beside it closes it.
- * Everything we do not show ourselves stays reachable under "Mehr" (the original GameMenu).
+ * The stream's Back menu, in place of Artemis' list dialog (GameMenu): a panel over the stream inside the Game window.
+ * On the right on wide screens, from the bottom on narrow ones. Back again or a tap beside it closes it.
+ * "Schnell" shows the entries configured per PC (DeckMenuConfig), the other tabs everything by topic.
  */
 public final class DeckMenu implements Game.GameMenuCallbacks {
-    // Deck palette (Catppuccin Mocha, same as the web Deck)
-    static final int BASE = 0xff1e1e2e, S0 = 0xff313244, S1 = 0xff45475a,
-            TEXT = 0xffcdd6f4, SUB = 0xffa6adc8, MAUVE = 0xffcba6f7, RED = 0xfff38ba8;
+    static final String[] TABS = {"Schnell", "Bild und Ton", "Eingabe", "PC"};
 
     static final class Item {
-        final String label; final boolean danger; final Runnable run;
-        String icon;          // one symbol above the label, main page only
-        boolean footer;       // Trennen / Beenden: own row at the bottom
-        Item(String label, boolean danger, Runnable run) { this.label = label; this.danger = danger; this.run = run; }
+        final int icon; final String label; final Runnable run;
+        String state;         // second line
+        Boolean on;           // null = action, else a switch
+        boolean page;         // opens a sub page: chevron
+        Item(int icon, String label, Runnable run) { this.icon = icon; this.label = label; this.run = run; }
+        Item toggle(boolean v) { on = v; state = v ? "An" : "Aus"; return this; }
+        Item state(String s) { state = s; return this; }
+        Item page() { page = true; return this; }
     }
 
     final Game game;
     final GameMenu artemis;   // "Mehr": the original menu with everything else
+    final DeckUi ui;
     FrameLayout overlay;
+    LinearLayout panel;
     GameInputDevice device;
+    int tab;
     long quitAsk;             // second tap on "Beenden" within 4 s confirms
 
     public DeckMenu(Game game) {
         this.game = game;
         this.artemis = new GameMenu(game);
+        this.ui = new DeckUi(game);
     }
-
-    int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, game.getResources().getDisplayMetrics())); }
 
     @Override
     public void showMenu(GameInputDevice device) {
         if (isMenuOpen()) { hideMenu(); return; }   // Back again closes
         this.device = device;
-        showPage("Stream", mainItems(), false);
+        tab = 0;
+        quitAsk = 0;
+        open();
+        showTab();
     }
 
     @Override
     public void hideMenu() {
         if (overlay != null) ((ViewGroup) overlay.getParent()).removeView(overlay);
         overlay = null;
+        panel = null;
         artemis.hideMenu();
     }
 
@@ -71,74 +93,103 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
     // close first, then act: actions like PiP or the keyboard need the stream view in front again
     Runnable closing(Runnable r) { return () -> { hideMenu(); r.run(); }; }
 
+    /** Switch that keeps the menu open and shows its new state. */
+    Runnable staying(Runnable r) { return () -> { r.run(); if (panel != null) showTab(); }; }
 
-    List<Item> mainItems() {
-        // per PC, else the Deck-wide default; edited in the Deck's Streamen sheet
-        DeckMenuConfig cfg = DeckMenuConfig.load(game, game.getIntent().getStringExtra(Game.EXTRA_PC_UUID));
-        List<Item> l = new ArrayList<>();
-        for (String id : cfg.visible) {
-            int before = l.size();
-            // deck: Artemis+ has no Deck to switch to
-            if (!com.limelight.BuildConfig.DECK_SHELL && (id.equals("deck") || id.equals("split"))) continue;
-            switch (id) {
-                case "deck":       l.add(new Item("Deck", false, closing(this::toDeck))); break;
-                case "pip":        l.add(new Item("Bild im Bild", false, closing(game::deckEnterPip))); break;
-                case "split":      l.add(new Item("Geteilt", false, closing(this::splitWithDeck))); break;
-                case "keyboard":   l.add(new Item("Tastatur", false, closing(game::toggleKeyboard))); break;
-                case "pad":        l.add(new Item(game.deckPad != null && game.deckPad.isShown() ? "Deck-Pad aus" : "Deck-Pad", false, closing(game::deckTogglePad))); break;
-                case "combos":     l.add(new Item("Tastenkombis", false, () -> showPage("Tastenkombis", comboItems(cfg), true))); break;
-                case "mouse":      if (game.allowChangeMouseMode) l.add(new Item("Maus-Modus", false, () -> showPage("Maus-Modus", mouseItems(), true))); break;
-                case "stats":      l.add(new Item("Statistik", false, closing(game::toggleHUD))); break;
-                case "auto":       if (game.deckAuto != null && game.deckAuto.label() != null) l.add(new Item(game.deckAuto.label(), false, closing(game.deckAuto::toggle))); break;
-                // settings apply from the next start; the stream stays in PiP meanwhile
-                case "settings":   l.add(new Item("Einstellungen", false, closing(() -> { if (com.limelight.BuildConfig.DECK_SHELL) toDeck(); else game.deckEnterPip(); openSettings(); }))); break;
-                case "more":       l.add(new Item("Mehr …", false, closing(() -> artemis.showMenu(device)))); break;
-                case "disconnect": l.add(new Item("Trennen", false, closing(game::disconnect))); break;
-                case "quit":       l.add(new Item("Beenden", true, () -> {
-                    long now = System.currentTimeMillis();
-                    if (now - quitAsk > 4000) { quitAsk = now; android.widget.Toast.makeText(game, "Nochmal tippen: App auf dem PC beenden", android.widget.Toast.LENGTH_SHORT).show(); return; }
-                    hideMenu(); game.deckQuit();
-                })); break;
-            }
-            if (l.size() > before) {
-                Item it = l.get(l.size() - 1);
-                it.icon = icon(id);
-                it.footer = id.equals("disconnect") || id.equals("quit");
-            }
+    // ---- entries ---------------------------------------------------------------------------------------------
+
+    /** One configurable entry (ids: DeckMenuConfig.IDS); null if it does not apply here. */
+    Item item(String id, DeckMenuConfig cfg) {
+        switch (id) {
+            // Artemis+ has no Deck to switch to
+            case "deck":     return BuildConfig.DECK_SHELL ? new Item(R.drawable.deck_ic_house, "Deck", closing(this::toDeck)) : null;
+            case "split":    return BuildConfig.DECK_SHELL ? new Item(R.drawable.deck_ic_split, "Geteilt", closing(this::splitWithDeck)) : null;
+            case "pip":      return new Item(R.drawable.deck_ic_pip, "Bild im Bild", closing(game::deckEnterPip));
+            case "keyboard": return new Item(R.drawable.deck_ic_keyboard, "Tastatur", closing(game::toggleKeyboard));
+            case "pad":      return new Item(R.drawable.deck_ic_pad, "Deck-Pad", closing(game::deckTogglePad)).toggle(game.deckPad != null && game.deckPad.isShown());
+            case "combos":   return new Item(R.drawable.deck_ic_combos, "Kürzel", () -> showPage("Tastenkombis", comboItems(cfg))).page();
+            case "mouse":    return game.allowChangeMouseMode ? new Item(R.drawable.deck_ic_mouse, "Maus", () -> showPage("Maus-Modus", mouseItems())).page() : null;
+            case "stats":    return new Item(R.drawable.deck_ic_stats, "Statistik", staying(game::toggleHUD)).toggle(game.deckHudOn());
+            case "auto":     return game.deckAuto == null || game.deckAuto.label() == null ? null : autoItem();
+            // settings apply from the next start; the stream stays in PiP meanwhile
+            case "settings": return new Item(R.drawable.deck_ic_settings, "Einstellungen", closing(() -> { if (BuildConfig.DECK_SHELL) toDeck(); else game.deckEnterPip(); openSettings(); }));
+            case "more":     return new Item(R.drawable.deck_ic_more, "Artemis-Menü", closing(() -> artemis.showMenu(device)));
+            default:         return null;   // disconnect, quit: buttons at the bottom
         }
-        return l;
     }
 
-    // text symbols (no emoji: \uFE0E keeps them monochrome)
-    static String icon(String id) {
-        switch (id) {
-            case "deck": return "⌂";
-            case "pip": return "⧉";
-            case "split": return "◫";
-            case "keyboard": return "⌨\uFE0E";
-            case "pad": return "▦";
-            case "combos": return "⌘";
-            case "mouse": return "➚";
-            case "stats": return "▤";
-            case "auto": return "↕";
-            case "settings": return "⚙\uFE0E";
-            case "more": return "⋯";
-            case "disconnect": return "⏏\uFE0E";
-            case "quit": return "⏻";
-            default: return null;
+    /** Automatic bitrate: a switch where the PC can change it live, else only the information. */
+    private Item autoItem() {
+        Item i = new Item(R.drawable.deck_ic_gauge, "Automatik", staying(game.deckAuto::toggle));
+        if (game.deckAuto.canToggle()) i.toggle(game.deckAuto.isOn());
+        return i.state(game.deckAuto.label());
+    }
+
+    /** per PC, else the Deck-wide default; edited in the Deck's Streamen sheet */
+    DeckMenuConfig config() { return DeckMenuConfig.load(game, game.getIntent().getStringExtra(Game.EXTRA_PC_UUID)); }
+
+    List<Item> tabItems(int t) {
+        DeckMenuConfig cfg = config();
+        List<Item> l = new ArrayList<>();
+        switch (t) {
+            case 0:
+                for (String id : cfg.visible) l.add(item(id, cfg));
+                break;
+            case 1:
+                l.add(item("auto", cfg));
+                l.add(item("stats", cfg));
+                l.add(new Item(R.drawable.deck_ic_zoom, "Zoom", closing(game::toggleZoomMode)).toggle(game.isZoomModeEnabled()));
+                l.add(item("pip", cfg));
+                l.add(new Item(R.drawable.deck_ic_rotate, "Bild drehen", closing(game::rotateScreen)));
+                l.add(new Item(R.drawable.deck_ic_bulb, "Menü-Knopf im Bild", closing(game::toggleFloatingButtonVisibility)));
+                break;
+            case 2:
+                l.add(item("keyboard", cfg));
+                l.add(item("pad", cfg));
+                l.add(new Item(R.drawable.deck_ic_touch, "Tippen mit 3 Fingern", () -> showPage("Tippen mit 3 Fingern öffnet", tapItems())).state(KeyboardTap.targetName(game)).page());
+                l.add(item("mouse", cfg));
+                l.add(new Item(R.drawable.deck_ic_keyboard, "Artemis-Tastatur", closing(game::toggleFullKeyboard)));
+                l.add(new Item(R.drawable.deck_ic_gamepad, "Controller im Bild", closing(game::toggleVirtualController)));
+                break;
+            default:
+                l.add(new Item(R.drawable.deck_ic_clip_send, "Text senden", closing(() -> game.sendClipboard(true))));
+                l.add(new Item(R.drawable.deck_ic_clip_get, "Text holen", closing(() -> game.getClipboard(0))));
+                l.add(item("combos", cfg));
+                l.add(new Item(R.drawable.deck_ic_gauge, "Task-Manager", closing(() -> game.sendKeys(new short[]{162, 160, 27}))));   // Ctrl, Shift, Esc
+                if (game.getServerCmds() != null && !game.getServerCmds().isEmpty()) l.add(new Item(R.drawable.deck_ic_terminal, "PC-Befehle", () -> showPage("PC-Befehle", commandItems())).page());
+                l.add(item("more", cfg));
         }
+        l.removeAll(java.util.Collections.singleton((Item) null));
+        return l;
     }
 
     List<Item> comboItems(DeckMenuConfig cfg) {
         List<Item> l = new ArrayList<>();
-        for (DeckMenuConfig.Combo c : cfg.combos) { final short[] s = c.codes(); l.add(new Item(c.label, false, closing(() -> game.sendKeys(s)))); }
+        for (DeckMenuConfig.Combo c : cfg.combos) { final short[] s = c.codes(); l.add(new Item(0, c.label, closing(() -> game.sendKeys(s)))); }
         return l;
     }
 
     List<Item> mouseItems() {
         List<Item> l = new ArrayList<>();
         String[] names = game.getResources().getStringArray(R.array.mouse_mode_names);
-        for (int i = 0; i < names.length; i++) { final int m = i; l.add(new Item(names[i], false, closing(() -> game.deckApplyMouseMode(m)))); }
+        for (int i = 0; i < names.length; i++) { final int m = i; l.add(new Item(0, names[i], closing(() -> game.deckApplyMouseMode(m)))); }
+        return l;
+    }
+
+    List<Item> tapItems() {
+        List<Item> l = new ArrayList<>();
+        for (int i = 0; i < KeyboardTap.VALUES.length; i++) {
+            final String v = KeyboardTap.VALUES[i];
+            l.add(new Item(0, KeyboardTap.NAMES[i], staying(() -> PreferenceManager.getDefaultSharedPreferences(game).edit().putString(KeyboardTap.PREF, v).apply()))
+                    .state(v.equals(KeyboardTap.target(game)) ? "Ausgewählt" : null));
+        }
+        return l;
+    }
+
+    List<Item> commandItems() {
+        List<Item> l = new ArrayList<>();
+        List<String> names = game.getServerCmds();
+        for (int i = 0; i < names.size(); i++) { final int n = i; l.add(new Item(0, names.get(i), closing(() -> game.sendExecServerCmd(n)))); }
         return l;
     }
 
@@ -157,126 +208,237 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         game.startActivity(new Intent(game, com.limelight.preferences.StreamSettings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
-    void showPage(String title, List<Item> items, boolean sub) {
-        if (overlay != null) ((ViewGroup) overlay.getParent()).removeView(overlay);
+    // ---- panel -----------------------------------------------------------------------------------------------
+
+    private void open() {
         overlay = new FrameLayout(game);
-        overlay.setBackgroundColor(0x80000000);
-        overlay.setClickable(true);                       // touches never reach the stream below
+        overlay.setBackgroundColor(0x73000000);
+        overlay.setClickable(true);
         overlay.setOnClickListener(v -> hideMenu());
-
-        LinearLayout panel = new LinearLayout(game);
+        panel = new LinearLayout(game);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(18), dp(14), dp(18), dp(18));
-        panel.setClickable(true);                         // a tap on the panel itself does not close
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(BASE);
-        bg.setCornerRadius(dp(24));
-        bg.setStroke(dp(1), S0);
-        panel.setElevation(dp(12));
+        panel.setClickable(true);   // taps between the tiles do not close
+        GradientDrawable bg = ui.shape(DeckUi.alpha(ui.crust, .95f), 30);
+        bg.setStroke(ui.dp(1), DeckUi.alpha(ui.text, .10f));
         panel.setBackground(bg);
-
-        LinearLayout head = new LinearLayout(game);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        if (sub) head.addView(chip("‹", () -> showPage("Stream", mainItems(), false), dp(44)));
-        TextView t = new TextView(game);
-        t.setText(title);
-        if (!sub && !com.limelight.BuildConfig.DECK_SHELL) t.setText(title + "  ·  " + com.limelight.BuildConfig.VERSION_NAME);
-        t.setTextColor(TEXT);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setPadding(sub ? dp(10) : 0, 0, 0, 0);
-        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        head.addView(chip("✕", this::hideMenu, dp(44)));
-        panel.addView(head);
-
-        GridLayout grid = new GridLayout(game);
-        int panelW = Math.min(game.getResources().getDisplayMetrics().widthPixels - dp(24), dp(720));
-        int cols = Math.max(2, Math.min(6, (panelW - dp(36)) / dp(104)));
-        grid.setColumnCount(cols);
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        glp.topMargin = dp(10);
-        panel.addView(grid, glp);
-        View first = null;
-        LinearLayout foot = new LinearLayout(game);
-        for (Item it : items) {
-            TextView b = tile(it);
-            if (it.footer && !sub) {
-                LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(0, dp(50), 1);
-                flp.setMargins(dp(4), 0, dp(4), 0);
-                foot.addView(b, flp);
-                continue;
-            }
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            lp.width = 0;
-            lp.height = it.icon != null && !sub ? dp(78) : dp(52);
-            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
-            grid.addView(b, lp);
-            if (first == null) first = b;
-        }
-        if (foot.getChildCount() > 0) {
-            LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            flp.topMargin = dp(12);
-            panel.addView(foot, flp);
-        }
-
-        // near the top: the thumbs reach it on the unfolded Fold and the Deck-Pad below stays visible
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(panelW, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        plp.topMargin = dp(28);
-        overlay.addView(panel, plp);
-        game.addContentView(overlay, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        if (first != null) first.requestFocus();   // gamepad / D-pad can navigate right away
-        if (!sub) { panel.setTranslationY(-dp(32)); panel.setAlpha(0f); panel.animate().translationY(0).alpha(1f).setDuration(200).setInterpolator(new android.view.animation.DecelerateInterpolator()).start(); }
+        panel.setElevation(ui.dp(16));
+        View host = game.findViewById(android.R.id.content);
+        int w = host.getWidth() > 0 ? host.getWidth() : game.getResources().getDisplayMetrics().widthPixels;
+        int h = host.getHeight() > 0 ? host.getHeight() : game.getResources().getDisplayMetrics().heightPixels;
+        boolean side = w >= ui.dp(560);
+        int width = side ? ui.dp(420) : w - ui.dp(16);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, side ? Math.min(h - ui.dp(24), ui.dp(760)) : Math.min(h - ui.dp(24), ui.dp(620)),
+                side ? Gravity.END | Gravity.CENTER_VERTICAL : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.setMargins(ui.dp(8), ui.dp(8), side ? ui.dp(12) : ui.dp(8), ui.dp(8));
+        overlay.addView(panel, lp);
+        game.addContentView(overlay, new ViewGroup.LayoutParams(DeckUi.MATCH, DeckUi.MATCH));
+        if (side) panel.setTranslationX(ui.dp(48)); else panel.setTranslationY(ui.dp(48));
+        panel.setAlpha(0f);
+        panel.animate().translationX(0).translationY(0).alpha(1f).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
     }
 
-    TextView tile(Item it) {
-        TextView b = new TextView(game);
-        if (it.icon != null) {
-            android.text.SpannableString sp = new android.text.SpannableString(it.icon + "\n" + it.label);
-            int n = it.icon.length();
-            sp.setSpan(new android.text.style.RelativeSizeSpan(1.9f), 0, n, 0);
-            sp.setSpan(new android.text.style.ForegroundColorSpan(it.danger ? RED : MAUVE), 0, n, 0);
-            b.setText(sp);
-            b.setMaxLines(2);
-            b.setLineSpacing(dp(2), 1f);
-        } else {
-            b.setText(it.label);
-        }
-        b.setGravity(Gravity.CENTER);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        b.setTextColor(it.danger ? RED : TEXT);
-        if (it.icon == null) b.setMaxLines(1);
-        b.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        b.setPadding(dp(8), 0, dp(8), 0);
-        b.setBackground(tileBg(it.danger));
-        b.setFocusable(true);
-        b.setClickable(true);
-        b.setOnClickListener(v -> it.run.run());
-        return b;
+    void showTab() {
+        panel.removeAllViews();
+        panel.addView(head());
+        panel.addView(tabs());
+        fill(tabItems(tab), tab == 1);
+        panel.addView(foot());
     }
 
-    android.graphics.drawable.StateListDrawable tileBg(boolean danger) {
-        android.graphics.drawable.StateListDrawable s = new android.graphics.drawable.StateListDrawable();
-        s.addState(new int[]{android.R.attr.state_pressed}, round(S1, danger ? RED : S1));
-        s.addState(new int[]{android.R.attr.state_focused}, round(S0, MAUVE));
-        s.addState(new int[]{}, round(danger ? 0x22f38ba8 : S0, danger ? 0x55f38ba8 : Color.TRANSPARENT));
+    void showPage(String title, List<Item> items) {
+        panel.removeAllViews();
+        LinearLayout h = new LinearLayout(game);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        h.setPadding(ui.dp(16), ui.dp(16), ui.dp(16), ui.dp(12));
+        ImageView back = ui.round(R.drawable.deck_ic_left, "Zurück", ui.s0, ui.text);
+        back.setOnClickListener(v -> showTab());
+        h.addView(back);
+        TextView t = ui.label(title, 19, ui.text, R.font.figtree_bold);
+        t.setPadding(ui.dp(14), 0, 0, 0);
+        h.addView(t, DeckUi.lp(0, DeckUi.WRAP, 1));
+        panel.addView(h);
+        fill(items, false);
+        panel.addView(foot());
+        back.requestFocus();
+    }
+
+    private View head() {
+        LinearLayout h = new LinearLayout(game);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        h.setPadding(ui.dp(20), ui.dp(18), ui.dp(16), ui.dp(12));
+        ImageView art = new ImageView(game);
+        art.setBackgroundColor(ui.s0);
+        ui.clip(art, 12);
+        Bitmap b = boxArt();
+        if (b != null) { art.setImageBitmap(b); art.setScaleType(ImageView.ScaleType.CENTER_CROP); }
+        else { art.setImageResource(R.drawable.deck_ic_monitor); art.setImageTintList(ColorStateList.valueOf(ui.sub)); art.setScaleType(ImageView.ScaleType.CENTER); }
+        h.addView(art, DeckUi.lp(ui.dp(42), ui.dp(56), 0));
+        LinearLayout t = new LinearLayout(game);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setPadding(ui.dp(16), 0, ui.dp(10), 0);
+        String name = game.getIntent().getStringExtra(Game.EXTRA_APP_NAME);
+        t.addView(ui.label(name == null || name.equals("app") ? "Stream" : name, 20, ui.text, R.font.figtree_bold));
+        TextView info = ui.label(game.deckStreamInfo(), 14, ui.sub, R.font.figtree_medium);
+        info.setPadding(0, ui.dp(6), 0, 0);
+        t.addView(info);
+        if (!BuildConfig.DECK_SHELL) {   // which build is running, for testing
+            TextView v = ui.label("Artemis+ " + BuildConfig.VERSION_NAME, 12, ui.sub, R.font.figtree_medium);
+            v.setPadding(0, ui.dp(4), 0, 0);
+            t.addView(v);
+        }
+        h.addView(t, DeckUi.lp(0, DeckUi.WRAP, 1));
+        ImageView close = ui.round(R.drawable.deck_ic_close, "Menü schließen", ui.s0, ui.text);
+        close.setOnClickListener(v -> hideMenu());
+        h.addView(close);
+        return h;
+    }
+
+    private Bitmap boxArt() {
+        String pc = game.getIntent().getStringExtra(Game.EXTRA_PC_UUID);
+        if (pc == null) return null;
+        java.io.File f = new DiskAssetLoader(game).getFile(pc, game.getIntent().getIntExtra(Game.EXTRA_APP_ID, 0));
+        return f.isFile() ? BitmapFactory.decodeFile(f.getPath()) : null;
+    }
+
+    private View tabs() {
+        HorizontalScrollView s = new HorizontalScrollView(game);
+        s.setHorizontalScrollBarEnabled(false);
+        s.setFillViewport(true);
+        LinearLayout row = new LinearLayout(game);
+        row.setPadding(ui.dp(14), 0, ui.dp(14), ui.dp(12));
+        for (int i = 0; i < TABS.length; i++) {
+            final int n = i;
+            boolean on = i == tab;
+            TextView t = ui.label(TABS[i], 14, on ? ui.accent : ui.sub, R.font.figtree_semibold);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(ui.dp(13), 0, ui.dp(13), 0);
+            t.setBackground(ui.button(on ? DeckUi.alpha(ui.accent, .14f) : 0, 21));
+            t.setClickable(true);
+            t.setFocusable(true);
+            t.setSelected(on);
+            t.setOnClickListener(v -> { tab = n; showTab(); });
+            row.addView(t, DeckUi.lp(DeckUi.WRAP, ui.dp(42), 1));
+        }
+        s.addView(row);
         return s;
     }
 
-    GradientDrawable round(int fill, int stroke) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(fill);
-        d.setCornerRadius(dp(16));
-        d.setStroke(dp(1), stroke);
-        return d;
+    private void fill(List<Item> items, boolean volume) {
+        ScrollView s = new ScrollView(game);
+        s.setVerticalScrollBarEnabled(false);
+        s.setVerticalFadingEdgeEnabled(true);
+        s.setFadingEdgeLength(ui.dp(24));
+        LinearLayout col = new LinearLayout(game);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(ui.dp(12), 0, ui.dp(12), ui.dp(8));
+        if (volume) col.addView(volume());
+        View first = null;
+        for (int i = 0; i < items.size(); i += 2) {
+            LinearLayout row = new LinearLayout(game);
+            View a = tile(items.get(i));
+            if (first == null) first = a;
+            row.addView(a, cell());
+            if (i + 1 < items.size()) row.addView(tile(items.get(i + 1)), cell()); else row.addView(new View(game), cell());
+            col.addView(row);
+        }
+        s.addView(col);
+        panel.addView(s, DeckUi.lp(DeckUi.MATCH, 0, 1));
+        if (first != null) first.requestFocus();   // gamepad / D-pad can navigate right away
     }
 
-    TextView chip(String label, Runnable run, int size) {
-        TextView c = tile(new Item(label, false, run));
-        c.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        c.setLayoutParams(new LinearLayout.LayoutParams(size, size));
-        c.setBackground(tileBg(false));
-        c.setTextColor(SUB);
-        return c;
+    private LinearLayout.LayoutParams cell() {
+        LinearLayout.LayoutParams lp = DeckUi.lp(0, ui.dp(72), 1);
+        lp.setMargins(ui.dp(4), ui.dp(4), ui.dp(4), ui.dp(4));
+        return lp;
+    }
+
+    private View tile(Item it) {
+        boolean on = Boolean.TRUE.equals(it.on);
+        LinearLayout t = new LinearLayout(game);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding(ui.dp(14), 0, ui.dp(10), 0);
+        t.setBackground(ui.button(on ? DeckUi.alpha(ui.accent, .18f) : ui.base, 20));
+        t.setClickable(true);
+        t.setFocusable(true);
+        t.setOnClickListener(v -> it.run.run());
+        if (it.icon != 0) t.addView(ui.icon(it.icon, on ? ui.accent : ui.text, 22));
+        LinearLayout x = new LinearLayout(game);
+        x.setOrientation(LinearLayout.VERTICAL);
+        x.setPadding(it.icon != 0 ? ui.dp(13) : 0, 0, ui.dp(4), 0);
+        TextView l = ui.label(it.label, 15, ui.text, R.font.figtree_semibold);
+        l.setMaxLines(it.state == null ? 2 : it.on == null ? 2 : 1);
+        x.addView(l);
+        if (it.state != null) {
+            TextView s = ui.label(it.state, 13, on || "Ausgewählt".equals(it.state) ? ui.accent : ui.sub, R.font.figtree_medium);
+            s.setPadding(0, ui.dp(4), 0, 0);
+            x.addView(s);
+        }
+        t.addView(x, DeckUi.lp(0, DeckUi.WRAP, 1));
+        if (it.page) t.addView(ui.icon(R.drawable.deck_ic_right, ui.sub, 18));
+        t.setContentDescription(it.label + (it.state != null ? ", " + it.state : ""));
+        return t;
+    }
+
+    /** Volume of the device; the stream plays as media. */
+    private View volume() {
+        AudioManager am = (AudioManager) game.getSystemService(Context.AUDIO_SERVICE);
+        LinearLayout r = new LinearLayout(game);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(ui.dp(14), 0, ui.dp(6), 0);
+        r.setBackground(ui.shape(ui.base, 20));
+        r.addView(ui.icon(R.drawable.deck_ic_volume, ui.text, 22));
+        SeekBar b = new SeekBar(game);
+        b.setMax(am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        b.setProgress(am.getStreamVolume(AudioManager.STREAM_MUSIC));
+        b.setProgressTintList(ColorStateList.valueOf(ui.accent));
+        b.setProgressBackgroundTintList(ColorStateList.valueOf(ui.sub));
+        b.setThumbTintList(ColorStateList.valueOf(ui.accent));
+        b.setContentDescription("Lautstärke");
+        b.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { if (user) am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0); }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) { }
+        });
+        r.addView(b, DeckUi.lp(0, DeckUi.WRAP, 1));
+        LinearLayout.LayoutParams lp = DeckUi.lp(DeckUi.MATCH, ui.dp(64), 0);
+        lp.setMargins(ui.dp(4), ui.dp(4), ui.dp(4), ui.dp(4));
+        r.setLayoutParams(lp);
+        return r;
+    }
+
+    private View foot() {
+        LinearLayout f = new LinearLayout(game);
+        f.setOrientation(LinearLayout.VERTICAL);
+        f.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(16));
+        View go = ui.pill(R.drawable.deck_ic_play, "Zurück zum Stream", ui.action, 0xffffffff);
+        go.setOnClickListener(v -> hideMenu());
+        f.addView(go, DeckUi.lp(DeckUi.MATCH, ui.dp(52), 0));
+        List<String> visible = config().visible;
+        LinearLayout row = new LinearLayout(game);
+        if (visible.contains("disconnect")) {
+            View b = ui.pill(R.drawable.deck_ic_exit, "Trennen", ui.s0, ui.text);
+            b.setOnClickListener(v -> closing(game::disconnect).run());
+            row.addView(b, DeckUi.lp(0, ui.dp(50), 1));
+        }
+        if (visible.contains("quit")) {
+            View b = ui.pill(R.drawable.deck_ic_power, "Beenden", DeckUi.alpha(ui.danger, .16f), ui.danger);
+            b.setOnClickListener(v -> quit());
+            LinearLayout.LayoutParams lp = DeckUi.lp(0, ui.dp(50), 1);
+            if (row.getChildCount() > 0) lp.setMarginStart(ui.dp(10));
+            row.addView(b, lp);
+        }
+        if (row.getChildCount() > 0) {
+            LinearLayout.LayoutParams lp = DeckUi.lp(DeckUi.MATCH, DeckUi.WRAP, 0);
+            lp.topMargin = ui.dp(10);
+            f.addView(row, lp);
+        }
+        return f;
+    }
+
+    private void quit() {
+        long now = System.currentTimeMillis();
+        if (now - quitAsk > 4000) { quitAsk = now; Toast.makeText(game, "Nochmal tippen: App auf dem PC beenden", Toast.LENGTH_SHORT).show(); return; }
+        hideMenu();
+        game.deckQuit();
     }
 }
