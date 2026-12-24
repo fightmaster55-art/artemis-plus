@@ -58,6 +58,11 @@ Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
    - Watt-Anzeige: Sensor aus Home Assistant, Startseite alle 5 s, Stream-Menü beim Öffnen.
    - Adresse und Token liegen nur in `PowerConfig` (eigene Datei `deck_power`, unverschlüsselt im App-Speicher, nicht in den Profilen). Tailscale-Adressen laufen über das eingebaute Tailscale, nur Ports ab 1030.
    - Tests: `power/*Test` gegen nachgebautes Home Assistant und nachgebauten PC.
+10. **Koppeln per QR-Code von Rubylight** (`de/max/sessiondeck/pairing/`, "PC hinzufügen" → "QR-Code von Rubylight scannen").
+   - Der Code enthält `rubylight://pair?v=1&host&port&otp&pass&id&fp&name` (Rubylight: `client/protocol/core/src/pairing_uri.rs`), einmalig und drei Minuten gültig. Rubylight koppelt neue Geräte nur im eigenen Netzwerk.
+   - `QrPairing` nutzt Artemis' Einmal-PIN-Kopplung (`otpauth`) und bricht ab, wenn das Zertifikat des PCs nicht zu `fp` passt (Haken `deckCertCheck` in `PairingManager`). Der PC wird erst nach dem Koppeln gespeichert, eine bestehende Kopplung mit anderem Zertifikat nie ersetzt.
+   - Scannen koppelt sofort. Ein von außen geöffneter Link (Kamera-App, Browser; Filter nur im Artemis+-Manifest) fragt immer erst nach.
+   - Kamera: CameraX, Lesen: ZXing, alles auf dem Handy. Tests: `pairing/*Test` gegen einen nachgebauten PC. Die Kamera selbst ist nur am Gerät prüfbar.
 
 Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `docs/deck-pad/plan.md`.
 

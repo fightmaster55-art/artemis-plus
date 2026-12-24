@@ -15,5 +15,14 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Rubylight's pairing link, e.g. from the phone's camera app; it always asks before pairing -->
+        <activity android:name="de.max.sessiondeck.pairing.QrPairActivity" android:exported="true" tools:replace="android:exported">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rubylight" android:host="pair" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

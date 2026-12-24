@@ -26,6 +26,9 @@ public class PairingManager {
     private byte[] pemCertBytes;
 
     private X509Certificate serverCert;
+    /** deck: pairing by QR code names the PC's certificate; null accepts any, as before */
+    public interface CertCheck { boolean accept(X509Certificate cert); }
+    public CertCheck deckCertCheck;
     
     public enum PairState {
         NOT_PAIRED,
@@ -240,6 +243,12 @@ public class PairingManager {
             // to give an empty cert in the response.
             http.unpair();
             return PairState.ALREADY_IN_PROGRESS;
+        }
+
+        // deck: stop before anything is proven to a PC that is not the one in the QR code
+        if (deckCertCheck != null && !deckCertCheck.accept(serverCert)) {
+            http.unpair();
+            return PairState.FAILED;
         }
 
         // Require this cert for TLS to this host

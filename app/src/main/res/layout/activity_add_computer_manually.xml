@@ -49,12 +49,22 @@
         android:preferKeepClear="true"
         android:text="@android:string/ok"/>
 
-    <!-- deck: built-in Tailscale -->
-    <de.max.sessiondeck.tailnet.TailnetButton
+    <!-- deck: pair with Rubylight's QR code -->
+    <de.max.sessiondeck.pairing.QrButton
+        android:id="@+id/deckQrButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_below="@+id/hostTextView"
+        android:layout_centerHorizontal="true"
+        android:text="QR-Code von Rubylight scannen"/>
+
+    <!-- deck: built-in Tailscale -->
+    <de.max.sessiondeck.tailnet.TailnetButton
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_below="@+id/deckQrButton"
         android:layout_centerHorizontal="true"
         android:text="PC aus Tailscale wählen"/>
 	
