@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+// deck: Artemis+ release number, the only line to change for a new version
+def artemisPlus = 7
+
 android {
     ndkVersion "27.0.12077973"
 
@@ -86,7 +89,9 @@ android {
             }
             resValue "string", "obtainium_app_url", "https://github.com/ClassicOldSong/moonlight-android"
             applicationId "de.max.artemis"
-            versionNameSuffix "-plus7" // deck: shown in the Back menu, so the installed build is easy to check
+            // deck: shown in the Back menu; Obtainium compares it with the release tag
+            versionNameSuffix "-plus${artemisPlus}"
+            versionCode = 1000 + artemisPlus
             dimension "root"
             buildConfigField "boolean", "ROOT_BUILD", "false"
             buildConfigField "boolean", "DECK_SHELL", "false"

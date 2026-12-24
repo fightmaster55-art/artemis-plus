@@ -1,0 +1,78 @@
+name: Artemis+ Release
+
+# Baut Artemis+ signiert und legt ein GitHub-Release an, das Obtainium findet.
+# Start: Actions > Artemis+ Release > Run workflow. Die Version kommt aus artemisPlus in app/build.gradle.
+# Secrets: ARTEMIS_KEYSTORE_BASE64 (session-deck-apk.keystore als Base64), ARTEMIS_KEYSTORE_PASS.
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: Was ist neu?
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: artemis-plus-release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      # Ohne Schlüssel würde Gradle mit dem Debug-Schlüssel signieren. Solche Versionen lassen sich nicht als Update installieren.
+      - name: Signierschlüssel ablegen
+        env:
+          KEYSTORE: ${{ secrets.ARTEMIS_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.ARTEMIS_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASS" ]; then
+            echo "::error::ARTEMIS_KEYSTORE_BASE64 oder ARTEMIS_KEYSTORE_PASS fehlt in den Repository-Secrets."
+            exit 1
+          fi
+          umask 077
+          mkdir -p ~/.config/hub
+          printf '%s' "$KEYSTORE" | base64 -di > ~/.config/hub/session-deck-apk.keystore
+          printf '%s' "$PASS" > ~/.config/hub/session-deck-apk.pass
+
+      - name: Android-SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "ndk;27.0.12077973" > /dev/null
+
+      - name: Tests
+        run: ./gradlew testArtemisDebugUnitTest --tests 'de.max.*' --console=plain
+
+      - name: Bauen
+        run: ./gradlew assembleArtemisRelease --console=plain
+
+      - name: Prüfen und veröffentlichen
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          out=app/build/outputs/apk/artemis/release
+          version=$(jq -r '.elements[0].versionName' "$out/output-metadata.json")
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$out/app-artemis-arm64-v8a-release.apk"
+          apk="artemis-plus-$version.apk"
+          cp "$out/app-artemis-arm64-v8a-release.apk" "$apk"
+          # Schlägt fehl, wenn es die Version schon gibt: dann artemisPlus hochzählen.
+          gh release create "$version" "$apk" --target "$GITHUB_SHA" --title "Artemis+ $version" --notes "${NOTES:-Artemis+ $version}"
+
+      - name: Schlüssel löschen
+        if: always()
+        run: rm -rf ~/.config/hub
