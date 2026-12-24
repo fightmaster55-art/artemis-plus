@@ -2,7 +2,7 @@ name: Artemis+ Release
 
 # Baut Artemis+ signiert und legt ein GitHub-Release an, das Obtainium findet.
 # Start: Actions > Artemis+ Release > Run workflow. Die Version kommt aus artemisPlus in app/build.gradle.
-# Secrets: ARTEMIS_KEYSTORE_BASE64 (session-deck-apk.keystore als Base64), ARTEMIS_KEYSTORE_PASS.
+# Secrets: KEYSTORE_BASE64 (session-deck-apk.keystore als Base64), KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
 on:
   workflow_dispatch:
     inputs:
@@ -37,17 +37,27 @@ jobs:
       # Ohne Schlüssel würde Gradle mit dem Debug-Schlüssel signieren. Solche Versionen lassen sich nicht als Update installieren.
       - name: Signierschlüssel ablegen
         env:
-          KEYSTORE: ${{ secrets.ARTEMIS_KEYSTORE_BASE64 }}
-          PASS: ${{ secrets.ARTEMIS_KEYSTORE_PASS }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE" ] || [ -z "$PASS" ]; then
-            echo "::error::ARTEMIS_KEYSTORE_BASE64 oder ARTEMIS_KEYSTORE_PASS fehlt in den Repository-Secrets."
-            exit 1
-          fi
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name fehlt in den Repository-Secrets."
+              missing=1
+            fi
+          done
+          [ -z "${missing:-}" ] || exit 1
           umask 077
           mkdir -p ~/.config/hub
-          printf '%s' "$KEYSTORE" | base64 -di > ~/.config/hub/session-deck-apk.keystore
-          printf '%s' "$PASS" > ~/.config/hub/session-deck-apk.pass
+          printf '%s' "$KEYSTORE_BASE64" | base64 -di > ~/.config/hub/session-deck-apk.keystore
+          printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' > ~/.config/hub/session-deck-apk.pass
+          alias=$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n')
+          if ! keytool -list -keystore ~/.config/hub/session-deck-apk.keystore -storepass:file ~/.config/hub/session-deck-apk.pass -alias "$alias" > /dev/null; then
+            echo "::error::Schlüssel, Passwort oder Alias passen nicht zusammen."
+            exit 1
+          fi
 
       - name: Android-SDK
         run: |
@@ -58,6 +68,9 @@ jobs:
         run: ./gradlew testArtemisDebugUnitTest --tests 'de.max.*' --console=plain
 
       - name: Bauen
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleArtemisRelease --console=plain
 
       - name: Prüfen und veröffentlichen

@@ -53,7 +53,7 @@ Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `
 - **Falle Zeilenenden:** `ControllerHandler.java` (und weitere Artemis-Dateien) haben CRLF. Beim Ersetzen mit Skripten CRLF erhalten, sonst ist die ganze Datei im Diff.
 - Upstream holen: `git remote add upstream https://github.com/ClassicOldSong/moonlight-android && git fetch upstream && git merge upstream/moonlight-noir`.
 - Versionsnummer von Artemis+: Zeile `def artemisPlus = N` oben in `app/build.gradle`; bei jeder Version für Max hochzählen. Daraus entstehen Name (`20.2.6-plusN`, steht im Zurück-Menü) und versionCode (1000 + N).
-- Release für Obtainium: Zahl hochzählen, pushen, dann auf GitHub Actions > "Artemis+ Release" > Run workflow. Der Tag heißt genau wie die Version. Braucht die Secrets `ARTEMIS_KEYSTORE_BASE64` und `ARTEMIS_KEYSTORE_PASS`.
+- Release für Obtainium: Zahl hochzählen, pushen, dann auf GitHub Actions > "Artemis+ Release" > Run workflow. Der Tag heißt genau wie die Version. Braucht die Secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` und `KEY_PASSWORD`.
 - Commits: Conventional Commits, deutsch oder englisch, z. B. `feat(deck): ...`.
 
 ## Bauen

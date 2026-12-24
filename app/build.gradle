@@ -31,8 +31,8 @@ android {
             if (deckHasKey) {
                 storeFile new File(deckKeyDir, "session-deck-apk.keystore")
                 storePassword new File(deckKeyDir, "session-deck-apk.pass").text.trim()
-                keyAlias "deck"
-                keyPassword new File(deckKeyDir, "session-deck-apk.pass").text.trim()
+                keyAlias System.getenv("KEY_ALIAS")?.trim() ?: "deck" // deck: env is set by the GitHub release workflow
+                keyPassword System.getenv("KEY_PASSWORD")?.trim() ?: new File(deckKeyDir, "session-deck-apk.pass").text.trim()
             }
         }
     }
