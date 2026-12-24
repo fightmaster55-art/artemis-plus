@@ -7,7 +7,7 @@
     <PreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"
-        app:initialExpandedChildrenCount="3"
+        app:initialExpandedChildrenCount="4"
         app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="1280x720"
@@ -24,6 +24,15 @@
             android:key="list_fps"
             android:summary="@string/summary_fps_list"
             android:title="@string/title_fps_list"
+            app:iconSpaceReserved="false" />
+        <!-- deck: automatic bitrate, size, codec (de.max.sessiondeck.auto.AutoTune) -->
+        <ListPreference
+            android:defaultValue="full"
+            android:entries="@array/deck_auto_tune_names"
+            android:entryValues="@array/deck_auto_tune_values"
+            android:key="deck_auto_tune"
+            android:summary="@string/deck_auto_tune_summary"
+            android:title="@string/deck_auto_tune_title"
             app:iconSpaceReserved="false" />
         <com.limelight.preferences.SeekBarPreference
             android:dialogMessage="@string/summary_seekbar_bitrate"

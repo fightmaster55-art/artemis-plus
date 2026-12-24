@@ -170,6 +170,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private ControllerHandler controllerHandler;
     public de.max.sessiondeck.pad.PadController deckPad; // deck: Deck-Pad
+    public de.max.sessiondeck.auto.AutoTune deckAuto; // deck: automatic bitrate, size, codec
     private KeyboardTranslator keyboardTranslator;
     private VirtualController virtualController;
 
@@ -353,6 +354,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
+        deckAuto = new de.max.sessiondeck.auto.AutoTune(this, prefConfig); // deck: plans this start
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
         if (prefConfig.fullScreen) {
@@ -600,6 +602,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Initialize the MediaCodec helper before creating the decoder
         GlPreferences glPrefs = GlPreferences.readPreferences(this);
         MediaCodecHelper.initialize(this, glPrefs.glRenderer);
+        deckAuto.chooseCodec(); // deck
 
         // Check if the user has enabled HDR
         boolean willStreamHdr = false;
@@ -3464,6 +3467,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private void stopConnection() {
         if (connecting || connected) {
             connecting = connected = false;
+            deckAuto.stop(); // deck
             updatePipAutoEnter();
 
             controllerHandler.stop();
@@ -3658,6 +3662,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                deckAuto.poorConnection(connectionStatus == MoonBridge.CONN_STATUS_POOR); // deck
                 if (prefConfig.disableWarnings) {
                     return;
                 }
@@ -3695,6 +3700,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 connected = true;
                 connecting = false;
+                deckAuto.start(decoderRenderer, httpConn); // deck
                 updatePipAutoEnter();
 
                 // Hide the mouse cursor now after a short delay.

@@ -25,7 +25,13 @@ Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
    - Senden: Tastatur/Maus über `NvConnection`, Gamepad über Artemis' `ControllerHandler` (virtueller Controller).
 2. **DeckMenu**: Zurück-Taste im Stream öffnet ein eigenes Menü (Karte oben, Version sichtbar) statt Artemis' GameMenu; Einträge pro PC konfigurierbar (`DeckMenuConfig`). Dort: Deck-Pad an/aus, Maus-Modus, PiP, Beenden ohne Rückfrage-Dialog.
 3. **DeckSettingsSearch**: Suchleiste in den Stream-Einstellungen.
-4. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
+4. **Automatisch optimieren** (`app/src/main/java/de/max/sessiondeck/auto/`, Einstellung `deck_auto_tune`: full/bitrate/off).
+   - `BitrateGovernor` (reine Logik): Bitrate im laufenden Stream, ein Messwert pro Sekunde (Bildverlust, Verzögerung, Dekodierzeit, Hitze).
+   - `StartPlan` (reine Logik): Start-Bitrate aus dem, was dieselbe Leitung zuletzt gehalten hat; bei bekannt langsamer Leitung erst 60 FPS, dann 75 % / 50 % Auflösung; AV1 bei knapper Bitrate, wenn der Codec auf "Automatisch" steht.
+   - `AutoTune`: Anbindung an `Game`. Gelernt wird je PC und Netzart (wifi/cell/eth, +vpn). Obergrenze ist immer die eingestellte Bitrate.
+   - Live-Änderung über `GET /bitrate?bitrate=<kbps>` (HTTPS, gekoppeltes Gerät): Rubylight, Vibepollo, Vibeshine, Foundation Sunshine. Sunshine und Apollo kennen das nicht, dort wird nur der nächste Start angepasst.
+   - Menü-Kachel `auto` (neue id in `DeckMenuConfig.IDS`). `AutoTune.label()/isOn()/toggle()` sind für andere Oberflächen gedacht.
+5. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
 
 Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `docs/deck-pad/plan.md`.
 

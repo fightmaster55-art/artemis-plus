@@ -919,6 +919,13 @@ public class NvHTTP {
         return true;
     }
 
+    // deck: encoder bitrate of the running stream. Hosts that know the request (Rubylight, Vibepollo, Vibeshine,
+    // Foundation Sunshine) answer with the bitrate they applied; all others with an error or something else
+    public int deckSetBitrate(int kbps) throws IOException, XmlPullParserException {
+        String xmlStr = openHttpConnectionToString(httpClientLongConnectTimeout, getHttpsUrl(true), "bitrate", "bitrate=" + kbps);
+        return Integer.parseInt(getXmlString(xmlStr, "bitrate", true).trim());
+    }
+
     public String getClipboard() throws IOException {
         // Add type for future-proof
         // Might return arbitrary type from host if not set

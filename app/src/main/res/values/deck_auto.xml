@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deck_auto_tune_title">Automatic optimization</string>
+    <string name="deck_auto_tune_summary">Fits the stream to your connection. The bitrate below is the upper limit.</string>
+    <string-array name="deck_auto_tune_names">
+        <item>Bitrate, resolution, frame rate and codec</item>
+        <item>Bitrate only</item>
+        <item>Off</item>
+    </string-array>
+    <string-array name="deck_auto_tune_values" translatable="false">
+        <item>full</item>
+        <item>bitrate</item>
+        <item>off</item>
+    </string-array>
+    <string name="deck_auto_reduced">Slow connection: starting with %1$d×%2$d, %3$d FPS, %4$.1f Mbps</string>
+    <string name="deck_auto_on">Auto · %1$s Mbps</string>
+    <string name="deck_auto_off">Auto off · %1$s Mbps</string>
+    <string name="deck_auto_start_only">Auto: at start only</string>
+    <string name="deck_auto_waiting">Auto …</string>
+</resources>

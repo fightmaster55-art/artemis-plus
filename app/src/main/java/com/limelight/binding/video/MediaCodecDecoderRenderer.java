@@ -172,6 +172,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private VideoStats activeWindowVideoStats;
     private VideoStats lastWindowVideoStats;
     private VideoStats globalVideoStats;
+    private volatile long[] deckStats; // deck: totals for AutoTune, replaced once per second
+    public long[] deckStats() { return deckStats; } // deck: {frames, lost, received, decoder ms}
 
     private long lastTimestampUs;
     private int lastFrameNumber;
@@ -1887,6 +1889,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 }
             }
             globalVideoStats.add(activeWindowVideoStats);
+            deckStats = new long[]{globalVideoStats.totalFrames, globalVideoStats.framesLost, globalVideoStats.totalFramesReceived, globalVideoStats.decoderTimeMs}; // deck
             lastWindowVideoStats.copy(activeWindowVideoStats);
             activeWindowVideoStats.clear();
             activeWindowVideoStats.measurementStartTimestamp = SystemClock.uptimeMillis();

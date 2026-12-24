@@ -89,6 +89,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
                 case "combos":     l.add(new Item("Tastenkombis", false, () -> showPage("Tastenkombis", comboItems(cfg), true))); break;
                 case "mouse":      if (game.allowChangeMouseMode) l.add(new Item("Maus-Modus", false, () -> showPage("Maus-Modus", mouseItems(), true))); break;
                 case "stats":      l.add(new Item("Statistik", false, closing(game::toggleHUD))); break;
+                case "auto":       if (game.deckAuto != null && game.deckAuto.label() != null) l.add(new Item(game.deckAuto.label(), false, closing(game.deckAuto::toggle))); break;
                 // settings apply from the next start; the stream stays in PiP meanwhile
                 case "settings":   l.add(new Item("Einstellungen", false, closing(() -> { if (com.limelight.BuildConfig.DECK_SHELL) toDeck(); else game.deckEnterPip(); openSettings(); }))); break;
                 case "more":       l.add(new Item("Mehr …", false, closing(() -> artemis.showMenu(device)))); break;
@@ -119,6 +120,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
             case "combos": return "⌘";
             case "mouse": return "➚";
             case "stats": return "▤";
+            case "auto": return "↕";
             case "settings": return "⚙\uFE0E";
             case "more": return "⋯";
             case "disconnect": return "⏏\uFE0E";
