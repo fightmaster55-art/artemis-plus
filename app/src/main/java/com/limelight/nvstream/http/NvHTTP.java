@@ -942,4 +942,17 @@ public class NvHTTP {
             return false;
         }
     }
+
+    // deck: file transfer, Rubylight's native API with the pairing certificate; not yet executed, so the caller can cancel it
+    public okhttp3.Call deckCall(String path, String name, RequestBody body) throws IOException {
+        HttpUrl.Builder url = getHttpsUrl(true).newBuilder().addPathSegments(path);
+        if (name != null) url.addQueryParameter("name", name);
+        Request.Builder request = new Request.Builder().url(url.build());
+        if (body != null) request.post(body);
+        // the host paces transfers during a stream and gives up after 30 s of silence itself
+        return performAndroidTlsHack(httpClientLongConnectTimeout).newBuilder()
+                .readTimeout(35, TimeUnit.SECONDS).writeTimeout(35, TimeUnit.SECONDS)
+                .protocols(java.util.Collections.singletonList(okhttp3.Protocol.HTTP_1_1)) // the host answers a refused upload early and closes, HTTP/1.1 style
+                .build().newCall(request.build());
+    }
 }

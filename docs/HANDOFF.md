@@ -38,7 +38,11 @@ Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
    - `StreamPreview`: letztes Bild je PC und App (`files/stream-preview/`), per PixelCopy in `Game.stopConnection()` und `onPause()`. Einstellung `deck_stream_preview`.
    - `KeyboardTap` / `ThreeFingerTap`: Tippen mit 3 Fingern in jedem Maus-Modus, Einstellung `deck_three_finger` (pad/android/full/off). Auf dem Trackpad des Deck-Pads bleiben 3 Finger der Rechtsklick.
    - Bildschirme als PNG: `HomeUiTest` rendert nach `/tmp/deck-ui-render`. Schrift Figtree (OFL), Icons Lucide (ISC), Lizenzen in `docs/licenses/`.
-6. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
+6. **Dateitransfer** (`de/max/sessiondeck/files/`): Bildschirm `FilesActivity` (Zurück-Menü "Dateien", PC-Auswahl der Startseite, PC-Liste lange drücken, Android-Teilen "An PC senden"), Warteschlange `Transfers`, Vordergrunddienst `TransferService`, Protokoll `PcFiles`.
+   - Nutzt die Native API von **Rubylight** (`/api/native/v1/files`, dort `docs/native-api.md`, "Files") über den Streaming-HTTPS-Port mit dem Kopplungs-Zertifikat. Sunshine/Apollo haben das nicht, dann erscheint ein Hinweis.
+   - Auf dem PC nötig: "Dateiübertragung" an und je Gerät "Dateien hochladen"/"Dateien herunterladen" erlaubt. PC-Ordner: `Downloads\Rubylight`, Handy: `Downloads/Artemis`.
+   - Haken: `NvHTTP.deckCall`, Eintrag in `PcView`. Tests: `files/*Test` gegen einen nachgebauten Server.
+7. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
 
 Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `docs/deck-pad/plan.md`.
 

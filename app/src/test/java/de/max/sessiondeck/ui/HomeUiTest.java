@@ -261,7 +261,7 @@ public class HomeUiTest {
         m.showMenu(null);
         View root = g.findViewById(android.R.id.content);
         render(root, "menue-schnell");
-        assertTrue(texts(root).toString(), texts(root).containsAll(Arrays.asList("Desktop", "Deck-Pad", "Zurück zum Stream", "Trennen", "Beenden")));
+        assertTrue(texts(root).toString(), texts(root).containsAll(Arrays.asList("Desktop", "Deck-Pad", "Dateien", "Zurück zum Stream", "Trennen", "Beenden")));
         byText(root, "Bild und Ton").performClick();
         render(root, "menue-bild");
         byText(root, "Eingabe").performClick();

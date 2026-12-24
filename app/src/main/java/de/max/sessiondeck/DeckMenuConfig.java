@@ -23,7 +23,7 @@ import java.util.Set;
  */
 public final class DeckMenuConfig {
     static final String PREFS = "deck_menu", ALL = "*";
-    public static final List<String> IDS = Arrays.asList("deck", "pip", "split", "keyboard", "pad", "combos", "mouse", "stats", "auto", "settings", "more", "disconnect", "quit");
+    public static final List<String> IDS = Arrays.asList("deck", "pip", "split", "keyboard", "pad", "files", "combos", "mouse", "stats", "auto", "settings", "more", "disconnect", "quit");
     static final int MAX_COMBOS = 30, MAX_KEYS = 5, MAX_LABEL = 24;
 
     static final Map<String, Integer> KEYS = new HashMap<>();

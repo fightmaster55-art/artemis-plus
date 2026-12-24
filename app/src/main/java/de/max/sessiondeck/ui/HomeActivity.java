@@ -47,6 +47,8 @@ import com.limelight.utils.ServerHelper;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
 
+import de.max.sessiondeck.files.FilesActivity;
+
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -245,8 +247,11 @@ public class HomeActivity extends AppCompatActivity {
         List<ComputerDetails> all = new ArrayList<>(pcs.values());
         for (int i = 0; i < all.size(); i++) m.getMenu().add(0, i, i, all.get(i).name);
         m.getMenu().add(0, all.size(), all.size(), "PCs verwalten …");
+        final int files = all.size() + 1;
+        if (online() && !pc.nvidiaServer) m.getMenu().add(0, files, files, "Dateien übertragen");
         m.setOnMenuItemClickListener(it -> {
             if (it.getItemId() == all.size()) DeckNav.open(this, DeckNav.PCS);
+            else if (it.getItemId() == files) { if (pc != null) FilesActivity.open(this, pc); }
             else choose(all.get(it.getItemId()));
             return true;
         });

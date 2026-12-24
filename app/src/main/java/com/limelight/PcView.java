@@ -135,6 +135,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
+    private final static int DECK_FILES_ID = 22; // deck: file transfer
     private final static int PAIR_ID_OTP = 21;
 
     private void initializeViews() {
@@ -455,6 +456,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 menu.add(Menu.NONE, OPEN_MANAGEMENT_PAGE_ID, 3, getResources().getString(R.string.pcview_menu_open_management_page));
             }
 
+            if (!computer.details.nvidiaServer) menu.add(Menu.NONE, DECK_FILES_ID, 4, "Dateien übertragen"); // deck: file transfer
             menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
         }
 
@@ -775,6 +777,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
             case FULL_APP_LIST_ID:
                 doAppList(computer.details, false, true);
+                return true;
+
+            case DECK_FILES_ID: // deck: file transfer
+                de.max.sessiondeck.files.FilesActivity.open(this, computer.details);
                 return true;
 
             case RESUME_ID:

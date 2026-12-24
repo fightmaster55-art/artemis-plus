@@ -32,6 +32,7 @@ import com.limelight.grid.assets.DiskAssetLoader;
 import java.util.ArrayList;
 import java.util.List;
 
+import de.max.sessiondeck.files.FilesActivity;
 import de.max.sessiondeck.ui.DeckUi;
 import de.max.sessiondeck.ui.KeyboardTap;
 
@@ -107,6 +108,8 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
             case "pip":      return new Item(R.drawable.deck_ic_pip, "Bild im Bild", closing(game::deckEnterPip));
             case "keyboard": return new Item(R.drawable.deck_ic_keyboard, "Tastatur", closing(game::toggleKeyboard));
             case "pad":      return new Item(R.drawable.deck_ic_pad, "Deck-Pad", closing(game::deckTogglePad)).toggle(game.deckPad != null && game.deckPad.isShown());
+            // the stream stays in PiP meanwhile, like for the settings
+            case "files":    return new Item(R.drawable.deck_ic_files, "Dateien", closing(() -> { game.deckEnterPip(); FilesActivity.open(game, game.getIntent()); }));
             case "combos":   return new Item(R.drawable.deck_ic_combos, "Kürzel", () -> showPage("Tastenkombis", comboItems(cfg))).page();
             case "mouse":    return game.allowChangeMouseMode ? new Item(R.drawable.deck_ic_mouse, "Maus", () -> showPage("Maus-Modus", mouseItems())).page() : null;
             case "stats":    return new Item(R.drawable.deck_ic_stats, "Statistik", staying(game::toggleHUD)).toggle(game.deckHudOn());
@@ -154,6 +157,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
             default:
                 l.add(new Item(R.drawable.deck_ic_clip_send, "Text senden", closing(() -> game.sendClipboard(true))));
                 l.add(new Item(R.drawable.deck_ic_clip_get, "Text holen", closing(() -> game.getClipboard(0))));
+                l.add(item("files", cfg));
                 l.add(item("combos", cfg));
                 l.add(new Item(R.drawable.deck_ic_gauge, "Task-Manager", closing(() -> game.sendKeys(new short[]{162, 160, 27}))));   // Ctrl, Shift, Esc
                 if (game.getServerCmds() != null && !game.getServerCmds().isEmpty()) l.add(new Item(R.drawable.deck_ic_terminal, "PC-Befehle", () -> showPage("PC-Befehle", commandItems())).page());
