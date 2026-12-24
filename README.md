@@ -1,3 +1,6 @@
 # Artemis+ zum Installieren
 
-`artemis-plus.apk` ist immer die neueste Version, aktuell 20.2.6-plus7. Der Quellcode dazu liegt im Branch `main` (Commit effe926d).
+- `obtainium.html`: Quelle für Obtainium. Der Link darin nennt die Version im Dateinamen.
+- `artemis-plus.apk`: immer die neueste Version, aktuell 20.2.6-plus7, zum direkten Laden im Browser.
+
+Der Quellcode dazu liegt im Branch `main` (Commit effe926d).
