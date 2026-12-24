@@ -43,6 +43,13 @@ Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
    - Auf dem PC nötig: "Dateiübertragung" an und je Gerät "Dateien hochladen"/"Dateien herunterladen" erlaubt. PC-Ordner: `Downloads\Rubylight`, Handy: `Downloads/Artemis`.
    - Haken: `NvHTTP.deckCall`, Eintrag in `PcView`. Tests: `files/*Test` gegen einen nachgebauten Server.
 7. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
+8. **Tailscale eingebaut** (`de/max/sessiondeck/tailnet/`, Go-Quellen in `tailnet/`): nur Artemis+ ist im Tailnet, das Handy braucht kein VPN.
+   - Bildschirm `TailnetActivity` (Einstellungen "Tailscale" und PC hinzufügen): im Browser anmelden, PC aus der Liste antippen, abmelden.
+   - `libtailnet.so` ist Tailscales Bibliothek `tsnet` (Userspace, kein VpnService). Jeder Tailnet-PC 100.x.y.z bekommt eine eigene Loopback-Adresse 127.x.y.z mit denselben Ports (HTTP/HTTPS/RTSP über TCP, Video/Steuerung/Ton über UDP).
+     `Tailnet.route()` tauscht die Adresse erst beim Verbinden (Haken in `NvHTTP` und `NvConnection`), gespeichert bleibt die Tailscale-Adresse. moonlight-common-c ist unverändert.
+   - Läuft nur, solange ein Bildschirm der App offen ist (3 Minuten Nachlauf). Keine Protokolle an Tailscale. Der Schlüssel liegt in `no_backup/tailnet`.
+   - Grenze: andere Apps auf dem Handy können die Loopback-Ports ansprechen, solange Tailscale läuft. Streamen und Steuern verlangt weiter die Kopplung.
+   - `libtailnet.so` liegt fertig im Repo (trotz `.gitignore`), Gradle braucht kein Go. Neu bauen nur nach Änderungen: `ANDROID_NDK_HOME=... tailnet/build.sh`. Tests mit nachgestelltem Tailnet: `cd tailnet && go test ./engine`.
 
 Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `docs/deck-pad/plan.md`.
 

@@ -212,6 +212,8 @@ public class NvHTTP {
 
         this.httpsPort = httpsPort;
 
+        address = de.max.sessiondeck.tailnet.Tailnet.route(address); // deck: built-in Tailscale
+
         try {
             // If this is an IPv4-mapped IPv6 address, OkHTTP will choke on it if it's
             // in IPv6 form, because InetAddress.getByName() will return an Inet4Address

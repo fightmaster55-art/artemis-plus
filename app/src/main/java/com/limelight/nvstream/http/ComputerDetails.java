@@ -129,7 +129,9 @@ public class ComputerDetails {
             this.activeAddress = details.activeAddress;
         }
         // We can get IPv4 loopback addresses with GS IPv6 Forwarder
-        if (details.localAddress != null && !details.localAddress.address.startsWith("127.")) {
+        if (details.localAddress != null && !details.localAddress.address.startsWith("127.")
+                && !de.max.sessiondeck.tailnet.Tailnet.handles(details.localAddress.address)) // deck: keep the LAN address, it is faster at home
+        {
             this.localAddress = details.localAddress;
         }
         if (details.remoteAddress != null) {

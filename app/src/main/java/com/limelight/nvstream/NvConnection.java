@@ -128,6 +128,8 @@ public class NvConnection {
     }
 
     private int detectServerConnectionType() {
+        // deck: built-in Tailscale is a remote connection (small packets), although the address is loopback
+        if (de.max.sessiondeck.tailnet.TailnetHosts.isRelay(context.serverAddress.address)) return StreamConfiguration.STREAM_CFG_REMOTE;
         ConnectivityManager connMgr = (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Network activeNetwork = connMgr.getActiveNetwork();
@@ -224,6 +226,7 @@ public class NvConnection {
     
     private boolean startApp() throws XmlPullParserException, IOException
     {
+        context.serverAddress = de.max.sessiondeck.tailnet.Tailnet.route(context.serverAddress); // deck: built-in Tailscale
         NvHTTP h = new NvHTTP(context.serverAddress, context.httpsPort, uniqueId, context.serverCert, cryptoProvider);
 
         String serverInfo = h.getServerInfo(true);

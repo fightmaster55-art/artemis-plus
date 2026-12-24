@@ -230,6 +230,10 @@
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
             <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="landscape" />
         </activity>
+        <!-- deck: built-in Tailscale -->
+        <activity android:name="de.max.sessiondeck.tailnet.TailnetActivity" android:exported="false"
+            android:label="Tailscale" android:theme="@style/DeckSettings" android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode" />
         <activity
             android:name=".preferences.AddComputerManually"
             android:exported="true"
