@@ -28,11 +28,15 @@ import com.limelight.GameMenu;
 import com.limelight.R;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.grid.assets.DiskAssetLoader;
+import com.limelight.nvstream.http.ComputerDetails;
+import com.limelight.nvstream.http.NvHTTP;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import de.max.sessiondeck.files.FilesActivity;
+import de.max.sessiondeck.power.PcSleep;
+import de.max.sessiondeck.power.PowerConfig;
 import de.max.sessiondeck.ui.DeckUi;
 import de.max.sessiondeck.ui.KeyboardTap;
 
@@ -62,7 +66,9 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
     LinearLayout panel;
     GameInputDevice device;
     int tab;
-    long quitAsk;             // second tap on "Beenden" within 4 s confirms
+    long quitAsk, sleepAsk;   // second tap on "Beenden" or "PC schlafen legen" within 4 s confirms
+    private boolean onTab;    // a tab is showing, not a sub page
+    private String watts;     // power draw of the PC, null = not set up or unknown
 
     public DeckMenu(Game game) {
         this.game = game;
@@ -75,7 +81,8 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         if (isMenuOpen()) { hideMenu(); return; }   // Back again closes
         this.device = device;
         tab = 0;
-        quitAsk = 0;
+        quitAsk = sleepAsk = 0;
+        readWatts();
         open();
         showTab();
     }
@@ -161,6 +168,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
                 l.add(item("combos", cfg));
                 l.add(new Item(R.drawable.deck_ic_gauge, "Task-Manager", closing(() -> game.sendKeys(new short[]{162, 160, 27}))));   // Ctrl, Shift, Esc
                 if (game.getServerCmds() != null && !game.getServerCmds().isEmpty()) l.add(new Item(R.drawable.deck_ic_terminal, "PC-Befehle", () -> showPage("PC-Befehle", commandItems())).page());
+                if (game.getIntent().getStringExtra(Game.EXTRA_PC_UUID) != null) l.add(new Item(R.drawable.deck_ic_moon, "PC schlafen legen", this::sleep));
                 l.add(item("more", cfg));
         }
         l.removeAll(java.util.Collections.singleton((Item) null));
@@ -242,6 +250,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
     }
 
     void showTab() {
+        onTab = true;
         panel.removeAllViews();
         panel.addView(head());
         panel.addView(tabs());
@@ -250,6 +259,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
     }
 
     void showPage(String title, List<Item> items) {
+        onTab = false;
         panel.removeAllViews();
         LinearLayout h = new LinearLayout(game);
         h.setGravity(Gravity.CENTER_VERTICAL);
@@ -285,6 +295,11 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         TextView info = ui.label(game.deckStreamInfo(), 14, ui.sub, R.font.figtree_medium);
         info.setPadding(0, ui.dp(6), 0, 0);
         t.addView(info);
+        if (watts != null) {
+            TextView w = ui.label("PC verbraucht " + watts, 14, ui.sub, R.font.figtree_medium);
+            w.setPadding(0, ui.dp(4), 0, 0);
+            t.addView(w);
+        }
         if (!BuildConfig.DECK_SHELL) {   // which build is running, for testing
             TextView v = ui.label("Artemis+ " + BuildConfig.VERSION_NAME, 12, ui.sub, R.font.figtree_medium);
             v.setPadding(0, ui.dp(4), 0, 0);
@@ -444,5 +459,30 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
         if (now - quitAsk > 4000) { quitAsk = now; Toast.makeText(game, "Nochmal tippen: App auf dem PC beenden", Toast.LENGTH_SHORT).show(); return; }
         hideMenu();
         game.deckQuit();
+    }
+
+    /** Ends the stream and its app first, but only once the PC said that it would go to sleep. */
+    private void sleep() {
+        long now = System.currentTimeMillis();
+        if (now - sleepAsk > 4000) { sleepAsk = now; Toast.makeText(game, "Nochmal tippen: Stream beenden und PC schlafen legen", Toast.LENGTH_SHORT).show(); return; }
+        hideMenu();
+        String host = game.getIntent().getStringExtra(Game.EXTRA_HOST);
+        PcSleep.start(game, game.getIntent().getStringExtra(Game.EXTRA_PC_UUID),
+                host == null ? null : new ComputerDetails.AddressTuple(host, game.getIntent().getIntExtra(Game.EXTRA_PORT, NvHTTP.DEFAULT_HTTP_PORT)),
+                http -> game.runOnUiThread(game::deckQuit));
+    }
+
+    /** Read once each time the menu opens. */
+    private void readWatts() {
+        String pc = game.getIntent().getStringExtra(Game.EXTRA_PC_UUID);
+        if (pc == null) return;
+        new Thread(() -> {
+            String w = PowerConfig.watts(game, pc);
+            game.runOnUiThread(() -> {
+                boolean changed = w == null ? watts != null : !w.equals(watts);
+                watts = w;
+                if (changed && panel != null && onTab) showTab();
+            });
+        }, "deck-watts").start();
     }
 }

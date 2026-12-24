@@ -170,7 +170,48 @@ public class HomeUiTest {
     public void offlinePcOffersWakeUp() throws Exception {
         View root = home(pc(ComputerDetails.State.OFFLINE)).findViewById(android.R.id.content);
         render(root, "start-offline");
-        assertTrue(texts(root).contains("PC aufwecken"));
+        assertTrue(texts(root).contains("PC einschalten"));
+    }
+
+    @Test
+    public void startingAnOfflinePcSwitchesItOnAndStreamsOnceItIsThere() throws Exception {
+        HomeActivity a = home(pc(ComputerDetails.State.OFFLINE));
+        View root = a.findViewById(android.R.id.content);
+        render(root, "start-offline");
+        byText(root, "Starten").performClick();
+        android.app.Dialog d = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertTrue(d.isShowing());
+        for (int i = 0; i < 5; i++) idle();
+        // neither a network card nor a plug is known in this test: says so instead of waiting for nothing
+        assertTrue(texts(d.getWindow().getDecorView()).toString(), texts(d.getWindow().getDecorView()).toString().contains("Netzwerkkarte"));
+        java.lang.reflect.Method update = HomeActivity.class.getDeclaredMethod("update", ComputerDetails.class);
+        update.setAccessible(true);
+        update.invoke(a, pc(ComputerDetails.State.ONLINE));
+        assertFalse(d.isShowing());
+    }
+
+    @Test
+    @Config(qualifiers = "w384dp-h900dp-xhdpi")
+    public void powerDrawAndSleepButtonFitTheCoverScreen() throws Exception {
+        HomeActivity a = home(pc(ComputerDetails.State.ONLINE));
+        a.pc.name = "DESKTOP-WOHNZIMMER-OBEN";
+        java.lang.reflect.Field draw = HomeActivity.class.getDeclaredField("draw");
+        draw.setAccessible(true);
+        draw.set(a, "1.143 W");
+        java.lang.reflect.Method h = HomeActivity.class.getDeclaredMethod("refreshHeader");
+        h.setAccessible(true);
+        h.invoke(a);
+        View root = a.findViewById(android.R.id.content);
+        render(root, "start-watt");
+        assertTrue(texts(root).contains("1.143 W"));
+        java.util.ArrayList<View> found = new java.util.ArrayList<>();
+        root.findViewsWithText(found, "PC schlafen legen", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        assertEquals(1, found.size());
+        int[] at = new int[2];
+        found.get(0).getLocationInWindow(at);
+        assertTrue(at[0] + found.get(0).getWidth() <= root.getWidth());
+        found.get(0).performClick();
+        assertTrue(org.robolectric.shadows.ShadowDialog.getLatestDialog().isShowing());
     }
 
     @Test
@@ -270,6 +311,7 @@ public class HomeUiTest {
         byText(root, "Android-Tastatur").performClick();
         assertEquals("android", KeyboardTap.target(c));
         byText(root, "PC").performClick();
+        assertTrue(texts(root).contains("PC schlafen legen"));
         render(root, "menue-pc");
         byText(root, "Zurück zum Stream").performClick();
         assertFalse(m.isMenuOpen());

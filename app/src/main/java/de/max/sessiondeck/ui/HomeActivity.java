@@ -9,7 +9,9 @@ import android.graphics.Bitmap;
 import android.opengl.GLSurfaceView;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -26,6 +28,7 @@ import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -38,7 +41,6 @@ import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
-import com.limelight.nvstream.wol.WakeOnLanSender;
 import com.limelight.preferences.GlPreferences;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.CacheHelper;
@@ -48,6 +50,10 @@ import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
 
 import de.max.sessiondeck.files.FilesActivity;
+import de.max.sessiondeck.power.PcSleep;
+import de.max.sessiondeck.power.PowerActivity;
+import de.max.sessiondeck.power.PowerConfig;
+import de.max.sessiondeck.power.PowerOn;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -76,7 +82,8 @@ public class HomeActivity extends AppCompatActivity {
     private RecyclerView list;
     private ImageView backdrop;
     private View dot;
-    private TextView pcName;
+    private TextView pcName, watts;
+    private View sleep;
     private EditText search;
     private OnBackPressedCallback closeSearch;
 
@@ -192,7 +199,6 @@ public class HomeActivity extends AppCompatActivity {
         dot = new View(this);
         pick.addView(dot, DeckUi.lp(ui.dp(10), ui.dp(10), 0));
         pcName = ui.label("", 16, ui.text, R.font.figtree_semibold);
-        pcName.setMaxWidth(ui.dp(Math.min(360, widthDp() - 120)));
         pcName.setPadding(ui.dp(12), 0, ui.dp(8), 0);
         pick.addView(pcName);
         pick.addView(ui.icon(R.drawable.deck_ic_down, ui.sub, 20));
@@ -217,7 +223,21 @@ public class HomeActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable e) { adapter.rebuild(); }
         });
         h.addView(pick, DeckUi.lp(DeckUi.WRAP, ui.dp(48), 0));
+        watts = ui.label("", 15, ui.text, R.font.figtree_semibold);
+        watts.setGravity(Gravity.CENTER);
+        watts.setPadding(ui.dp(14), 0, ui.dp(14), 0);
+        watts.setBackground(ui.button(DeckUi.alpha(ui.s0, .92f), 24));
+        watts.setOnClickListener(v -> openPower());
+        LinearLayout.LayoutParams wp = DeckUi.lp(DeckUi.WRAP, ui.dp(48), 0);
+        wp.setMarginStart(ui.dp(8));
+        h.addView(watts, wp);
+        View gap = new View(this);
+        h.addView(gap, DeckUi.lp(0, 1, 1));
+        sleep = ui.round(R.drawable.deck_ic_moon, "PC schlafen legen", DeckUi.alpha(ui.s0, .92f), ui.text);
+        sleep.setOnClickListener(v -> askSleep());
+        h.addView(sleep);
         h.addView(search, DeckUi.lp(0, ui.dp(48), 1));
+        search.setTag(gap);   // both take the free width, never at once
         return h;
     }
 
@@ -226,6 +246,8 @@ public class HomeActivity extends AppCompatActivity {
     private void showSearch(boolean on) {
         ((View) pcName.getParent()).setVisibility(on ? View.GONE : View.VISIBLE);
         search.setVisibility(on ? View.VISIBLE : View.GONE);
+        ((View) search.getTag()).setVisibility(on ? View.GONE : View.VISIBLE);
+        refreshHeader();
         closeSearch.setEnabled(on);
         InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (on) { search.requestFocus(); im.showSoftInput(search, 0); }
@@ -249,9 +271,11 @@ public class HomeActivity extends AppCompatActivity {
         m.getMenu().add(0, all.size(), all.size(), "PCs verwalten …");
         final int files = all.size() + 1;
         if (online() && !pc.nvidiaServer) m.getMenu().add(0, files, files, "Dateien übertragen");
+        m.getMenu().add(0, files + 1, files + 1, "Ein- und ausschalten …");
         m.setOnMenuItemClickListener(it -> {
             if (it.getItemId() == all.size()) DeckNav.open(this, DeckNav.PCS);
             else if (it.getItemId() == files) { if (pc != null) FilesActivity.open(this, pc); }
+            else if (it.getItemId() == files + 1) openPower();
             else choose(all.get(it.getItemId()));
             return true;
         });
@@ -263,6 +287,8 @@ public class HomeActivity extends AppCompatActivity {
         pc = d;
         running = d.runningGameId;
         if (other) {
+            closeWaking();
+            draw = null;
             remember(d.uuid);
             rawApps = null;
             apps = new ArrayList<>();
@@ -295,6 +321,7 @@ public class HomeActivity extends AppCompatActivity {
                 if (d.rawAppList != null && !d.rawAppList.equals(rawApps)) setApps(d.rawAppList);
                 else if (changed) adapter.rebuild();
                 refreshHeader();
+                if (waking != null && online()) awake();
                 return;
             }
         }
@@ -318,6 +345,12 @@ public class HomeActivity extends AppCompatActivity {
         shownState = pc == null ? null : pc.state;
         pcName.setText(pc == null ? "PC verbinden" : pc.name);
         dot.setBackground(ui.shape(online() ? ui.ok : pc != null && pc.state == ComputerDetails.State.OFFLINE ? ui.danger : ui.sub, 5));
+        boolean open = search.getVisibility() != View.VISIBLE;
+        sleep.setVisibility(open && online() && !pc.nvidiaServer ? View.VISIBLE : View.GONE);
+        watts.setVisibility(open && draw != null ? View.VISIBLE : View.GONE);
+        watts.setText(draw);
+        pcName.setMaxWidth(ui.dp(Math.min(360, widthDp() - 120 - (sleep.getVisibility() == View.VISIBLE ? 56 : 0) - (draw != null ? 94 : 0))));
+        watts.setContentDescription("Verbrauch " + draw);
     }
 
     private void setApps(String raw) {
@@ -368,12 +401,14 @@ public class HomeActivity extends AppCompatActivity {
         }
         loadPictures();
         startPolling();
+        ticker.post(drawTick);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         foreground = false;
+        ticker.removeCallbacks(drawTick);
         StreamPreview.onSaved = null;
         stopPoller();
         if (binder != null && polling) binder.stopPolling();
@@ -383,6 +418,7 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        if (waking != null && wakeFailed) closeWaking();
         Dialog.closeDialogs();
         SpinnerDialog.closeDialogs(this);
     }
@@ -390,6 +426,8 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        closeWaking();
+        meter.shutdown();
         unbindService(service);
         adapter.release();
         io.shutdown();
@@ -423,8 +461,9 @@ public class HomeActivity extends AppCompatActivity {
     void launch(NvApp app) { launch(app, PreferenceConfiguration.readPreferences(this).useVirtualDisplay); }
 
     void launch(NvApp app, boolean vdisplay) {
-        if (pc == null || binder == null) return;
-        if (!online()) { toast(pc.state == ComputerDetails.State.OFFLINE ? "Der PC ist nicht erreichbar" : "Der PC wird noch gesucht"); return; }
+        if (pc == null) return;
+        if (!online()) { powerOn(() -> launch(app, vdisplay)); return; }
+        if (binder == null) return;
         final ComputerDetails d = pc;
         Runnable start = () -> ServerHelper.doStart(this, app, d, binder, vdisplay);
         Runnable ask = running != 0 && running != app.getAppId() ? () -> UiHelper.displayQuitConfirmationDialog(this, start, null) : start;
@@ -437,16 +476,87 @@ public class HomeActivity extends AppCompatActivity {
         UiHelper.displayQuitConfirmationDialog(this, () -> ServerHelper.doQuit(this, pc, app, binder, () -> { if (poller != null) poller.pollNow(); }), null);
     }
 
-    void wake() {
+    // ---- power -----------------------------------------------------------------------------------------------
+
+    private PowerOn waking;               // null = nobody is waiting for the PC
+    private AlertDialog wakeDialog;
+    private Runnable afterWake;           // null = only switch it on
+    private boolean wakeFailed;
+    private String draw;                  // power draw, null = not set up or unknown
+    private final ExecutorService meter = Executors.newSingleThreadExecutor();   // may wait for a dead address, so not on io
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private final Runnable drawTick = this::readDraw;
+
+    void wake() { if (pc != null) powerOn(null); }
+
+    /** Wakes the PC or switches its plug on and goes on as soon as polling sees it online. */
+    private void powerOn(Runnable then) {
+        closeWaking();
+        afterWake = then;
+        wakeFailed = false;
+        AlertDialog d = new AlertDialog.Builder(this).setTitle(pc.name + " wird eingeschaltet").setMessage("PC wird geweckt …")
+                .setNegativeButton("Abbrechen", null)
+                .setNeutralButton("Einrichten", (x, w) -> openPower())
+                .setPositiveButton("Nochmal", (x, w) -> powerOn(then)).create();
+        d.setCanceledOnTouchOutside(false);
+        d.setOnDismissListener(x -> { if (wakeDialog == d) closeWaking(); });
+        d.show();
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(View.GONE);
+        d.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(View.GONE);
+        wakeDialog = d;
+        waking = PowerOn.start(this, pc, new PowerOn.Listener() {
+            @Override public void status(String s) { runOnUiThread(() -> { if (wakeDialog == d) d.setMessage(s); }); }
+            @Override public void failed(String s) {
+                runOnUiThread(() -> {
+                    if (wakeDialog != d) return;
+                    if (!foreground) { closeWaking(); return; }
+                    wakeFailed = true;   // stays open: a slow PC may still turn up
+                    d.setMessage(s);
+                    d.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(View.VISIBLE);
+                    d.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(View.VISIBLE);
+                });
+            }
+        });
+    }
+
+    private void awake() {
+        Runnable then = afterWake;
+        closeWaking();
+        if (then != null) then.run(); else toast("Der PC ist an");
+    }
+
+    private void closeWaking() {
+        AlertDialog d = wakeDialog;
+        if (waking != null) waking.stop();
+        waking = null;
+        wakeDialog = null;
+        afterWake = null;
+        if (d != null) d.dismiss();
+    }
+
+    private void askSleep() {
+        if (!online()) return;
         final ComputerDetails d = pc;
-        if (d == null) return;
-        if (d.macAddress == null) { toast(getString(R.string.wol_no_mac)); return; }
-        io.execute(() -> {
-            String msg;
-            try { WakeOnLanSender.sendWolPacket(d); msg = getString(R.string.wol_waking_msg); }
-            catch (IOException e) { msg = getString(R.string.wol_fail); }
-            final String m = msg;
-            runOnUiThread(() -> toast(m));
+        final boolean busy = running != 0;
+        new AlertDialog.Builder(this).setTitle(d.name + " schlafen legen?")
+                .setMessage(busy ? "Auf dem PC läuft noch etwas. Es wird vorher beendet, nicht Gespeichertes geht verloren." : null)
+                .setNegativeButton("Abbrechen", null)
+                .setPositiveButton("Schlafen", (x, w) -> PcSleep.start(this, d.uuid, d.activeAddress, busy ? NvHTTP::quitApp : null)).show();
+    }
+
+    private void openPower() { startActivity(new Intent(this, PowerActivity.class)); }
+
+    private void readDraw() {
+        ticker.removeCallbacks(drawTick);
+        final String uuid = pc == null ? null : pc.uuid;
+        meter.execute(() -> {
+            final String w = PowerConfig.watts(this, uuid);
+            runOnUiThread(() -> {
+                if (!foreground || isDestroyed()) return;
+                if (pc != null && pc.uuid.equals(uuid)) { draw = w; refreshHeader(); }
+                ticker.removeCallbacks(drawTick);
+                ticker.postDelayed(drawTick, pc != null && !pc.uuid.equals(uuid) ? 0 : 5000);   // the PC was only chosen meanwhile
+            });
         });
     }
 

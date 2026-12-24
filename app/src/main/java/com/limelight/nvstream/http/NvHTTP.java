@@ -946,9 +946,12 @@ public class NvHTTP {
     }
 
     // deck: file transfer, Rubylight's native API with the pairing certificate; not yet executed, so the caller can cancel it
-    public okhttp3.Call deckCall(String path, String name, RequestBody body) throws IOException {
+    public okhttp3.Call deckCall(String path, String name, RequestBody body) throws IOException { return deckCall(path, "name", name, body); }
+
+    // deck: the same with any one query parameter, null leaves it out
+    public okhttp3.Call deckCall(String path, String key, String value, RequestBody body) throws IOException {
         HttpUrl.Builder url = getHttpsUrl(true).newBuilder().addPathSegments(path);
-        if (name != null) url.addQueryParameter("name", name);
+        if (value != null) url.addQueryParameter(key, value);
         Request.Builder request = new Request.Builder().url(url.build());
         if (body != null) request.post(body);
         // the host paces transfers during a stream and gives up after 30 s of silence itself

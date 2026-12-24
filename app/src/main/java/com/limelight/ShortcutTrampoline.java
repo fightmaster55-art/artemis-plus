@@ -107,6 +107,12 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                 return;
                             }
 
+                            // deck: switch the PC's plug on in Home Assistant if it is off; booting takes longer than waking
+                            if (details.state != ComputerDetails.State.ONLINE && wakeHostTries == 10
+                                    && de.max.sessiondeck.power.PowerOn.plugOn(ShortcutTrampoline.this, uuidString)) {
+                                wakeHostTries = 50;
+                            }
+
                             // Try to wake the target PC if it's not online (up to some retry limit)
                             if (details.state != ComputerDetails.State.ONLINE && details.macAddress != null && --wakeHostTries >= 0) {
                                 try {

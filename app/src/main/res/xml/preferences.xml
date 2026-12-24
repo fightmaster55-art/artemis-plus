@@ -517,6 +517,12 @@
             android:persistent="false"
             android:title="Tailscale (PC unterwegs erreichen)"
             app:iconSpaceReserved="false" />
+        <!-- deck: wake, plug and power display through Home Assistant -->
+        <de.max.sessiondeck.power.PowerPreference
+            android:key="deck_power"
+            android:persistent="false"
+            android:title="PC ein- und ausschalten"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="checkbox_enable_sops"

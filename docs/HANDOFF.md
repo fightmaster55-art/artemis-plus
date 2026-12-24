@@ -50,6 +50,14 @@ Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
    - Läuft nur, solange ein Bildschirm der App offen ist (3 Minuten Nachlauf). Keine Protokolle an Tailscale. Der Schlüssel liegt in `no_backup/tailnet`.
    - Grenze: andere Apps auf dem Handy können die Loopback-Ports ansprechen, solange Tailscale läuft. Streamen und Steuern verlangt weiter die Kopplung.
    - `libtailnet.so` liegt fertig im Repo (trotz `.gitignore`), Gradle braucht kein Go. Neu bauen nur nach Änderungen: `ANDROID_NDK_HOME=... tailnet/build.sh`. Tests mit nachgestelltem Tailnet: `cd tailnet && go test ./engine`.
+9. **PC ein- und ausschalten** (`de/max/sessiondeck/power/`, Bildschirm `PowerActivity`, Einstellungen "PC ein- und ausschalten").
+   - `PowerOn`: "Starten" bei nicht erreichbarem PC sendet Wake-on-LAN vom Handy und über Home Assistant (`wake_on_lan.send_magic_packet`, Integration optional) und schaltet die Steckdose ein, wenn sie aus ist. `HomeActivity` wartet auf ONLINE und startet dann den Stream. Die Steckdose wird nie ausgeschaltet.
+     Artemis' Verknüpfungen nutzen `PowerOn.plugOn` (Haken in `ShortcutTrampoline`).
+   - Grenze: Ist die Steckdose an und der PC heruntergefahren, hilft nur Wake-on-LAN aus dem ausgeschalteten Zustand (BIOS).
+   - `PcSleep`: Mond auf der Startseite und "PC schlafen legen" im Stream-Menü, über `/power-actions/v1` von Rubylight/Vibepollo. Je Gerät auf dem PC zu erlauben ("Energiesparmodus"). Beendet Stream und App erst, wenn der PC das Schlafen erlaubt.
+   - Watt-Anzeige: Sensor aus Home Assistant, Startseite alle 5 s, Stream-Menü beim Öffnen.
+   - Adresse und Token liegen nur in `PowerConfig` (eigene Datei `deck_power`, unverschlüsselt im App-Speicher, nicht in den Profilen). Tailscale-Adressen laufen über das eingebaute Tailscale, nur Ports ab 1030.
+   - Tests: `power/*Test` gegen nachgebautes Home Assistant und nachgebauten PC.
 
 Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `docs/deck-pad/plan.md`.
 

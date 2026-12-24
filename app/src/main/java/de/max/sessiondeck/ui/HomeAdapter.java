@@ -295,11 +295,11 @@ final class HomeAdapter extends RecyclerView.Adapter<HomeAdapter.Row> {
         lp.setMargins(ui.dp(4), ui.dp(4), ui.dp(4), ui.dp(12));
         v.setLayoutParams(lp);
         v.addView(ui.label(offline ? a.pc.name + " ist offline" : "Noch kein PC verbunden", 22, ui.text, R.font.figtree_bold));
-        TextView t = ui.label(offline ? "Schalte den PC ein oder wecke ihn über das Netzwerk auf." : "Sunshine oder Apollo auf dem PC starten und ihn hier koppeln.", 15, ui.sub, R.font.figtree_medium);
+        TextView t = ui.label(offline ? "Starten schaltet den PC ein und beginnt dann den Stream." : "Sunshine oder Apollo auf dem PC starten und ihn hier koppeln.", 15, ui.sub, R.font.figtree_medium);
         t.setMaxLines(3);
         t.setPadding(0, ui.dp(10), 0, ui.dp(20));
         v.addView(t);
-        View b = ui.pill(offline ? R.drawable.deck_ic_power : R.drawable.deck_ic_plus, offline ? "PC aufwecken" : "PC verbinden", ui.action, 0xffffffff);
+        View b = ui.pill(offline ? R.drawable.deck_ic_power : R.drawable.deck_ic_plus, offline ? "PC einschalten" : "PC verbinden", ui.action, 0xffffffff);
         b.setOnClickListener(x -> { if (offline) a.wake(); else DeckNav.open(a, DeckNav.PCS); });
         v.addView(b, DeckUi.lp(DeckUi.WRAP, ui.dp(52), 0));
         return v;
