@@ -1,0 +1,70 @@
+# Übergabe: Artemis+ / Deck-Stream (Fork von Artemis)
+
+Stand 2026-12-24, Branch `deck`. Für eine andere KI oder einen Menschen, der hier weitermacht.
+Besitzer: Max (spricht Deutsch, testet auf einem Samsung Galaxy Z Fold 8 Ultra). Antworten an Max kurz und auf Deutsch.
+
+## Was das ist
+Ein Fork von **Artemis** (ClassicOldSong/moonlight-android, Branch `moonlight-noir`), einem Moonlight-Client fürs
+Game-Streaming vom PC (Sunshine/Apollo) aufs Android-Handy. Upstream-Stand der Basis: Commit `c5cf27f4`.
+Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
+
+| Flavor | applicationId | Name | Zweck |
+|---|---|---|---|
+| `nonRoot_game` | `de.max.sessiondeck` | Deck Stream | Max' "Session Deck"-App: WebView auf https://homeass.net (privates Dashboard) + Artemis-Streaming. Für Fremde ohne den Server nur halb nützlich. |
+| `artemis` | `de.max.artemis` | **Artemis+** | Eigenständiges Artemis mit unseren Extras, startet direkt in Artemis' PC-Liste. **Das ist die App, an der zuletzt gearbeitet wurde.** Version `20.2.6-plus5`. |
+
+## Was wir eingebaut haben
+1. **Deck-Pad** (Hauptarbeit, `app/src/main/java/de/max/sessiondeck/pad/`, ~2200 Zeilen): eigenes Bedienfeld unten im Stream statt der starren Artemis-Bildschirmtastatur.
+   - Raster-Baukasten: Felder = Taste, Trackpad, Stick, Steuerkreuz, Gamepad-Knopf, Makro, Profilwechsel.
+   - Profile als JSON (`files/deck-pad.json` im App-Speicher), Startprofile in `PadDefaults` (Desktop QWERTZ + Trackpad rechts, Desktop US, Spiel, Controller).
+   - Editor direkt im Stream (Felder hinzufügen, ziehen, Größe, Aktion zuweisen, Profile anlegen/umbenennen).
+   - Trackpad-Gesten: Tippen = Klick, 2 Finger scrollen, 3 Finger Rechtsklick, Randwisch = nächstes Profil.
+   - Höhe des Felds je Profil, 15-85 % in 1-%-Schritten oder "Automatisch".
+   - **Rück-Paddles auf dem Außenbildschirm** des Fold (`RearPaddles`, `androidx.window` WindowAreaController / Present-on-Area, API 34+), abschaltbar, Status in der Pad-Leiste ("Hinten ✓/✕").
+   - Externe Controller-Knöpfe pro Profil umbelegbar (`PadRemapDialogs`, Haken in `Game.java`).
+   - Senden: Tastatur/Maus über `NvConnection`, Gamepad über Artemis' `ControllerHandler` (virtueller Controller).
+2. **DeckMenu**: Zurück-Taste im Stream öffnet ein eigenes Menü (Karte oben, Version sichtbar) statt Artemis' GameMenu; Einträge pro PC konfigurierbar (`DeckMenuConfig`). Dort: Deck-Pad an/aus, Maus-Modus, PiP, Beenden ohne Rückfrage-Dialog.
+3. **DeckSettingsSearch**: Suchleiste in den Stream-Einstellungen.
+4. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
+
+Idee und Plan des Deck-Pads mit allen Entscheidungen: `docs/deck-pad/idee.md`, `docs/deck-pad/plan.md`.
+
+## Regeln im Code
+- Jeder Eingriff in Artemis-Code (`com/limelight/...`) ist mit `// deck:` markiert und klein gehalten. Eigene Logik gehört nach `de/max/sessiondeck/`. Übersicht: `git grep -n "// deck:" -- app/src/main/java/com`.
+  Haken sitzen in `Game.java` (Pad anlegen, PiP, Tasten an Pad, Menü), `ControllerHandler.java` (Pad-Gamepad), `StreamSettings.java` (Suche).
+- Pure Logik (Raster, Profile, Gesten, Stick-Mathe) ohne Android-Typen, damit JVM-Tests laufen.
+- **Falle Zeilenenden:** `ControllerHandler.java` (und weitere Artemis-Dateien) haben CRLF. Beim Ersetzen mit Skripten CRLF erhalten, sonst ist die ganze Datei im Diff.
+- Upstream holen: `git remote add upstream https://github.com/ClassicOldSong/moonlight-android && git fetch upstream && git merge upstream/moonlight-noir`.
+- Versionsnummer von Artemis+: `versionNameSuffix "-plusN"` im Flavor `artemis` in `app/build.gradle`; bei jedem Build für Max hochzählen (nächste: `-plus6`). Steht im Zurück-Menü, damit Max sieht, welche Version läuft.
+- Commits: Conventional Commits, deutsch oder englisch, z. B. `feat(deck): ...`.
+
+## Bauen
+Voraussetzungen: JDK 17, Android SDK (build-tools 35), NDK (für moonlight-common-c), ca. 8 GB RAM.
+```
+git submodule update --init --recursive   # moonlight-common-c, nur bei frischem Klon
+./gradlew assembleArtemisRelease          # Artemis+ -> app/build/outputs/apk/artemis/release/
+./gradlew testArtemisDebugUnitTest --tests 'de.max.*'   # unsere Tests (JVM + Robolectric)
+```
+`build.sh` baut beide Flavors nach `out/` (pfade auf Max' Rechner zugeschnitten).
+
+**Signierung:** Der echte Schlüssel liegt nur bei Max (`~/.config/hub/session-deck-apk.keystore`, nicht im Paket).
+Fehlt er, signiert Gradle das Release mit dem Debug-Schlüssel. Folge: so gebaute APKs lassen sich **nicht als Update**
+über Max' installierte Version spielen (Signatur anders), nur nach Deinstallation. Für Max' Geräte am Ende auf seinem Rechner bauen.
+
+## Tests
+`app/src/test/java/de/max/sessiondeck/`: `pad/PadLogicTest` (Aktionen, Profile, JSON, Gesten, Stick), `pad/PadViewTest`
+(Robolectric: Tippen, One-Shot-Shift, WASD-Stick, Gamepad, Editor-Ziehen, rendert Profile als PNG nach `/tmp/deck-pad-render`),
+plus `DeckMenuConfigTest`, `DeckSettingsSearchTest`, `DeckStreamBridgeTest`. Stand 2026-12-24: alle 32 grün.
+Ohne Filter laufen auch Artemis' eigene Tests (`com.limelight.*`): 5 davon scheitern unter Robolectric
+(LayoutInflationTest, SimpleStartupTest, StartupTest, ProfilesNavigationTest). Sie betreffen Dateien, die wir nicht geändert haben (Altlast von upstream).
+
+## Stand und offene Punkte
+- Alles aus dem Plan ist gebaut (plus1 bis plus5), **aber am echten Fold noch nicht abgenommen**. Max muss testen:
+  Tippen im Desktop-Profil, Trackpad, Controller-Profil in einem Spiel, Editor, Außenbildschirm-Paddles, Zurück-Menü zeigt `20.2.6-plus5` oben.
+- Größtes Risiko: Touch auf dem Außenbildschirm während des Streams (für Fold 6/7 berichtet, für Fold 8 undokumentiert).
+  Fällt das durch, entfallen nur die Paddles.
+- Nicht gewollt (bewusst weggelassen): automatisches Profil je Spiel, Bedienfeld als Webseite, Halb-geklappt-Modus, Editor im Dashboard.
+- Bild oben statt mittig: Artemis-Option "Display in Top Center" (Stream-Einstellungen), wirkt nur bei nicht-nativer Auflösung.
+
+## Was nicht im Paket ist
+Signierschlüssel und Passwort, `local.properties` (SDK-Pfad, selbst anlegen oder `ANDROID_HOME` setzen), Build-Ausgaben, Max' Server (homeass.net).

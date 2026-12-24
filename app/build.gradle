@@ -20,13 +20,17 @@ android {
     }
 
     // deck: same key as the old Deck APK; it lives outside the repo (back it up, updates need it)
+    // deck: without the key (other machines) the release build falls back to the debug key
+    def deckKeyDir = new File(System.getProperty("user.home"), ".config/hub")
+    def deckHasKey = new File(deckKeyDir, "session-deck-apk.keystore").exists()
     signingConfigs {
         deck {
-            def hub = new File(System.getProperty("user.home"), ".config/hub")
-            storeFile new File(hub, "session-deck-apk.keystore")
-            storePassword new File(hub, "session-deck-apk.pass").text.trim()
-            keyAlias "deck"
-            keyPassword new File(hub, "session-deck-apk.pass").text.trim()
+            if (deckHasKey) {
+                storeFile new File(deckKeyDir, "session-deck-apk.keystore")
+                storePassword new File(deckKeyDir, "session-deck-apk.pass").text.trim()
+                keyAlias "deck"
+                keyPassword new File(deckKeyDir, "session-deck-apk.pass").text.trim()
+            }
         }
     }
 
@@ -165,7 +169,7 @@ android {
             resValue "string", "app_label", "Deck Stream"
             resValue "string", "app_label_root", "Deck Stream (Root)"
             resValue "string", "app_label_game", "Deck Stream (Game)"
-            signingConfig signingConfigs.deck
+            signingConfig deckHasKey ? signingConfigs.deck : signingConfigs.debug
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
