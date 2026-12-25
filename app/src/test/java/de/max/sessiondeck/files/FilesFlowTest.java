@@ -112,7 +112,7 @@ public class FilesFlowTest {
         byte[] photo = PcFilesTest.bytes(300_000), save = PcFilesTest.bytes(70_000);
         Uri uri = Uri.parse("content://photos/IMG_1.jpg");
         shadowOf(ctx.getContentResolver()).registerInputStreamSupplier(uri, () -> new ByteArrayInputStream(photo));
-        TransferService.upload(ctx, UUID, null, Collections.singletonList(uri));
+        TransferService.upload(ctx, UUID, null, null, "", Collections.singletonList(uri));
         Intent started = shadowOf((android.app.Application) ctx).getNextStartedService();
         assertEquals("the service gets read access", uri, started.getClipData().getItemAt(0).getUri());
         assertTrue((started.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0);
@@ -141,9 +141,36 @@ public class FilesFlowTest {
     public void showsHowToSwitchItOn() throws Exception {
         pc.features = "[\"library\"]";
         FilesActivity a = open(ctx, forPc());
-        assertTrue(a.error, a.error.contains("einschalten"));
+        assertTrue(a.error, a.error.contains("Freigegebene Ordner") && a.error.contains("einschalten"));
         assertFalse(a.sendButton.isEnabled());
         render(a, "aus");
+    }
+
+    @Test
+    public void browsesASharedFolderAndSendsIntoIt() throws Exception {
+        pc.features = "[\"library\",\"folders\"]";
+        pc.grant = "write";
+        pc.shared.put("Mods", null);
+        pc.shared.put("Mods/alt.zip", PcFilesTest.bytes(5_000));
+        pc.shared.put("Spielstand.sav", PcFilesTest.bytes(70_000));
+        FilesActivity a = open(ctx, forPc());
+        assertNull(a.error);
+        assertTrue(a.sendButton.isEnabled());
+        render(a, "freigegeben");
+        a.tap(a.folder.files.get(0));
+        await(() -> a.folder != null || a.error != null);
+        assertEquals("Spiele/Mods", a.folder.path);
+        byte[] photo = PcFilesTest.bytes(20_000);
+        Uri uri = Uri.parse("content://photos/neu.jpg");
+        shadowOf(ctx.getContentResolver()).registerInputStreamSupplier(uri, () -> new ByteArrayInputStream(photo));
+        a.send(Collections.singletonList(uri));
+        await(() -> !Transfers.all().isEmpty());
+        work();
+        assertNull(Transfers.all().get(0).error);
+        assertArrayEquals(photo, pc.shared.get("Mods/neu.jpg"));
+        a.onBackPressed();
+        assertEquals("", a.dir);
+        assertFalse(a.isFinishing());
     }
 
     @Test

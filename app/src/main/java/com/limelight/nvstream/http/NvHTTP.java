@@ -949,11 +949,12 @@ public class NvHTTP {
     public okhttp3.Call deckCall(String path, String name, RequestBody body) throws IOException { return deckCall(path, "name", name, body); }
 
     // deck: the same with any one query parameter, null leaves it out
-    public okhttp3.Call deckCall(String path, String key, String value, RequestBody body) throws IOException {
+    public okhttp3.Call deckCall(String path, String key, String value, RequestBody body) throws IOException { return deckCall(body == null ? "GET" : "POST", path, key, value, body); }
+
+    public okhttp3.Call deckCall(String method, String path, String key, String value, RequestBody body) throws IOException {
         HttpUrl.Builder url = getHttpsUrl(true).newBuilder().addPathSegments(path);
         if (value != null) url.addQueryParameter(key, value);
-        Request.Builder request = new Request.Builder().url(url.build());
-        if (body != null) request.post(body);
+        Request.Builder request = new Request.Builder().url(url.build()).method(method, body);
         // the host paces transfers during a stream and gives up after 30 s of silence itself
         return performAndroidTlsHack(httpClientLongConnectTimeout).newBuilder()
                 .readTimeout(35, TimeUnit.SECONDS).writeTimeout(35, TimeUnit.SECONDS)

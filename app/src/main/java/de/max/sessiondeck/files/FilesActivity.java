@@ -43,7 +43,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * "Dateien": sends files from the phone to the PC's transfer folder and fetches files from there.
+ * "Dateien": sends files from the phone to a folder of the PC and fetches files from there.
  * Opened from the stream menu, from a PC's menu in the PC list, or by sharing files to the app.
  */
 public final class FilesActivity extends Activity {
@@ -71,6 +71,7 @@ public final class FilesActivity extends Activity {
     List<ComputerDetails> pcs = Collections.emptyList();
     String pc;                                     // uuid
     ComputerDetails.AddressTuple address;
+    String place, dir = "";                        // where the user is, see PcFiles.Folder
     PcFiles.Folder folder;                         // null while loading or after an error
     String error;
     int loads;                                     // only the newest load may show its result
@@ -110,7 +111,7 @@ public final class FilesActivity extends Activity {
     ComputerDetails current() { for (ComputerDetails d : pcs) if (d.uuid.equals(pc)) return d; return null; }
 
     void choose(String uuid) {
-        if (!uuid.equals(pc)) { pc = uuid; address = null; }
+        if (!uuid.equals(pc)) { pc = uuid; address = null; place = null; dir = ""; }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(LAST_PC, uuid).apply();
         load();
     }
@@ -123,18 +124,24 @@ public final class FilesActivity extends Activity {
         title.setText(d == null ? "Dateien" : d.name + (pcs.size() > 1 ? "  ▾" : ""));
         if (d == null) { error = "Noch kein PC gekoppelt. Erst in der PC-Liste einen PC koppeln."; show(); return; }
         show();
-        final String uuid = pc;
+        final String uuid = pc, at = place, below = dir;
         final ComputerDetails.AddressTuple hint = address;
         io.execute(() -> {
             PcFiles.Folder f = new PcFiles.Folder();
+            f.place = at;
+            f.dir = below;
             String e = null;
+            boolean isGone = false;
             try { PcFiles.connect(this, uuid, hint, f); }
-            catch (IOException x) { e = x.getMessage(); }
+            catch (IOException x) { e = x.getMessage(); isGone = at != null && x instanceof PcFiles.Refused; }
             final String err = e;
+            final boolean lost = isGone;
             runOnUiThread(() -> {
                 if (me != loads || isDestroyed()) return;
                 folder = err == null ? f : null;
                 error = err;
+                if (err == null) place = f.place;
+                else if (lost) { place = null; dir = ""; }   // "Nochmal versuchen" starts over at the first folder
                 show();
             });
         });
@@ -171,10 +178,12 @@ public final class FilesActivity extends Activity {
         } else if (folder == null) {
             rows.add(new Note("Verbinde …", null));
         } else {
-            rows.add(new Note(folder.path + "\n" + FileNames.size(folder.free) + " frei"
-                    + (folder.mayUpload ? "" : "\nSenden ist auf dem PC für dieses Handy nicht erlaubt."), null));
+            rows.add(new Note(folder.path + (folder.free < 0 ? "" : "\n" + FileNames.size(folder.free) + " frei")
+                    + (folder.mayUpload ? "" : "\nIn diesen Ordner darf das Handy nichts senden. Das stellst du in Rubylight unter Geräte um."), null));
+            if (!dir.isEmpty()) rows.add(new Note("Eine Ebene höher", this::up));
+            else if (folder.places.size() > 1) rows.add(new Note("Anderer Ordner …", this::choosePlace));
             if (!folder.mayDownload) rows.add(new Note("Holen ist auf dem PC für dieses Handy nicht erlaubt.", null));
-            else if (folder.files.isEmpty()) rows.add(new Note("Der Ordner ist leer. Was du auf dem PC hineinlegst, kannst du hier holen.", null));
+            else if (folder.files.isEmpty()) rows.add(new Note("Hier liegt noch nichts. Was du auf dem PC hineinlegst, kannst du hier holen.", null));
             rows.addAll(folder.files);
         }
         boolean canSend = folder != null && folder.mayUpload;
@@ -197,12 +206,28 @@ public final class FilesActivity extends Activity {
         if (request == PICK && result == RESULT_OK && data != null) send(uris(data.getClipData(), data.getData()));
     }
 
+    void go(String newPlace, String newDir) { place = newPlace; dir = newDir; load(); }
+
+    void up() { go(place, dir.contains("/") ? dir.substring(0, dir.lastIndexOf('/')) : ""); }
+
+    void choosePlace() {
+        List<PcFiles.Place> l = folder.places;
+        String[] n = new String[l.size()];
+        for (int i = 0; i < n.length; i++) n[i] = l.get(i).name + (l.get(i).mayUpload ? "" : " (nur lesen)");
+        new AlertDialog.Builder(this).setTitle("Ordner auf dem PC").setItems(n, (d, w) -> go(l.get(w).id, "")).show();
+    }
+
+    @Override public void onBackPressed() { if (dir.isEmpty()) super.onBackPressed(); else up(); }
+
     void send(List<Uri> uris) {
         askForNotifications();
         final String uuid = pc;
         final ComputerDetails.AddressTuple hint = address;
+        // shared to the app before the folder is known, or while a read-only one is open: the first that takes files
+        boolean isHere = folder != null && folder.mayUpload;
+        final String to = isHere ? folder.place : null, below = isHere ? folder.dir : "";
         final Context app = getApplicationContext();
-        io.execute(() -> TransferService.upload(app, uuid, hint, uris));
+        io.execute(() -> TransferService.upload(app, uuid, hint, to, below, uris));
     }
 
     static List<Uri> uris(ClipData clip, Uri single) {
@@ -258,10 +283,12 @@ public final class FilesActivity extends Activity {
         if (row instanceof Note && ((Note) row).tap != null) ((Note) row).tap.run();
         if (row instanceof PcFiles.Entry) {
             PcFiles.Entry e = (PcFiles.Entry) row;
+            if (folder == null) return;
+            if (e.isDir) { go(folder.place, PcFiles.join(folder.dir, e.name)); return; }
             for (Transfers.Item i : Transfers.all())
-                if (!i.isUpload && i.isOpen() && i.name.equals(e.name) && i.pc.equals(pc)) { toast("Wird schon geholt."); return; }
+                if (!i.isUpload && i.isOpen() && i.name.equals(e.name) && i.pc.equals(pc) && i.dir.equals(folder.dir) && folder.place.equals(i.place)) { toast("Wird schon geholt."); return; }
             askForNotifications();
-            TransferService.download(this, pc, address, e);
+            TransferService.download(this, pc, address, folder.place, folder.dir, e);
         }
         if (row instanceof Transfers.Item) {
             Transfers.Item i = (Transfers.Item) row;
@@ -296,7 +323,7 @@ public final class FilesActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         View back = ui.round(R.drawable.deck_ic_left, "Zurück", ui.s0, ui.text);
-        back.setOnClickListener(v -> finish());
+        back.setOnClickListener(v -> onBackPressed());
         head.addView(back);
         title = ui.label("", 22, ui.text, R.font.figtree_semibold);
         title.setPadding(ui.dp(14), ui.dp(12), ui.dp(8), ui.dp(12));
@@ -393,9 +420,9 @@ public final class FilesActivity extends Activity {
             int color = ui.sub;
             if (o instanceof PcFiles.Entry) {
                 PcFiles.Entry e = (PcFiles.Entry) o;
-                icon(icon, R.drawable.deck_ic_arrow_down, ui.accent);
+                icon(icon, e.isDir ? R.drawable.deck_ic_folder : R.drawable.deck_ic_arrow_down, ui.accent);
                 name.setText(e.name);
-                line.setText(FileNames.size(e.size) + " · " + DateUtils.getRelativeTimeSpanString(e.modified, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
+                line.setText(e.isDir ? "Ordner" : FileNames.size(e.size) + " · " + DateUtils.getRelativeTimeSpanString(e.modified, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
             } else {
                 Transfers.Item i = (Transfers.Item) o;
                 boolean isDone = i.state == Transfers.State.DONE, isFailed = i.state == Transfers.State.FAILED;

@@ -32,23 +32,36 @@ import okhttp3.ResponseBody;
 import okio.BufferedSink;
 
 /**
- * The transfer folder of one PC, over Rubylight's native API (/api/native/v1, docs/native-api.md there, "Files").
+ * The folders one PC opens to this phone, over Rubylight's native API (/api/native/v1, docs/native-api.md there):
+ * the transfer folder ("Files") and the shared folders ("Shared folders"). The two are switched on separately on the PC.
  * It runs on the streaming HTTPS port with the certificate from pairing, so there is no extra login.
  * All calls block; keep them off the UI thread.
  */
 public final class PcFiles {
-    static final String CAPABILITIES = "api/native/v1/capabilities", FILES = "api/native/v1/files", CONTENT = "api/native/v1/files/content";
+    static final String CAPABILITIES = "api/native/v1/capabilities", FILES = "api/native/v1/files", CONTENT = "api/native/v1/files/content", FOLDERS = "api/native/v1/folders";
     static final int CHUNK = 64 * 1024;
     static final MediaType BINARY = MediaType.get("application/octet-stream");
 
     public static final class Entry {
-        public final String name; public final long size, modified;
-        Entry(String name, long size, long modified) { this.name = name; this.size = size; this.modified = modified; }
+        public final String name; public final long size, modified; public final boolean isDir;
+        Entry(String name, long size, long modified, boolean isDir) { this.name = name; this.size = size; this.modified = modified; this.isDir = isDir; }
     }
 
+    /** One folder the PC offers: the transfer folder ({@link #TRANSFER}) or a shared one. */
+    public static final class Place {
+        static final String TRANSFER = "";
+        public final String id, name; public final boolean mayUpload, mayDownload;
+        Place(String id, String name, boolean mayUpload, boolean mayDownload) { this.id = id; this.name = name; this.mayUpload = mayUpload; this.mayDownload = mayDownload; }
+    }
+
+    /** What {@link #connect} finds; {@code place} and {@code dir} say beforehand where to look. */
     public static final class Folder {
-        public String path = "";
-        public long free, max;
+        public String place;                 // Place.id, null: the first one that fits
+        public String dir = "";              // below a shared folder, names between "/"
+        public boolean isForUpload;          // about to send: prefer a place that takes files, and skip the listing
+        public final List<Place> places = new ArrayList<>();
+        public String path = "";             // to show
+        public long free = -1, max = Long.MAX_VALUE;   // free -1: the PC does not say (shared folders)
         public boolean mayUpload, mayDownload;
         public final List<Entry> files = new ArrayList<>();
     }
@@ -132,12 +145,58 @@ public final class PcFiles {
         if (features == null || perms == null) throw unsupported();
         boolean on = false;
         for (int i = 0; i < features.length(); i++) if (features.optString(i).startsWith("files.")) on = true;
-        if (!on) throw new Refused("file_transfer_disabled", text("file_transfer_disabled", 403, ""));
-        out.mayUpload = perms.optBoolean("file_upload");
-        out.mayDownload = perms.optBoolean("file_download");
-        if (!out.mayUpload && !out.mayDownload) throw new Refused("forbidden", text("forbidden", 403, ""));
-        list(out);
+        boolean hasFolders = false;
+        for (int i = 0; i < features.length(); i++) if (features.optString(i).equals("folders")) hasFolders = true;
+        out.places.clear();
+        boolean up = perms.optBoolean("file_upload"), down = perms.optBoolean("file_download");
+        if (on && (up || down)) out.places.add(new Place(Place.TRANSFER, "Übertragungsordner", up, down));
+        if (hasFolders) addShared(out.places);
+        if (out.places.isEmpty()) {
+            String code = on ? "forbidden" : hasFolders ? "folder_forbidden" : "file_transfer_disabled";
+            throw new Refused(code, text(code, 403, ""));
+        }
+        Place at = null;
+        for (Place p : out.places) if (p.id.equals(out.place)) at = p;
+        if (at == null && out.place != null) throw new Refused("folder_gone", text("folder_gone", 404, ""));
+        for (Place p : out.places) if (at == null && (p.mayUpload || !out.isForUpload)) at = p;
+        if (at == null) at = out.places.get(0);   // no place takes files; the caller sees mayUpload
+        out.place = at.id;
+        out.mayUpload = at.mayUpload;
+        out.mayDownload = at.mayDownload;
+        if (at.id.equals(Place.TRANSFER)) list(out);
+        else {
+            out.path = at.name + (out.dir.isEmpty() ? "" : "/" + out.dir);
+            if (!out.isForUpload) listShared(out);
+        }
     }
+
+    private void addShared(List<Place> places) throws IOException {
+        JSONObject o;
+        try { o = json(FOLDERS); }
+        catch (Refused e) {
+            if (e.code.equals("not_paired")) throw e;
+            return;   // none for this phone, or just switched off
+        }
+        JSONArray l = o.optJSONArray("folders");
+        for (int i = 0; l != null && i < l.length(); i++) {
+            JSONObject f = l.optJSONObject(i);
+            if (f == null || f.optString("id").isEmpty()) continue;
+            places.add(new Place(f.optString("id"), f.optString("name", f.optString("id")), f.optString("access").equals("write"), true));
+        }
+    }
+
+    private void listShared(Folder out) throws IOException {
+        JSONArray l = json(FOLDERS + "/" + out.place + "/entries", "path", out.dir).optJSONArray("entries");
+        out.files.clear();
+        for (int i = 0; l != null && i < l.length(); i++) {
+            JSONObject f = l.optJSONObject(i);
+            if (f != null) out.files.add(new Entry(f.optString("name"), f.optLong("size"), f.optLong("modified_unix_ms"), f.optString("kind").equals("dir")));
+        }
+        // folders by name as the PC sends them, then files, newest first
+        Collections.sort(out.files, (a, b) -> a.isDir || b.isDir ? Boolean.compare(b.isDir, a.isDir) : Long.compare(b.modified, a.modified));
+    }
+
+    static String join(String dir, String name) { return dir.isEmpty() ? name : dir + "/" + name; }
 
     void list(Folder out) throws IOException {
         JSONObject o = json(FILES);
@@ -148,13 +207,13 @@ public final class PcFiles {
         JSONArray files = o.optJSONArray("files");
         for (int i = 0; files != null && i < files.length(); i++) {
             JSONObject f = files.optJSONObject(i);
-            if (f != null) out.files.add(new Entry(f.optString("name"), f.optLong("size"), f.optLong("modified_unix_ms")));
+            if (f != null) out.files.add(new Entry(f.optString("name"), f.optLong("size"), f.optLong("modified_unix_ms"), false));
         }
         Collections.sort(out.files, (a, b) -> Long.compare(b.modified, a.modified));   // newest first
     }
 
     /** Sends exactly {@code length} bytes. Returns the name the file got: a taken name is numbered by the PC. */
-    public String upload(String name, InputStream in, long length, Progress progress, Stop stop) throws IOException {
+    public String upload(String place, String dir, String name, InputStream in, long length, Progress progress, Stop stop) throws IOException {
         RequestBody body = new RequestBody() {
             @Override public MediaType contentType() { return BINARY; }
             @Override public long contentLength() { return length; }
@@ -174,7 +233,8 @@ public final class PcFiles {
                 }
             }
         };
-        try (Response r = call(FILES, name, body, stop)) {
+        boolean isShared = !place.equals(Place.TRANSFER);
+        try (Response r = isShared ? call("PUT", FOLDERS + "/" + place + "/content", "path", join(dir, name), body, stop) : call("POST", FILES, "name", name, body, stop)) {
             JSONObject o = parse(r);
             if (o.optLong("size", -1) != length) throw new IOException("Der PC hat nicht alles bekommen.");
             return o.optString("name", name);
@@ -182,8 +242,9 @@ public final class PcFiles {
     }
 
     /** Fetches a file completely, or throws; the caller drops what {@code out} got then. */
-    public void download(String name, OutputStream out, Progress progress, Stop stop) throws IOException {
-        try (Response r = call(CONTENT, name, null, stop)) {
+    public void download(String place, String dir, String name, OutputStream out, Progress progress, Stop stop) throws IOException {
+        boolean isShared = !place.equals(Place.TRANSFER);
+        try (Response r = isShared ? call("GET", FOLDERS + "/" + place + "/content", "path", join(dir, name), null, stop) : call("GET", CONTENT, "name", name, null, stop)) {
             if (r.code() != 200 || r.body() == null) throw refusal(r);
             long length = r.body().contentLength(), done = 0;
             if (length < 0) throw new IOException("Der PC nennt keine Dateigröße.");
@@ -206,14 +267,16 @@ public final class PcFiles {
         catch (IOException e) { throw new Local("Die Datei lässt sich nicht lesen.", e); }
     }
 
-    private Response call(String path, String name, RequestBody body, Stop stop) throws IOException {
-        Call c = http.deckCall(path, name, body);
+    private Response call(String method, String path, String key, String value, RequestBody body, Stop stop) throws IOException {
+        Call c = http.deckCall(method, path, key, value, body);
         if (stop != null) stop.running(c);
         return c.execute();
     }
 
-    private JSONObject json(String path) throws IOException {
-        try (Response r = call(path, null, null, null)) { return parse(r); }
+    private JSONObject json(String path) throws IOException { return json(path, null, null); }
+
+    private JSONObject json(String path, String key, String value) throws IOException {
+        try (Response r = call("GET", path, key, value, null, null)) { return parse(r); }
     }
 
     private static JSONObject parse(Response r) throws IOException {
@@ -240,10 +303,15 @@ public final class PcFiles {
     static String text(String code, int status, String message) {
         switch (code) {
             case "file_transfer_disabled":
-                return "Dateiübertragung ist auf dem PC aus.\n\nIn der Rubylight-Konsole auf dem PC:\n1. Einstellungen: „Dateiübertragung“ einschalten.\n2. Geräte → dieses Handy: „Dateien hochladen“ und „Dateien herunterladen“ erlauben.";
+                return "Der PC gibt noch keine Dateien frei.\n\nIn der Rubylight-Konsole auf dem PC geht eins von beiden:\n• Einstellungen → Netzwerk → „Freigegebene Ordner“: Ordner hinzufügen. Dann unter Geräte → dieses Handy den Ordner auf „Lesen und schreiben“ stellen.\n• Einstellungen: „Dateiübertragung“ einschalten. Dann unter Geräte → dieses Handy „Dateien hochladen“ und „Dateien herunterladen“ erlauben.\n\nDanach dort speichern.";
+            case "folder_forbidden":
+            case "folders_disabled":
+                return "Der PC gibt Ordner frei, aber keinen für dieses Handy.\n\nIn der Rubylight-Konsole auf dem PC unter Geräte → dieses Handy den Ordner auf „Lesen und schreiben“ stellen und speichern. Steht das Handy dort mehrmals, gilt nur der Eintrag vom letzten Koppeln.";
+            case "folder_gone": return "Der PC gibt diesen Ordner nicht mehr frei.";
+            case "folder_unreadable": return "Windows lässt Rubylight diesen Ordner nicht lesen. Bitte die Rechte des Ordners auf dem PC prüfen.";
             case "forbidden":
             case "permission_required":
-                return "Dieses Handy darf hier keine Dateien übertragen.\n\nIn der Rubylight-Konsole auf dem PC unter Geräte → dieses Handy „Dateien hochladen“ und „Dateien herunterladen“ erlauben.";
+                return "Dieses Handy darf hier keine Dateien übertragen.\n\nIn der Rubylight-Konsole auf dem PC unter Geräte → dieses Handy „Dateien hochladen“ und „Dateien herunterladen“ erlauben und speichern. Steht das Handy dort mehrmals, gilt nur der Eintrag vom letzten Koppeln.";
             case "not_paired": return "Der PC kennt dieses Handy nicht mehr. Bitte neu koppeln.";
             case "no_console_user": return "Auf dem PC ist niemand bei Windows angemeldet.";
             case "insufficient_storage": return "Auf dem PC ist nicht genug Platz.";

@@ -48,6 +48,9 @@ public class PcFilesTest {
     final Map<String, byte[]> onPc = new TreeMap<>();
     String features = "[\"library\",\"files.upload\",\"files.download\"]";
     boolean mayUpload = true, mayDownload = true, isCut, isPhoneKnown = true;
+    /** Shared folder "spiele": path below it -> content, null = a folder. Seen only with a grant. */
+    final Map<String, byte[]> shared = new TreeMap<>();
+    String grant;          // null, "read" or "write"
     MockResponse always;   // an answer for everything, such as an old server's
 
     @Before
@@ -98,6 +101,28 @@ public class PcFilesTest {
             MockResponse m = new MockResponse().setBody(new Buffer().write(onPc.get(name)));
             return isCut ? m.setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY) : m;
         }
+        if (path.equals("/api/native/v1/folders"))
+            return grant == null ? error(403, "forbidden") : new MockResponse().setBody("{\"folders\":[{\"id\":\"spiele\",\"name\":\"Spiele\",\"access\":\"" + grant + "\"}]}");
+        if (path.startsWith("/api/native/v1/folders/spiele/")) {
+            String at = r.getRequestUrl().queryParameter("path");
+            if (grant == null) return error(403, "forbidden");
+            if (path.endsWith("/entries")) {
+                if (!at.isEmpty() && !(shared.containsKey(at) && shared.get(at) == null)) return error(404, "not_found");
+                JSONArray l = new JSONArray();
+                for (Map.Entry<String, byte[]> e : shared.entrySet()) {
+                    String k = e.getKey(), parent = k.contains("/") ? k.substring(0, k.lastIndexOf('/')) : "";
+                    if (parent.equals(at)) l.put(new JSONObject().put("name", k.substring(k.lastIndexOf('/') + 1)).put("kind", e.getValue() == null ? "dir" : "file").put("size", e.getValue() == null ? 0 : e.getValue().length).put("modified_unix_ms", 1));
+                }
+                return new MockResponse().setBody(new JSONObject().put("path", at).put("entries", l).toString());
+            }
+            if (r.getMethod().equals("PUT")) {
+                if (!grant.equals("write")) return error(403, "forbidden");
+                byte[] body = r.getBody().readByteArray();
+                shared.put(at, body);
+                return new MockResponse().setResponseCode(201).setBody(new JSONObject().put("name", at.substring(at.lastIndexOf('/') + 1)).put("size", body.length).toString());
+            }
+            return shared.get(at) == null ? error(404, "not_found") : new MockResponse().setBody(new Buffer().write(shared.get(at)));
+        }
         return new MockResponse().setResponseCode(404);
     }
 
@@ -125,10 +150,10 @@ public class PcFilesTest {
         byte[] file = bytes(3_000_001);
         long[] last = new long[2];
         PcFiles pc = pc();
-        assertEquals(name, pc.upload(name, new ByteArrayInputStream(file), file.length, (d, t) -> { last[0] = d; last[1] = t; }, new PcFiles.Stop()));
+        assertEquals(name, pc.upload("", "", name, new ByteArrayInputStream(file), file.length, (d, t) -> { last[0] = d; last[1] = t; }, new PcFiles.Stop()));
         assertArrayEquals(file, onPc.get(name));
         assertEquals(file.length, last[0]);
-        assertEquals("Größe 50% & 1+1 (1).mp4", pc.upload(name, new ByteArrayInputStream(new byte[0]), 0, (d, t) -> { }, new PcFiles.Stop()));
+        assertEquals("Größe 50% & 1+1 (1).mp4", pc.upload("", "", name, new ByteArrayInputStream(new byte[0]), 0, (d, t) -> { }, new PcFiles.Stop()));
 
         PcFiles.Folder f = new PcFiles.Folder();
         pc.open(f);
@@ -137,9 +162,51 @@ public class PcFilesTest {
         assertTrue("newest first", f.files.get(0).modified > f.files.get(1).modified);
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        pc.download(name, out, (d, t) -> { last[0] = d; last[1] = t; }, new PcFiles.Stop());
+        pc.download("", "", name, out, (d, t) -> { last[0] = d; last[1] = t; }, new PcFiles.Stop());
         assertArrayEquals(file, out.toByteArray());
         assertEquals(last[1], last[0]);
+    }
+
+    // Max' case: a shared folder is granted, "Dateiübertragung" itself is off
+    @Test
+    public void sharedFolderWorksWithoutFileTransfer() throws Exception {
+        features = "[\"library\",\"folders\"]";
+        mayUpload = mayDownload = false;
+        assertEquals("folder_forbidden", refusedCode());
+        grant = "write";
+        shared.put("Mods & Co", null);
+        shared.put("a.txt", bytes(10));
+        PcFiles pc = pc();
+        PcFiles.Folder f = new PcFiles.Folder();
+        pc.open(f);
+        assertEquals("spiele", f.place);
+        assertTrue(f.mayUpload && f.mayDownload);
+        assertTrue("folders first", f.files.get(0).isDir && !f.files.get(1).isDir);
+
+        byte[] file = bytes(200_000);
+        assertEquals("ä+1.zip", pc.upload("spiele", "Mods & Co", "ä+1.zip", new ByteArrayInputStream(file), file.length, (d, t) -> { }, new PcFiles.Stop()));
+        assertArrayEquals(file, shared.get("Mods & Co/ä+1.zip"));
+        f.dir = "Mods & Co";
+        pc.open(f);
+        assertEquals("ä+1.zip", f.files.get(0).name);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        pc.download("spiele", "Mods & Co", "ä+1.zip", out, (d, t) -> { }, new PcFiles.Stop());
+        assertArrayEquals(file, out.toByteArray());
+    }
+
+    @Test
+    public void sendsToTheFirstFolderThatTakesFiles() throws Exception {
+        features = "[\"files.upload\",\"files.download\",\"folders\"]";
+        mayUpload = false;
+        grant = "write";
+        PcFiles.Folder f = new PcFiles.Folder();
+        f.isForUpload = true;
+        pc().open(f);
+        assertEquals(2, f.places.size());
+        assertEquals("spiele", f.place);
+        f = new PcFiles.Folder();
+        f.place = "weg";
+        try { pc().open(f); fail(); } catch (PcFiles.Refused e) { assertEquals("folder_gone", e.code); }
     }
 
     @Test
@@ -160,7 +227,7 @@ public class PcFilesTest {
     @Test
     public void refusedUploadGivesTheReason() throws Exception {
         mayUpload = false;
-        try { pc().upload("a.bin", new ByteArrayInputStream(bytes(200_000)), 200_000, (d, t) -> { }, new PcFiles.Stop()); fail(); }
+        try { pc().upload("", "", "a.bin", new ByteArrayInputStream(bytes(200_000)), 200_000, (d, t) -> { }, new PcFiles.Stop()); fail(); }
         catch (PcFiles.Refused e) { assertEquals("forbidden", e.code); }
     }
 
@@ -168,13 +235,13 @@ public class PcFilesTest {
     public void neverKeepsAChangedOrCutFile() throws Exception {
         PcFiles pc = pc();
         for (int real : new int[]{99_999, 100_001}) {   // shorter and longer than announced
-            try { pc.upload("a.bin", new ByteArrayInputStream(bytes(real)), 100_000, (d, t) -> { }, new PcFiles.Stop()); fail(); }
+            try { pc.upload("", "", "a.bin", new ByteArrayInputStream(bytes(real)), 100_000, (d, t) -> { }, new PcFiles.Stop()); fail(); }
             catch (IOException e) { assertTrue(String.valueOf(e), e instanceof PcFiles.Local); }
         }
         assertTrue(onPc.isEmpty());
         onPc.put("b.bin", bytes(2_000_000));
         isCut = true;
-        try { pc.download("b.bin", new ByteArrayOutputStream(), (d, t) -> { }, new PcFiles.Stop()); fail(); }
+        try { pc.download("", "", "b.bin", new ByteArrayOutputStream(), (d, t) -> { }, new PcFiles.Stop()); fail(); }
         catch (IOException e) { assertFalse(e instanceof PcFiles.Refused); }
     }
 
@@ -182,7 +249,7 @@ public class PcFilesTest {
     public void stopEndsARunningTransfer() throws Exception {
         PcFiles.Stop stop = new PcFiles.Stop();
         byte[] file = bytes(5_000_000);
-        try { pc().upload("a.bin", new ByteArrayInputStream(file), file.length, (d, t) -> { if (d > 1_000_000) stop.stop(); }, stop); fail(); }
+        try { pc().upload("", "", "a.bin", new ByteArrayInputStream(file), file.length, (d, t) -> { if (d > 1_000_000) stop.stop(); }, stop); fail(); }
         catch (IOException e) { assertTrue(stop.isStopped()); }
         assertTrue(onPc.isEmpty());
     }

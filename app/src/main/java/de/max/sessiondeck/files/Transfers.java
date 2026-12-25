@@ -19,6 +19,7 @@ public final class Transfers {
         public final boolean isUpload;
         public final String pc;                        // uuid
         final ComputerDetails.AddressTuple address;    // where the PC answered last, may be null
+        final String place, dir;                       // where on the PC; place null: the first folder that takes files
         final Uri source;                              // upload: the file on the phone
         public volatile String name;
         public volatile State state = State.WAITING;
@@ -27,8 +28,8 @@ public final class Transfers {
         public volatile Uri result;                    // download: the file on the phone
         volatile PcFiles.Stop stop = new PcFiles.Stop();
 
-        Item(boolean isUpload, String pc, ComputerDetails.AddressTuple address, Uri source, String name, long size) {
-            this.isUpload = isUpload; this.pc = pc; this.address = address; this.source = source; this.name = name; this.size = size;
+        Item(boolean isUpload, String pc, ComputerDetails.AddressTuple address, String place, String dir, Uri source, String name, long size) {
+            this.isUpload = isUpload; this.pc = pc; this.address = address; this.place = place; this.dir = dir; this.source = source; this.name = name; this.size = size;
         }
         public boolean isOpen() { return state == State.WAITING || state == State.RUNNING; }
         public int percent() { return size <= 0 ? 0 : (int) Math.min(100, done * 100 / size); }

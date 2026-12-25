@@ -40,7 +40,10 @@ Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
    - Bildschirme als PNG: `HomeUiTest` rendert nach `/tmp/deck-ui-render`. Schrift Figtree (OFL), Icons Lucide (ISC), Lizenzen in `docs/licenses/`.
 6. **Dateitransfer** (`de/max/sessiondeck/files/`): Bildschirm `FilesActivity` (Zurück-Menü "Dateien", PC-Auswahl der Startseite, PC-Liste lange drücken, Android-Teilen "An PC senden"), Warteschlange `Transfers`, Vordergrunddienst `TransferService`, Protokoll `PcFiles`.
    - Nutzt die Native API von **Rubylight** (`/api/native/v1/files`, dort `docs/native-api.md`, "Files") über den Streaming-HTTPS-Port mit dem Kopplungs-Zertifikat. Sunshine/Apollo haben das nicht, dann erscheint ein Hinweis.
-   - Auf dem PC nötig: "Dateiübertragung" an und je Gerät "Dateien hochladen"/"Dateien herunterladen" erlaubt. PC-Ordner: `Downloads\Rubylight`, Handy: `Downloads/Artemis`.
+   - Auf dem PC nötig, eins von beiden (Rubylight schaltet sie getrennt):
+     - "Freigegebene Ordner" (Einstellungen, Netzwerk) und je Gerät "Lesen" oder "Lesen und schreiben"; mit Unterordnern (`/api/native/v1/folders`).
+     - "Dateiübertragung" an und je Gerät "Dateien hochladen"/"Dateien herunterladen"; PC-Ordner `Downloads\Rubylight`.
+   - Auf dem Handy landet alles in `Downloads/Artemis`.
    - Haken: `NvHTTP.deckCall`, Eintrag in `PcView`. Tests: `files/*Test` gegen einen nachgebauten Server.
 7. Nur Deck-Flavor: `MainActivity` (WebView), `DeckStreamBridge` (JS-Brücke für homeass.net: Hosts listen/koppeln, Stream starten).
 8. **Tailscale eingebaut** (`de/max/sessiondeck/tailnet/`, Go-Quellen in `tailnet/`): nur Artemis+ ist im Tailnet, das Handy braucht kein VPN.

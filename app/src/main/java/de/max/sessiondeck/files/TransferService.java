@@ -54,14 +54,14 @@ public final class TransferService extends Service {
     private volatile boolean isWorking;
 
     /** Queues files from the phone; asks their providers for names, so not on the UI thread. The caller must hold read access. */
-    static void upload(Context ctx, String pc, ComputerDetails.AddressTuple address, List<Uri> uris) {
+    static void upload(Context ctx, String pc, ComputerDetails.AddressTuple address, String place, String dir, List<Uri> uris) {
         if (uris.isEmpty()) return;
-        for (Uri u : uris) Transfers.add(new Transfers.Item(true, pc, address, u, displayName(ctx, u), -1));
+        for (Uri u : uris) Transfers.add(new Transfers.Item(true, pc, address, place, dir, u, displayName(ctx, u), -1));
         start(ctx, uris);
     }
 
-    static void download(Context ctx, String pc, ComputerDetails.AddressTuple address, PcFiles.Entry e) {
-        Transfers.add(new Transfers.Item(false, pc, address, null, e.name, e.size));
+    static void download(Context ctx, String pc, ComputerDetails.AddressTuple address, String place, String dir, PcFiles.Entry e) {
+        Transfers.add(new Transfers.Item(false, pc, address, place, dir, null, e.name, e.size));
         start(ctx, null);
     }
 
@@ -125,6 +125,9 @@ public final class TransferService extends Service {
     private void run(Transfers.Item i) {
         try {
             PcFiles.Folder folder = new PcFiles.Folder();
+            folder.place = i.place;
+            folder.dir = i.dir;
+            folder.isForUpload = true;   // no listing needed to fetch either
             PcFiles pc = PcFiles.connect(this, i.pc, i.address, folder);
             if (i.isUpload) { send(i, pc, folder); sent++; } else { fetch(i, pc); fetched++; }
             Transfers.finish(i, Transfers.State.DONE, null);
@@ -138,7 +141,7 @@ public final class TransferService extends Service {
     }
 
     private void send(Transfers.Item i, PcFiles pc, PcFiles.Folder folder) throws IOException {
-        if (!folder.mayUpload) throw new PcFiles.Refused("forbidden", PcFiles.text("forbidden", 403, ""));
+        if (!folder.mayUpload) throw new PcFiles.Refused("read_only", "In diesen Ordner darf das Handy nur lesen.");
         File spool = null;
         try {
             long size = length(i.source);
@@ -156,9 +159,9 @@ public final class TransferService extends Service {
             }
             i.size = size;
             if (size > folder.max) throw new PcFiles.Refused("too_large", "Die Datei ist größer, als der PC erlaubt (" + FileNames.size(folder.max) + ").");
-            if (size > folder.free) throw new PcFiles.Refused("insufficient_storage", PcFiles.text("insufficient_storage", 507, ""));
+            if (folder.free >= 0 && size > folder.free) throw new PcFiles.Refused("insufficient_storage", PcFiles.text("insufficient_storage", 507, ""));
             try (InputStream in = spool != null ? new FileInputStream(spool) : open(i.source)) {
-                i.name = pc.upload(i.name, in, size, (done, total) -> progress(i, done), i.stop);
+                i.name = pc.upload(folder.place, folder.dir, i.name, in, size, (done, total) -> progress(i, done), i.stop);
             }
         } finally { if (spool != null) spool.delete(); }
     }
@@ -195,7 +198,7 @@ public final class TransferService extends Service {
         try {
             try (OutputStream out = r.openOutputStream(uri)) {
                 if (out == null) throw new PcFiles.Local("Speichern auf dem Handy ging nicht.", null);
-                pc.download(i.name, out, (done, total) -> { i.size = total; progress(i, done); }, i.stop);
+                pc.download(i.place, i.dir, i.name, out, (done, total) -> { i.size = total; progress(i, done); }, i.stop);
             }
             v.clear();
             v.put(MediaStore.MediaColumns.IS_PENDING, 0);
@@ -215,7 +218,7 @@ public final class TransferService extends Service {
         for (int n = 1; f.exists(); n++) f = new File(dir, dot > 0 ? name.substring(0, dot) + " (" + n + ")" + name.substring(dot) : name + " (" + n + ")");
         boolean isComplete = false;
         try {
-            try (OutputStream out = new FileOutputStream(f)) { pc.download(i.name, out, (done, total) -> { i.size = total; progress(i, done); }, i.stop); }
+            try (OutputStream out = new FileOutputStream(f)) { pc.download(i.place, i.dir, i.name, out, (done, total) -> { i.size = total; progress(i, done); }, i.stop); }
             isComplete = true;
         } finally { if (!isComplete) f.delete(); }
         try { i.result = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f); }
