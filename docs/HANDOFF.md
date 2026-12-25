@@ -23,6 +23,9 @@ Wir haben zwei Apps daraus gemacht (zwei Gradle-Flavors, gleicher Code):
    - **Rück-Paddles auf dem Außenbildschirm** des Fold (`RearPaddles`, `androidx.window` WindowAreaController / Present-on-Area, API 34+), abschaltbar, Status in der Pad-Leiste ("Hinten ✓/✕").
    - Externe Controller-Knöpfe pro Profil umbelegbar (`PadRemapDialogs`, Haken in `Game.java`).
    - Senden: Tastatur/Maus über `NvConnection`, Gamepad über Artemis' `ControllerHandler` (virtueller Controller).
+   - **Legion Go 2** (`LegionGo2`, Stream-Menü > Eingabe > "Legion Go 2"): alle Tasten des Geräts als Overlay, um die ATM10-Controller-Mod ohne das Gerät zu testen.
+     Zwei Profile mit `overlay = true` (ganzer Bildschirm, Lücken gehen ans Bild): "Legion Go 2" (offenes Fold, alles unter dem 16:10-Bild) und "Legion Go 2 breit" (ab 1,5:1, an den Rändern).
+     Y1, Y2, Y3, M1, M2, M3 senden F13 bis F18 (Windows-VK direkt, Android kennt die Tasten nicht). Legion L/R senden nichts, wie am Gerät. Test: `PadOverlayTest`, `LegionGo2Test`.
 2. **DeckMenu**: Zurück-Taste im Stream öffnet ein eigenes Menü (Karte oben, Version sichtbar) statt Artemis' GameMenu; Einträge pro PC konfigurierbar (`DeckMenuConfig`). Dort: Deck-Pad an/aus, Maus-Modus, PiP, Beenden ohne Rückfrage-Dialog.
 3. **DeckSettingsSearch**: Suchleiste in den Stream-Einstellungen.
 4. **Automatisch optimieren** (`app/src/main/java/de/max/sessiondeck/auto/`, Einstellung `deck_auto_tune`: full/bitrate/off).

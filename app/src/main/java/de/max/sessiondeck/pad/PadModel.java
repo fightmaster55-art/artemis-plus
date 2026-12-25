@@ -46,6 +46,7 @@ public final class PadModel {
         public String name = "Profil";
         public int cols = 40, rows = 20;
         public int alpha = 85;                              // panel background opacity in percent
+        public boolean overlay;                             // whole screen over the picture instead of a panel below it
         public int height;                                  // panel height in percent of the screen, 0 = from the grid
         public List<Element> elements = new ArrayList<>();
         public List<String> paddles = new ArrayList<>();    // rear display zones, 0-4
@@ -53,7 +54,7 @@ public final class PadModel {
 
         public Profile copy(String newName) {
             Profile p = new Profile();
-            p.name = newName; p.cols = cols; p.rows = rows; p.alpha = alpha; p.height = height;
+            p.name = newName; p.cols = cols; p.rows = rows; p.alpha = alpha; p.overlay = overlay; p.height = height;
             for (Element e : elements) p.elements.add(e.copy());
             p.paddles.addAll(paddles);
             p.remap.putAll(remap);

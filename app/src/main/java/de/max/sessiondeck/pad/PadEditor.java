@@ -116,8 +116,8 @@ final class PadEditor {
     /** New profile: empty, a copy of the current one, or one of the starting profiles; then straight into edit mode. */
     void newProfile(Runnable thenEdit) {
         PadModel.Data d = ctl.data();
-        String[] from = {"Leer", "Kopie von „" + p().name + "“", "Vorlage Desktop (QWERTZ)", "Vorlage Spiel", "Vorlage Controller"};
-        PadPicker.list(c, "Neues Profil aus", from, k -> PadPicker.text(c, "Name", d.uniqueName(k == 0 ? "Neu" : k == 1 ? p().name : from[k].substring(8).split(" ")[0]), t -> {
+        String[] from = {"Leer", "Kopie von „" + p().name + "“", "Vorlage Desktop (QWERTZ)", "Vorlage Spiel", "Vorlage Controller", "Vorlage Legion Go 2 (fast quadratisch)", "Vorlage Legion Go 2 (breit)"};
+        PadPicker.list(c, "Neues Profil aus", from, k -> PadPicker.text(c, "Name", d.uniqueName(k == 0 ? "Neu" : k == 1 ? p().name : k >= 5 ? "Legion Go 2" : from[k].substring(8).split(" ")[0]), t -> {
             String name = d.uniqueName(t.isEmpty() ? "Neu" : t);
             PadModel.Profile n;
             switch (k) {
@@ -125,6 +125,8 @@ final class PadEditor {
                 case 2: n = PadDefaults.desktop(); break;
                 case 3: n = PadDefaults.game(); break;
                 case 4: n = PadDefaults.controller(); break;
+                case 5: n = LegionGo2.square(); break;
+                case 6: n = LegionGo2.wide(); break;
                 default: n = new PadModel.Profile();
             }
             n.name = name;

@@ -4,14 +4,16 @@ package de.max.sessiondeck.pad;
 public final class PadDefaults {
     private PadDefaults() {}
 
-    /** Data format: 2 = German keyboard in the Desktop profile, panel height. */
-    public static final int VERSION = 3;
+    /** Data format: 2 = German keyboard in the Desktop profile, panel height, 4 = Legion Go 2 profiles. */
+    public static final int VERSION = 4;
 
     public static PadModel.Data data() {
         PadModel.Data d = new PadModel.Data();
         d.profiles.add(desktop());
         d.profiles.add(game());
         d.profiles.add(controller());
+        d.profiles.add(LegionGo2.square());
+        d.profiles.add(LegionGo2.wide());
         d.active = d.profiles.get(0).name;
         return d;
     }
@@ -89,6 +91,8 @@ public final class PadDefaults {
                 }
             }
         }
+        if (d.version < 4)
+            for (PadModel.Profile p : new PadModel.Profile[]{LegionGo2.square(), LegionGo2.wide()}) if (d.byName(p.name) == null) d.profiles.add(p);
         d.version = VERSION;
     }
 

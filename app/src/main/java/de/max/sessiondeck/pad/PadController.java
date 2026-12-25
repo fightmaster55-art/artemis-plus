@@ -57,16 +57,40 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         box.addView(view, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         // the panel may take at most 80 % of the screen height
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int max = Math.max(dp(80), (int) ((b - t) * 0.8f) - dp(44));
+            int max = maxHeight(b - t);
             int fixed = fixedHeight(b - t);
             if (max != view.maxHeight || fixed != view.fixedHeight) { view.maxHeight = max; view.fixedHeight = fixed; view.requestLayout(); }
+            // turned or unfolded: the picture may have to move
+            if (shown && box.getVisibility() == View.VISIBLE && (r - l != or - ol || b - t != ob - ot)) root.post(() -> { if (shown) topAlign(true); });
         });
+    }
+
+    private int maxHeight(int rootH) {
+        return profile().overlay ? Math.max(dp(80), rootH - (editing ? dp(44) : 0)) : Math.max(dp(80), (int) (rootH * 0.8f) - dp(44));
     }
 
     /** Panel height from the profile (percent of the screen, toolbar included), 0 = from the grid. */
     private int fixedHeight(int rootH) {
+        if (profile().overlay) return maxHeight(rootH);
         int pct = profile().height;
         return pct <= 0 || rootH <= 0 ? 0 : Math.max(dp(60), rootH * pct / 100 - dp(44));
+    }
+
+    /** Panel: toolbar above the fields. Overlay: fields on the whole screen, the toolbar small at the top middle, between them. */
+    private void applyMode() {
+        boolean over = profile().overlay, small = over && !editing;
+        LinearLayout.LayoutParams b = (LinearLayout.LayoutParams) bar.getLayoutParams();
+        b.width = small ? LinearLayout.LayoutParams.WRAP_CONTENT : LinearLayout.LayoutParams.MATCH_PARENT;
+        b.gravity = Gravity.CENTER_HORIZONTAL;
+        bar.setLayoutParams(b);
+        bar.setBackgroundColor(small ? 0 : 0xd911111b);
+        bar.setAlpha(small ? 0.6f : 1f);
+        LinearLayout.LayoutParams v = (LinearLayout.LayoutParams) view.getLayoutParams();
+        v.topMargin = small ? -dp(44) : 0;
+        view.setLayoutParams(v);
+        view.setAlpha(small ? profile().alpha / 100f : 1f);
+        if (root.getHeight() > 0) view.maxHeight = maxHeight(root.getHeight());
+        applyHeight();
     }
 
     void applyHeight() {
@@ -95,12 +119,11 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         if (box.getParent() == null) {
             root.addView(box, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         }
-        if (root.getHeight() > 0) view.maxHeight = Math.max(dp(80), (int) (root.getHeight() * 0.8f) - dp(44));
         box.setVisibility(View.VISIBLE);
         box.bringToFront();
         shown = true;
         topAlign(true);
-        view.fixedHeight = fixedHeight(root.getHeight());
+        applyMode();
         view.setProfile(profile());
         buildBar();
         startRear();
@@ -112,6 +135,7 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         view.releaseAll();
         editing = false;
         view.setEditing(false);
+        applyMode();
         box.setVisibility(View.GONE);
         shown = false;
         topAlign(false);
@@ -120,10 +144,22 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         save();
     }
 
+    /** Legion Go 2 from the menu: on with the variant that fits the screen now; again: off. */
+    public void toggleLegion() {
+        if (legionShown()) { hide(); return; }
+        PadModel.Profile p = LegionGo2.forScreen(root.getWidth(), root.getHeight());
+        if (data.byName(p.name) == null) data.profiles.add(p);
+        if (shown) switchProfile(p.name);
+        else { data.switchTo(p.name); show(); }
+    }
+
+    public boolean legionShown() { return shown && LegionGo2.is(profile().name); }
+
     /** Picture to the top while the pad is up, so a 16:9 stream leaves the space below for the pad. */
     private void topAlign(boolean on) {
         if (!(stream.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) stream.getLayoutParams();
+        if (on && profile().overlay && LegionGo2.isWide(root.getWidth(), root.getHeight())) on = false;   // no free space below on a wide screen
         if (on) { if (savedGravity == -1) savedGravity = lp.gravity; lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; }
         else if (savedGravity != -1) { lp.gravity = savedGravity; savedGravity = -1; }
         stream.setLayoutParams(lp);
@@ -132,7 +168,8 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     void switchProfile(String which) {
         view.releaseAll();
         data.switchTo(which);
-        view.fixedHeight = fixedHeight(root.getHeight());
+        if (shown) topAlign(true);
+        applyMode();
         view.setProfile(profile());
         buildBar();
         if (shown) startRear();
@@ -140,7 +177,7 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         if (!editing) Toast.makeText(game, profile().name, Toast.LENGTH_SHORT).show();
     }
 
-    void changed() { view.invalidate(); buildBar(); save(); }
+    void changed() { applyMode(); view.invalidate(); buildBar(); save(); }
 
     void relayout() { view.setProfile(profile()); changed(); }
 
@@ -200,6 +237,7 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     private void setEditing(boolean on) {
         editing = on;
         view.setEditing(on);
+        applyMode();
         buildBar();
         save();
     }
@@ -213,6 +251,8 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
             pill("Profil …", editor::profileMenu);
             hint("Tippen wählt, nochmal tippen = Optionen, blaue Ecke = Größe");
             pill("Fertig", () -> setEditing(false));
+        } else if (profile().overlay) {
+            pill("\u2630", this::overlayMenu);   // one small button, so the picture stays free
         } else {
             pill(profile().name + "  ▾", this::profilePicker);
             hint("");
@@ -220,6 +260,18 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
             pill("Bearbeiten", () -> setEditing(true));
             pill("Ausblenden", this::hide);
         }
+    }
+
+    private void overlayMenu() {
+        String[] items = {"Bearbeiten", "Profil wechseln \u2026", "Außenbildschirm \u2026", "Ausblenden"};
+        PadPicker.list(game, profile().name, items, i -> {
+            switch (i) {
+                case 0: setEditing(true); break;
+                case 1: profilePicker(); break;
+                case 2: rearMenu(); break;
+                default: hide();
+            }
+        });
     }
 
     /** Cover display: switch off/on, or change its buttons. */

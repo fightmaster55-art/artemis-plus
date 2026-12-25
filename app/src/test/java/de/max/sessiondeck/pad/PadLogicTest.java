@@ -65,7 +65,7 @@ public class PadLogicTest {
         PadModel.Data d = PadDefaults.data();
         PadModel.Data back = PadStore.fromJson(PadStore.toJson(d));
         assertNotNull(back);
-        assertEquals(3, back.profiles.size());
+        assertEquals(5, back.profiles.size());
         assertEquals("Desktop", back.current().name);
         assertEquals(d.profiles.get(1).elements.size(), back.profiles.get(1).elements.size());
         PadModel.Data broken = PadStore.fromJson("{\"profiles\":[{\"name\":\"X\",\"cols\":10,\"rows\":5,\"elements\":[{\"kind\":\"button\",\"x\":50,\"y\":50,\"w\":99,\"h\":2}]}]}");
@@ -80,7 +80,7 @@ public class PadLogicTest {
         for (PadModel.Profile p : PadDefaults.data().profiles)
             for (PadModel.Element e : p.elements) {
                 assertTrue(p.name + " " + e.action, e.x >= 0 && e.y >= 0 && e.x + e.w <= p.cols && e.y + e.h <= p.rows);
-                if (e.kind.equals(PadModel.BUTTON)) assertTrue(p.name + " " + e.action, !PadAction.parse(e.action).format().equals("none"));
+                if (e.kind.equals(PadModel.BUTTON) && !"Legion".equals(e.label)) assertTrue(p.name + " " + e.action, !PadAction.parse(e.action).format().equals("none"));
             }
     }
 
@@ -111,7 +111,7 @@ public class PadLogicTest {
         assertEquals("Desktop US", back.profiles.get(1).name);
         assertEquals("Desktop", back.active);
         PadDefaults.upgrade(back);
-        assertEquals(4, back.profiles.size());   // only once
+        assertEquals(6, back.profiles.size());   // only once
     }
 
     @Test
@@ -148,8 +148,10 @@ public class PadLogicTest {
         PadModel.Data d = PadDefaults.data();
         assertEquals("Spiel", d.switchTo("next").name);
         assertEquals("Controller", d.switchTo("next").name);
+        assertEquals(LegionGo2.SQUARE, d.switchTo("next").name);
+        assertEquals(LegionGo2.WIDE, d.switchTo("next").name);
         assertEquals("Desktop", d.switchTo("next").name);
-        assertEquals("Controller", d.switchTo("prev").name);
+        assertEquals(LegionGo2.WIDE, d.switchTo("prev").name);
         assertEquals("Spiel", d.switchTo("Spiel").name);
         assertEquals("Spiel 2", d.uniqueName("Spiel"));
     }

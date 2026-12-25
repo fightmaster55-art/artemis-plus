@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 // deck: Artemis+ release number, the only line to change for a new version
-def artemisPlus = 12
+def artemisPlus = 13
 
 android {
     ndkVersion "27.0.12077973"

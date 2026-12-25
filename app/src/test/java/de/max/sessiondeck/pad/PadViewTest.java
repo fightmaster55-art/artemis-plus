@@ -45,6 +45,15 @@ public class PadViewTest {
         return v;
     }
 
+    static PadView overlay(Host h, PadModel.Profile p, int w, int height) {
+        PadView v = new PadView(ApplicationProvider.getApplicationContext(), h);
+        v.fixedHeight = height;
+        v.setProfile(p);
+        v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        v.layout(0, 0, v.getMeasuredWidth(), v.getMeasuredHeight());
+        return v;
+    }
+
     static PadModel.Element find(PadModel.Profile p, String action) {
         for (PadModel.Element e : p.elements) if (action.equals(e.action)) return e;
         throw new AssertionError(action);
@@ -68,6 +77,7 @@ public class PadViewTest {
         for (PadModel.Profile p : PadDefaults.data().profiles) {
             for (boolean edit : new boolean[]{false, true}) {
                 PadView v = view(new Host(), p, 2256);
+                if (p.overlay) v = overlay(new Host(), p, p.name.equals(LegionGo2.WIDE) ? 2520 : 2256, p.name.equals(LegionGo2.WIDE) ? 1080 : 2000);
                 v.setEditing(edit);
                 if (edit) v.selected = p.elements.get(0);
                 Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);

@@ -25,6 +25,8 @@ public final class KeyNames {
         for (char c = 'A'; c <= 'Z'; c++) add("Buchstaben", String.valueOf(c), 29 + (c - 'A'), String.valueOf(c));
         for (int i = 0; i <= 9; i++) add("Zahlen", String.valueOf(i), 7 + i, String.valueOf(i));
         for (int i = 1; i <= 12; i++) add("F-Tasten", "F" + i, 130 + i, "F" + i);
+        // Android has no key codes for these; no real keyboard has them, so games can bind them freely
+        for (int i = 13; i <= 18; i++) add("F-Tasten", "F" + i, RAW_VK + 0x7C + (i - 13), "F" + i);
         add("Steuerung", "ESCAPE", 111, "Esc");
         add("Steuerung", "TAB", 61, "Tab");
         add("Steuerung", "CAPS_LOCK", 115, "Caps");

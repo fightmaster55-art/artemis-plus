@@ -107,7 +107,7 @@ public final class PadView extends View {
     @Override
     protected void onDraw(Canvas c) {
         if (profile == null) return;
-        c.drawColor(Color.argb(Math.round(profile.alpha * 2.55f), 0x11, 0x11, 0x1b));
+        if (!profile.overlay) c.drawColor(Color.argb(Math.round(profile.alpha * 2.55f), 0x11, 0x11, 0x1b));
         if (editing) drawGrid(c);
         for (PadModel.Element e : profile.elements) {
             switch (e.kind) {
@@ -156,7 +156,7 @@ public final class PadView extends View {
         fill.setColor(on ? MAUVE : S0);
         c.drawRoundRect(b, cell * 0.3f, cell * 0.3f, fill);
         if (latched.contains(e)) { stroke.setColor(TEXT); stroke.setStrokeWidth(cell * 0.06f); c.drawRoundRect(b, cell * 0.3f, cell * 0.3f, stroke); }
-        label(c, b, e.shownLabel(), on ? BASE : TEXT);
+        label(c, b, e.shownLabel(), on ? BASE : e.action.equals("none") ? SUB : TEXT);
     }
 
     static int faceColor(String action) {
@@ -230,6 +230,8 @@ public final class PadView extends View {
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
         if (profile == null) return false;
+        // overlay: a touch between the fields belongs to the picture below
+        if (profile.overlay && !editing && ev.getActionMasked() == MotionEvent.ACTION_DOWN && profile.at(cx(ev.getX()), cy(ev.getY())) == null) return false;
         if (editing) edit.onTouch(ev); else play.onTouch(ev);
         return true;
     }

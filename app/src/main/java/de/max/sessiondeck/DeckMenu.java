@@ -160,6 +160,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
                 l.add(item("mouse", cfg));
                 l.add(new Item(R.drawable.deck_ic_keyboard, "Artemis-Tastatur", closing(game::toggleFullKeyboard)));
                 l.add(new Item(R.drawable.deck_ic_gamepad, "Controller im Bild", closing(game::toggleVirtualController)));
+                if (game.deckPad != null) l.add(new Item(R.drawable.deck_ic_gamepad, "Legion Go 2", closing(game.deckPad::toggleLegion)).toggle(game.deckPad.legionShown()));
                 break;
             default:
                 l.add(new Item(R.drawable.deck_ic_clip_send, "Text senden", closing(() -> game.sendClipboard(true))));
