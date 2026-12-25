@@ -163,6 +163,44 @@ public class PadOverlayTest {
     }
 
     @Test
+    public void deckPadComesBackAfterLegion() {
+        PadController c = start(2256, 2000);
+        // straight from Legion Go 2, even while editing it
+        c.setEditing(true);
+        c.toggle();
+        assertTrue(c.padShown());
+        assertFalse(c.legionShown());
+        assertFalse(pad().editing);
+        assertEquals("Desktop", c.profile().name);
+        c.toggle();
+        assertFalse(c.isShown());
+
+        // the ordinary profile used last, also after Legion was hidden
+        c.toggle();
+        c.switchProfile("Spiel");
+        c.toggleLegion();
+        assertTrue(c.legionShown());
+        c.toggleLegion();
+        assertFalse(c.isShown());
+        c.toggle();
+        assertEquals("Spiel", c.profile().name);
+
+        // saved by plus14 with Legion active: nothing remembered yet
+        c.toggleLegion();
+        c.hide();
+        c.data().padProfile = null;
+        c.toggle();
+        assertEquals("Desktop", c.profile().name);
+
+        // every ordinary profile deleted
+        c.toggleLegion();
+        c.data().profiles.removeIf(p -> p.device == null);
+        c.toggle();
+        assertTrue(c.padShown());
+        assertEquals("Desktop", c.profile().name);
+    }
+
+    @Test
     public void openFoldPutsPictureOnTopAndControlsBelow() throws Exception {
         PadController c = start(2256, 2000);
         assertEquals(LegionGo2.SQUARE, c.profile().name);
