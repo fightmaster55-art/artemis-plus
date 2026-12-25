@@ -71,8 +71,8 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
 
     /** Panel height from the profile (percent of the screen, toolbar included), 0 = from the grid. */
     private int fixedHeight(int rootH) {
-        if (profile().overlay) return maxHeight(rootH);
         int pct = profile().height;
+        if (profile().overlay) return pct <= 0 || rootH <= 0 ? maxHeight(rootH) : Math.min(maxHeight(rootH), Math.max(dp(60), rootH * pct / 100));
         return pct <= 0 || rootH <= 0 ? 0 : Math.max(dp(60), rootH * pct / 100 - dp(44));
     }
 
@@ -88,7 +88,7 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
         LinearLayout.LayoutParams v = (LinearLayout.LayoutParams) view.getLayoutParams();
         v.topMargin = small ? -dp(44) : 0;
         view.setLayoutParams(v);
-        view.setAlpha(small ? profile().alpha / 100f : 1f);
+        view.setAlpha(over ? profile().alpha / 100f : 1f);
         if (root.getHeight() > 0) view.maxHeight = maxHeight(root.getHeight());
         applyHeight();
     }
@@ -106,7 +106,7 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
 
     @Override public PadInput input() { return input; }
 
-    @Override public void haptic() { input.out().haptic(); }
+    @Override public void haptic() { if (!profile().silent) input.out().haptic(); }
 
     public boolean isShown() { return shown; }
 
@@ -147,13 +147,18 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     /** Legion Go 2 from the menu: on with the variant that fits the screen now; again: off. */
     public void toggleLegion() {
         if (legionShown()) { hide(); return; }
-        PadModel.Profile p = LegionGo2.forScreen(root.getWidth(), root.getHeight());
-        if (data.byName(p.name) == null) data.profiles.add(p);
+        String device = LegionGo2.forScreen(root.getWidth(), root.getHeight());
+        PadModel.Profile p = data.forDevice(device);
+        if (p == null) {   // deleted: bring the original back
+            p = LegionGo2.original(device);
+            p.name = data.uniqueName(p.name);
+            data.profiles.add(p);
+        }
         if (shown) switchProfile(p.name);
         else { data.switchTo(p.name); show(); }
     }
 
-    public boolean legionShown() { return shown && LegionGo2.is(profile().name); }
+    public boolean legionShown() { return shown && profile().device != null; }
 
     /** Picture to the top while the pad is up, so a 16:9 stream leaves the space below for the pad. */
     private void topAlign(boolean on) {
@@ -234,7 +239,7 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     /** Stream window going away: let go of everything, close the cover display. */
     public void release() { view.releaseAll(); rear.release(); }
 
-    private void setEditing(boolean on) {
+    void setEditing(boolean on) {
         editing = on;
         view.setEditing(on);
         applyMode();
@@ -263,12 +268,15 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     }
 
     private void overlayMenu() {
-        String[] items = {"Bearbeiten", "Profil wechseln \u2026", "Außenbildschirm \u2026", "Ausblenden"};
+        String[] items = {"Bearbeiten (verschieben, Größe, Belegung)", "Durchsichtigkeit \u2026", "Höhe \u2026", "Alle Einstellungen \u2026", "Profil wechseln \u2026", "Außenbildschirm \u2026", "Ausblenden"};
         PadPicker.list(game, profile().name, items, i -> {
             switch (i) {
                 case 0: setEditing(true); break;
-                case 1: profilePicker(); break;
-                case 2: rearMenu(); break;
+                case 1: editor.alpha(); break;
+                case 2: editor.height(); break;
+                case 3: editor.profileMenu(); break;
+                case 4: profilePicker(); break;
+                case 5: rearMenu(); break;
                 default: hide();
             }
         });

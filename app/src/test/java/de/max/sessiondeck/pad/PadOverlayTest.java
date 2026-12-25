@@ -100,6 +100,69 @@ public class PadOverlayTest {
     }
 
     @Test
+    public void overlayCanBeAdjusted() throws Exception {
+        PadController c = start(2520, 1080);
+        PadView v = pad();
+        c.profile().alpha = 40;
+        c.profile().height = 70;
+        c.changed();
+        layout(2520, 1080);
+        assertEquals(0.4f, v.getAlpha(), 0.001f);
+        assertEquals(756, v.getHeight());
+        assertEquals(1080, root.getChildAt(1).getBottom());
+        // above the lowered overlay the picture still gets the touch
+        root.dispatchTouchEvent(PadViewTest.ev(MotionEvent.ACTION_DOWN, 1260, 100));
+        root.dispatchTouchEvent(PadViewTest.ev(MotionEvent.ACTION_UP, 1260, 100));
+        assertEquals(2, streamTouches.get());
+
+        // own copy: the menu entry opens it again
+        PadModel.Profile own = c.profile().copy("Meins");
+        c.data().profiles.add(own);
+        c.switchProfile("Meins");
+        c.toggleLegion();
+        c.toggleLegion();
+        assertEquals("Meins", c.profile().name);
+
+        // as a panel, and reset
+        own.overlay = false; own.clamp();
+        c.switchProfile("Meins");
+        layout(2520, 1080);
+        assertEquals(1f, v.getAlpha(), 0f);
+        assertTrue(v.getTop() > 0);
+        LegionGo2.reset(own);
+        c.switchProfile("Meins");
+        layout(2520, 1080);
+        assertEquals(1080, v.getHeight());
+        assertEquals(0.7f, v.getAlpha(), 0.001f);
+    }
+
+    @Test
+    @Config(qualifiers = "+land-420dpi")
+    public void editingAtPhoneDensity() throws Exception {
+        PadController c = start(2520, 1080);
+        png("dicht-breit.png");
+        View bar = ((android.view.ViewGroup) root.getChildAt(1)).getChildAt(0);
+        PadModel.Element lb = LegionGo2Test.label(c.profile(), "LB"), rb = LegionGo2Test.label(c.profile(), "RB");
+        PadView v = pad();
+        assertTrue(bar.getLeft() > v.rect(lb).right && bar.getRight() < v.rect(rb).left);
+
+        c.setEditing(true);
+        layout(2520, 1080);
+        assertEquals(2520, bar.getWidth());
+        assertEquals(bar.getBottom(), v.getTop());
+        assertEquals(1080, v.getBottom());
+        PadModel.Element y1 = LegionGo2Test.label(c.profile(), "Y1");
+        int x0 = y1.x;
+        RectF r = new RectF(v.rect(y1));
+        float x = r.centerX(), y = r.centerY() + v.getTop();
+        root.dispatchTouchEvent(PadViewTest.ev(MotionEvent.ACTION_DOWN, x, y));
+        root.dispatchTouchEvent(PadViewTest.ev(MotionEvent.ACTION_MOVE, x + v.cw * 4, y));
+        root.dispatchTouchEvent(PadViewTest.ev(MotionEvent.ACTION_UP, x + v.cw * 4, y));
+        assertEquals(x0 + 4, y1.x);
+        png("dicht-bearbeiten.png");
+    }
+
+    @Test
     public void openFoldPutsPictureOnTopAndControlsBelow() throws Exception {
         PadController c = start(2256, 2000);
         assertEquals(LegionGo2.SQUARE, c.profile().name);

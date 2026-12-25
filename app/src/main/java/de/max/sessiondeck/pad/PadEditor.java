@@ -140,33 +140,37 @@ final class PadEditor {
     void height() {
         PadModel.Profile p = p();
         int start = p.height;
-        PadPicker.slider(c, "Höhe der Fläche", 14, 85, 1, start == 0 ? 14 : start,
-                v -> v <= 14 ? "Automatisch (aus dem Raster)" : v + " % vom Bildschirm",
+        PadPicker.slider(c, "Höhe der Fläche", 14, p.overlay ? 100 : 85, 1, start == 0 ? 14 : start,
+                v -> v <= 14 ? (p.overlay ? "Automatisch (ganzer Bildschirm)" : "Automatisch (aus dem Raster)") : v + " % vom Bildschirm",
                 v -> { p.height = v <= 14 ? 0 : v; ctl.applyHeight(); ctl.changed(); });
+    }
+
+    /** Opacity, live while dragging: the whole overlay, or the background of a panel. */
+    void alpha() {
+        PadModel.Profile p = p();
+        PadPicker.slider(c, "Deckkraft", 20, 100, 5, p.alpha, v -> v + " %", v -> { p.alpha = v; ctl.changed(); });
     }
 
     void profileMenu() {
         PadModel.Data d = ctl.data();
         PadModel.Profile p = p();
-        String[] items = {"Wechseln zu …", "Neues Profil …", "Profil kopieren", "Umbenennen",
-                "Raster: " + p.cols + " × " + p.rows, "Höhe: " + (p.height == 0 ? "automatisch" : p.height + " %"), "Transparenz: " + p.alpha + " %",
+        List<String> items = new ArrayList<>(java.util.Arrays.asList("Wechseln zu …", "Neues Profil …", "Profil kopieren", "Umbenennen",
+                "Raster: " + p.cols + " × " + p.rows, "Höhe: " + (p.height == 0 ? "automatisch" : p.height + " %"), "Deckkraft: " + p.alpha + " %",
                 "Paddles hinten (" + p.paddles.size() + ")", "Controller-Tasten umbelegen (" + p.remap.size() + ")",
-                "Profil löschen", "Startprofile wieder hinzufügen"};
-        PadPicker.list(c, "Profil " + p.name, items, i -> {
+                "Profil löschen", "Startprofile wieder hinzufügen",
+                "Lage: " + (p.overlay ? "über dem Bild" : "eigene Fläche unten"), "Vibration: " + (p.silent ? "aus" : "an")));
+        if (p.device != null) items.add("Auf Original zurücksetzen");
+        PadPicker.list(c, "Profil " + p.name, items.toArray(new String[0]), i -> {
             switch (i) {
                 case 0: PadPicker.list(c, "Profil", names().toArray(new String[0]), k -> ctl.switchProfile(d.profiles.get(k).name)); break;
                 case 1: newProfile(null); break;
                 case 2: { PadModel.Profile n = p.copy(d.uniqueName(p.name)); d.profiles.add(n); ctl.switchProfile(n.name); break; }
-                case 3: PadPicker.text(c, "Name", p.name, t -> { if (!t.isEmpty() && d.byName(t) == null) { p.name = t; d.active = t; ctl.changed(); } }); break;
+                case 3: PadPicker.text(c, "Name", p.name, t -> { if (!t.isEmpty() && d.byName(t) == null) { p.name = t; d.active = t; d.switchTo(t); ctl.changed(); } }); break;
                 case 4: PadPicker.number(c, "Spalten (4-80)", p.cols, cols -> PadPicker.number(c, "Zeilen (2-60)", p.rows, rows -> {
                     p.cols = cols; p.rows = rows; p.clamp(); ctl.relayout();
                 })); break;
                 case 5: height(); break;
-                case 6: {
-                    String[] s = {"40", "55", "70", "85", "100"};
-                    PadPicker.list(c, "Hintergrund-Deckkraft", s, k -> { p.alpha = Integer.parseInt(s[k]); ctl.changed(); });
-                    break;
-                }
+                case 6: alpha(); break;
                 case 7: new PadRemapDialogs(ctl, c, names()).paddles(); break;
                 case 8: new PadRemapDialogs(ctl, c, names()).remap(); break;
                 case 9:
@@ -178,6 +182,13 @@ final class PadEditor {
                 case 10:
                     for (PadModel.Profile n : PadDefaults.data().profiles) { n.name = d.uniqueName(n.name); d.profiles.add(n); }
                     ctl.changed();
+                    break;
+                case 11: p.overlay = !p.overlay; p.clamp(); ctl.switchProfile(p.name); break;
+                case 12: p.silent = !p.silent; ctl.changed(); break;
+                case 13:
+                    PadPicker.dialog(c, "Profil „" + p.name + "“ zurücksetzen?").setMessage("Anordnung, Belegung und Einstellungen sind danach wieder wie am Anfang.")
+                            .setPositiveButton("Zurücksetzen", (x, w) -> { LegionGo2.reset(p); ctl.switchProfile(p.name); })
+                            .setNegativeButton("Abbrechen", null).show();
                     break;
             }
         });

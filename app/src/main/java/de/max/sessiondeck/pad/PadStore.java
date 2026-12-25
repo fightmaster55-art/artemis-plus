@@ -77,6 +77,7 @@ public final class PadStore {
         }
         if (ok.isEmpty()) return null;
         d.profiles = ok;
+        if (d.deviceProfiles == null) d.deviceProfiles = new LinkedHashMap<>();
         if (d.current() != null) d.active = d.current().name;
         return d;
     }

@@ -16,15 +16,24 @@ public final class LegionGo2 {
     public static final String SQUARE = "Legion Go 2", WIDE = "Legion Go 2 breit";
     static final String[][] EXTRA = {{"Y1", "F13"}, {"Y2", "F14"}, {"Y3", "F15"}, {"M1", "F16"}, {"M2", "F17"}, {"M3", "F18"}};
 
-    static boolean is(String profile) { return SQUARE.equals(profile) || WIDE.equals(profile); }
+    static final String DEV_SQUARE = "legion-go-2", DEV_WIDE = "legion-go-2-wide";
 
     static boolean isWide(int w, int h) { return h > 0 && w >= h * 1.5f; }
 
-    static PadModel.Profile forScreen(int w, int h) { return isWide(w, h) ? wide() : square(); }
+    static String forScreen(int w, int h) { return isWide(w, h) ? DEV_WIDE : DEV_SQUARE; }
+
+    static PadModel.Profile original(String device) { return DEV_WIDE.equals(device) ? wide() : square(); }
+
+    /** Back to the delivered layout; the name stays. */
+    static void reset(PadModel.Profile p) {
+        PadModel.Profile o = original(p.device);
+        p.cols = o.cols; p.rows = o.rows; p.alpha = o.alpha; p.height = o.height; p.overlay = o.overlay; p.silent = o.silent;
+        p.elements = o.elements; p.paddles = o.paddles; p.remap = o.remap;
+    }
 
     /** Phone in landscape, closed Fold: everything at the two edges, the middle stays free. */
     static PadModel.Profile wide() {
-        PadModel.Profile p = profile(WIDE, 56, 24);
+        PadModel.Profile p = profile(WIDE, DEV_WIDE, 56, 24);
         add(p, "LT", "pad:LT", 0, 0, 5, 3);
         add(p, "LB", "pad:LB", 5, 0, 5, 3);
         stick(p, "ls", 0, 4, 8, 8);
@@ -55,7 +64,7 @@ public final class LegionGo2 {
 
     /** Open Fold: a 16:10 picture sits at the top, everything fits in the free space under it. */
     static PadModel.Profile square() {
-        PadModel.Profile p = profile(SQUARE, 56, 50);
+        PadModel.Profile p = profile(SQUARE, DEV_SQUARE, 56, 50);
         add(p, "LT", "pad:LT", 0, 35, 5, 3);
         add(p, "LB", "pad:LB", 5, 35, 5, 3);
         add(p, "Legion", "none", 11, 35, 4, 2);
@@ -87,9 +96,9 @@ public final class LegionGo2 {
         return p;
     }
 
-    private static PadModel.Profile profile(String name, int cols, int rows) {
+    private static PadModel.Profile profile(String name, String device, int cols, int rows) {
         PadModel.Profile p = new PadModel.Profile();
-        p.name = name; p.cols = cols; p.rows = rows;
+        p.name = name; p.device = device; p.cols = cols; p.rows = rows;
         p.overlay = true;
         p.alpha = 70;
         for (String z : new String[]{"Y1", "Y2", "M3", "Y3"}) p.paddles.add("key:" + key(z));   // the four that sit on the back

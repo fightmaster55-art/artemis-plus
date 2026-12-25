@@ -68,16 +68,58 @@ public class LegionGo2Test {
 
     @Test
     public void screenShapePicksTheVariant() {
-        assertEquals(LegionGo2.WIDE, LegionGo2.forScreen(2520, 1080).name);
-        assertEquals(LegionGo2.SQUARE, LegionGo2.forScreen(2256, 2000).name);
-        assertEquals(LegionGo2.SQUARE, LegionGo2.forScreen(1080, 2520).name);
+        assertEquals(LegionGo2.WIDE, LegionGo2.original(LegionGo2.forScreen(2520, 1080)).name);
+        assertEquals(LegionGo2.SQUARE, LegionGo2.original(LegionGo2.forScreen(2256, 2000)).name);
+        assertEquals(LegionGo2.DEV_SQUARE, LegionGo2.forScreen(1080, 2520));
+    }
+
+    @Test
+    public void menuOpensTheOwnVersionAlsoAfterRenamingAndRestart() {
+        PadModel.Data d = PadDefaults.data();
+        assertEquals(LegionGo2.WIDE, d.forDevice(LegionGo2.DEV_WIDE).name);
+        PadModel.Profile own = d.byName(LegionGo2.WIDE).copy("Meins");
+        d.profiles.add(own);
+        d.switchTo("Meins");
+        d.switchTo("Desktop");
+        d = PadStore.fromJson(PadStore.toJson(d));
+        assertEquals("Meins", d.forDevice(LegionGo2.DEV_WIDE).name);
+        assertEquals(LegionGo2.SQUARE, d.forDevice(LegionGo2.DEV_SQUARE).name);
+        d.byName("Meins").name = "Anders";
+        d.profiles.remove(d.byName(LegionGo2.WIDE));
+        assertEquals("Anders", d.forDevice(LegionGo2.DEV_WIDE).name);
+        d.profiles.remove(d.byName("Anders"));
+        assertEquals(null, d.forDevice(LegionGo2.DEV_WIDE));
+    }
+
+    @Test
+    public void resetBringsTheOriginalLayoutBackAndKeepsTheName() {
+        PadModel.Profile p = LegionGo2.square();
+        p.name = "Meins"; p.alpha = 30; p.height = 60; p.silent = true; p.overlay = false;
+        p.elements.remove(0);
+        p.elements.get(0).x = 20;
+        LegionGo2.reset(p);
+        PadModel.Profile o = LegionGo2.square();
+        o.name = "Meins";
+        assertEquals(PadStore.toJsonProfile(o), PadStore.toJsonProfile(p));
+    }
+
+    @Test
+    public void profilesOfTheFirstTestAppGetTheirMark() {
+        PadModel.Data d = PadDefaults.data();
+        d.version = 4;
+        for (PadModel.Profile p : d.profiles) p.device = null;
+        PadDefaults.upgrade(d);
+        assertEquals(LegionGo2.DEV_WIDE, d.byName(LegionGo2.WIDE).device);
+        assertEquals(LegionGo2.DEV_SQUARE, d.byName(LegionGo2.SQUARE).device);
+        assertEquals(null, d.byName("Spiel").device);
+        assertEquals(5, d.profiles.size());
     }
 
     @Test
     public void oldFilesGetTheProfilesAndKeepTheirChoice() {
         PadModel.Data d = PadDefaults.data();
         d.version = 3;
-        d.profiles.removeIf(p -> LegionGo2.is(p.name));
+        d.profiles.removeIf(p -> p.device != null);
         d.active = "Spiel";
         PadModel.Data back = PadStore.fromJson(PadStore.toJson(d));
         PadDefaults.upgrade(back);

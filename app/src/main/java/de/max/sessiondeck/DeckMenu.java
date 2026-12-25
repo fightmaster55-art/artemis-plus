@@ -115,6 +115,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
             case "pip":      return new Item(R.drawable.deck_ic_pip, "Bild im Bild", closing(game::deckEnterPip));
             case "keyboard": return new Item(R.drawable.deck_ic_keyboard, "Tastatur", closing(game::toggleKeyboard));
             case "pad":      return new Item(R.drawable.deck_ic_pad, "Deck-Pad", closing(game::deckTogglePad)).toggle(game.deckPad != null && game.deckPad.isShown());
+            case "legion":   return game.deckPad == null ? null : new Item(R.drawable.deck_ic_gamepad, "Legion Go 2", closing(game.deckPad::toggleLegion)).toggle(game.deckPad.legionShown());
             // the stream stays in PiP meanwhile, like for the settings
             case "files":    return new Item(R.drawable.deck_ic_files, "Dateien", closing(() -> { game.deckEnterPip(); FilesActivity.open(game, game.getIntent()); }));
             case "combos":   return new Item(R.drawable.deck_ic_combos, "Kürzel", () -> showPage("Tastenkombis", comboItems(cfg))).page();
@@ -160,7 +161,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
                 l.add(item("mouse", cfg));
                 l.add(new Item(R.drawable.deck_ic_keyboard, "Artemis-Tastatur", closing(game::toggleFullKeyboard)));
                 l.add(new Item(R.drawable.deck_ic_gamepad, "Controller im Bild", closing(game::toggleVirtualController)));
-                if (game.deckPad != null) l.add(new Item(R.drawable.deck_ic_gamepad, "Legion Go 2", closing(game.deckPad::toggleLegion)).toggle(game.deckPad.legionShown()));
+                l.add(item("legion", cfg));
                 break;
             default:
                 l.add(new Item(R.drawable.deck_ic_clip_send, "Text senden", closing(() -> game.sendClipboard(true))));

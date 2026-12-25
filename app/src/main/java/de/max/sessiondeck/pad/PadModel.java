@@ -47,6 +47,8 @@ public final class PadModel {
         public int cols = 40, rows = 20;
         public int alpha = 85;                              // panel background opacity in percent
         public boolean overlay;                             // whole screen over the picture instead of a panel below it
+        public String device;                               // Legion Go 2 variant (LegionGo2), survives renaming; null = none
+        public boolean silent;                              // no vibration on touch
         public int height;                                  // panel height in percent of the screen, 0 = from the grid
         public List<Element> elements = new ArrayList<>();
         public List<String> paddles = new ArrayList<>();    // rear display zones, 0-4
@@ -54,7 +56,7 @@ public final class PadModel {
 
         public Profile copy(String newName) {
             Profile p = new Profile();
-            p.name = newName; p.cols = cols; p.rows = rows; p.alpha = alpha; p.overlay = overlay; p.height = height;
+            p.name = newName; p.cols = cols; p.rows = rows; p.alpha = alpha; p.overlay = overlay; p.device = device; p.silent = silent; p.height = height;
             for (Element e : elements) p.elements.add(e.copy());
             p.paddles.addAll(paddles);
             p.remap.putAll(remap);
@@ -71,7 +73,7 @@ public final class PadModel {
         public void clamp() {
             cols = Math.max(4, Math.min(80, cols));
             rows = Math.max(2, Math.min(60, rows));
-            height = height <= 0 ? 0 : Math.max(15, Math.min(85, height));
+            height = height <= 0 ? 0 : Math.max(15, Math.min(overlay ? 100 : 85, height));
             for (Element e : elements) {
                 e.w = Math.max(1, Math.min(cols, e.w));
                 e.h = Math.max(1, Math.min(rows, e.h));
@@ -88,6 +90,15 @@ public final class PadModel {
         public boolean visible;
         public boolean rearOff;                             // cover display switched off by hand
         public List<Profile> profiles = new ArrayList<>();
+        public Map<String, String> deviceProfiles = new LinkedHashMap<>();   // device variant -> profile used last for it
+
+        /** Profile the menu entry opens for a device variant: the one used last, else the first; null when all are deleted. */
+        public Profile forDevice(String device) {
+            Profile p = byName(deviceProfiles.get(device));
+            if (p != null && device.equals(p.device)) return p;
+            for (Profile q : profiles) if (device.equals(q.device)) return q;
+            return null;
+        }
 
         public Profile current() {
             for (Profile p : profiles) if (p.name.equals(active)) return p;
@@ -109,6 +120,7 @@ public final class PadModel {
             else if (which.equals("prev")) p = profiles.get((i - 1 + n) % n);
             else { p = byName(which); if (p == null) p = cur; }
             active = p.name;
+            if (p.device != null) deviceProfiles.put(p.device, p.name);
             return p;
         }
 
