@@ -47,7 +47,7 @@ import java.util.concurrent.Executors;
  * Opened from the stream menu, from a PC's menu in the PC list, or by sharing files to the app.
  */
 public final class FilesActivity extends Activity {
-    static final int PICK = 1;
+    static final int PICK = 1, SHORT = 3;          // SHORT: transfers per direction before "Mehr anzeigen"
     static final String PREFS = "deck_files", LAST_PC = "pc", PC = "deck.pc", HOST = "deck.host", PORT = "deck.port";
 
     /** From the PC list. */
@@ -77,6 +77,7 @@ public final class FilesActivity extends Activity {
     int loads;                                     // only the newest load may show its result
     int doneUploads = -1;                          // reload the list when a file has arrived there
     final Runnable onTransfers = this::transfersChanged;
+    boolean isAllSent, isAllFetched;               // "Mehr anzeigen" tapped
     DeckUi ui;
     TextView title;
     View sendButton;
@@ -165,13 +166,11 @@ public final class FilesActivity extends Activity {
 
     void show() {
         rows.clear();
-        List<Transfers.Item> transfers = Transfers.all();
-        if (!transfers.isEmpty()) {
-            rows.add("Übertragungen");
-            rows.addAll(transfers);
-            for (Transfers.Item i : transfers) if (!i.isOpen()) { rows.add(new Note("Fertige ausblenden", Transfers::clearFinished)); break; }
-        }
-        rows.add("Auf dem PC");
+        addTransfers("Zum PC", Transfers.sorted(true), isAllSent, () -> { isAllSent = !isAllSent; show(); });
+        addTransfers("Aufs Handy", Transfers.sorted(false), isAllFetched, () -> { isAllFetched = !isAllFetched; show(); });
+        // only the list, never the files
+        for (Transfers.Item i : Transfers.all()) if (!i.isOpen()) { rows.add(new Note("Verlauf löschen", this::clearHistory)); break; }
+        rows.add("Dateien auf dem PC");
         if (error != null) {
             rows.add(new Note(error, null));
             if (pc != null) rows.add(new Note("Nochmal versuchen", this::load));
@@ -190,6 +189,18 @@ public final class FilesActivity extends Activity {
         sendButton.setEnabled(canSend);
         sendButton.setAlpha(canSend ? 1f : 0.4f);
         adapter.notifyDataSetChanged();
+    }
+
+    void addTransfers(String heading, List<Transfers.Item> l, boolean isAll, Runnable toggle) {
+        if (l.isEmpty()) return;
+        rows.add(heading);
+        rows.addAll(isAll ? l : l.subList(0, Math.min(SHORT, l.size())));
+        if (l.size() > SHORT) rows.add(new Note(isAll ? "Weniger anzeigen" : "Mehr anzeigen (" + (l.size() - SHORT) + ")", toggle));
+    }
+
+    void clearHistory() {
+        isAllSent = isAllFetched = false;
+        Transfers.clearFinished();
     }
 
     // ---- sending ----

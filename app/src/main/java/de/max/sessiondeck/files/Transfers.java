@@ -47,6 +47,21 @@ public final class Transfers {
     /** Newest first. */
     public static synchronized List<Item> all() { List<Item> l = new ArrayList<>(items); Collections.reverse(l); return l; }
 
+    /** One direction, what matters now first: running, failed, waiting (next one first), then the finished, newest first. */
+    static List<Item> sorted(boolean isUpload) {
+        List<List<Item>> groups = new ArrayList<>();
+        for (int i = 0; i < 4; i++) groups.add(new ArrayList<>());
+        for (Item i : all()) {
+            if (i.isUpload != isUpload) continue;
+            State s = i.state;   // may change meanwhile
+            if (s == State.WAITING) groups.get(2).add(0, i);
+            else groups.get(s == State.RUNNING ? 0 : s == State.FAILED ? 1 : 3).add(i);
+        }
+        List<Item> l = new ArrayList<>();
+        for (List<Item> g : groups) l.addAll(g);
+        return l;
+    }
+
     /** Takes the oldest waiting transfer, or null. */
     static synchronized Item next() {
         for (Item i : items) if (i.state == State.WAITING) { i.state = State.RUNNING; changed(); return i; }

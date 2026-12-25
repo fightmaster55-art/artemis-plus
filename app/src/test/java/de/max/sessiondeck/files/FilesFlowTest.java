@@ -173,6 +173,48 @@ public class FilesFlowTest {
         assertFalse(a.isFinishing());
     }
 
+    static Transfers.Item add(boolean isUpload, String name, Transfers.State state) {
+        Transfers.Item i = new Transfers.Item(isUpload, UUID, null, "", "", null, name, 1000);
+        i.state = state;
+        if (state == Transfers.State.RUNNING) i.done = 400;
+        if (state == Transfers.State.FAILED) i.error = "Verbindung zum PC unterbrochen.";
+        Transfers.add(i);
+        return i;
+    }
+
+    static String shown(FilesActivity a) {
+        StringBuilder b = new StringBuilder();
+        for (Object o : a.rows) {
+            if (o.equals("Dateien auf dem PC")) break;
+            b.append(o instanceof Transfers.Item ? ((Transfers.Item) o).name : o instanceof FilesActivity.Note ? "[" + ((FilesActivity.Note) o).text + "]" : o + ":").append(' ');
+        }
+        return b.toString().trim();
+    }
+
+    static void tapNote(FilesActivity a, String text) {
+        for (Object o : new java.util.ArrayList<>(a.rows)) if (o instanceof FilesActivity.Note && ((FilesActivity.Note) o).text.startsWith(text)) { a.tap(o); return; }
+        throw new AssertionError(text + " missing in " + shown(a));
+    }
+
+    @Test
+    public void historyIsSplitShortAndClearable() throws Exception {
+        for (int i = 1; i <= 4; i++) add(true, "hin" + i, Transfers.State.DONE);
+        add(true, "kaputt", Transfers.State.FAILED);
+        add(true, "wartet1", Transfers.State.WAITING);
+        add(true, "wartet2", Transfers.State.WAITING);
+        Transfers.Item running = add(true, "laeuft", Transfers.State.RUNNING);
+        add(false, "her", Transfers.State.DONE);
+        FilesActivity a = open(ctx, forPc());
+        assertEquals("Zum PC: laeuft kaputt wartet1 [Mehr anzeigen (5)] Aufs Handy: her [Verlauf löschen]", shown(a));
+        render(a, "verlauf");
+        tapNote(a, "Mehr anzeigen");
+        assertEquals("Zum PC: laeuft kaputt wartet1 wartet2 hin4 hin3 hin2 hin1 [Weniger anzeigen] Aufs Handy: her [Verlauf löschen]", shown(a));
+        tapNote(a, "Verlauf löschen");
+        a.show();
+        assertEquals("open transfers stay", "Zum PC: laeuft wartet1 wartet2", shown(a));
+        Transfers.finish(running, Transfers.State.DONE, null);
+    }
+
     @Test
     public void sharingAsksFirstAndIgnoresPrivateFiles() throws Exception {
         Intent share = new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, Uri.parse("content://photos/2"));
