@@ -113,7 +113,22 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     /** Shows the pad again if it was on when the last stream ended. */
     public void restore() { if (data.visible) show(); }
 
-    public void toggle() { if (shown) hide(); else show(); }
+    /** Deck-Pad from the menu or by three fingers: on with an ordinary profile, also straight from Legion Go 2; again: off. */
+    public void toggle() { if (padShown()) hide(); else showPad(); }
+
+    public boolean padShown() { return shown && profile().device == null; }
+
+    private void showPad() {
+        PadModel.Profile p = data.ordinary();
+        if (p == null) {   // all deleted: bring the keyboard back
+            p = PadDefaults.desktop(true);
+            p.name = data.uniqueName(p.name);
+            data.profiles.add(p);
+        }
+        if (!shown) { data.switchTo(p.name); show(); return; }
+        if (editing) setEditing(false);
+        switchProfile(p.name);
+    }
 
     public void show() {
         if (box.getParent() == null) {
@@ -268,9 +283,13 @@ public final class PadController implements PadView.Host, PaddleView.Sink {
     }
 
     private void overlayMenu() {
-        String[] items = {"Bearbeiten (verschieben, Größe, Belegung)", "Durchsichtigkeit \u2026", "Höhe \u2026", "Alle Einstellungen \u2026", "Profil wechseln \u2026", "Außenbildschirm \u2026", "Ausblenden"};
+        boolean legion = profile().device != null;
+        String[] all = {"Zurück zum Deck-Pad", "Bearbeiten (verschieben, Größe, Belegung)", "Durchsichtigkeit \u2026", "Höhe \u2026", "Alle Einstellungen \u2026", "Profil wechseln \u2026", "Außenbildschirm \u2026", "Ausblenden"};
+        int skip = legion ? 0 : 1;
+        String[] items = java.util.Arrays.copyOfRange(all, skip, all.length);
         PadPicker.list(game, profile().name, items, i -> {
-            switch (i) {
+            switch (i + skip - 1) {
+                case -1: showPad(); break;
                 case 0: setEditing(true); break;
                 case 1: editor.alpha(); break;
                 case 2: editor.height(); break;

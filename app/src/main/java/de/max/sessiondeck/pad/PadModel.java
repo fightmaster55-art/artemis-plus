@@ -92,6 +92,18 @@ public final class PadModel {
         public List<Profile> profiles = new ArrayList<>();
         public Map<String, String> deviceProfiles = new LinkedHashMap<>();   // device variant -> profile used last for it
 
+        public String padProfile;                           // ordinary (not Legion) profile used last
+
+        /** Profile the Deck-Pad entry opens: the current one, or coming from Legion Go 2 the ordinary one used last; null when all are deleted. */
+        public Profile ordinary() {
+            Profile p = current();
+            if (p != null && p.device == null) return p;
+            p = byName(padProfile);
+            if (p != null && p.device == null) return p;
+            for (Profile q : profiles) if (q.device == null) return q;
+            return null;
+        }
+
         /** Profile the menu entry opens for a device variant: the one used last, else the first; null when all are deleted. */
         public Profile forDevice(String device) {
             Profile p = byName(deviceProfiles.get(device));
@@ -119,6 +131,8 @@ public final class PadModel {
             if (which.equals("next")) p = profiles.get((i + 1) % n);
             else if (which.equals("prev")) p = profiles.get((i - 1 + n) % n);
             else { p = byName(which); if (p == null) p = cur; }
+            if (cur.device == null) padProfile = cur.name;
+            if (p.device == null) padProfile = p.name;
             active = p.name;
             if (p.device != null) deviceProfiles.put(p.device, p.name);
             return p;

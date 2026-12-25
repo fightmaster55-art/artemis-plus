@@ -114,7 +114,7 @@ public final class DeckMenu implements Game.GameMenuCallbacks {
             case "split":    return BuildConfig.DECK_SHELL ? new Item(R.drawable.deck_ic_split, "Geteilt", closing(this::splitWithDeck)) : null;
             case "pip":      return new Item(R.drawable.deck_ic_pip, "Bild im Bild", closing(game::deckEnterPip));
             case "keyboard": return new Item(R.drawable.deck_ic_keyboard, "Tastatur", closing(game::toggleKeyboard));
-            case "pad":      return new Item(R.drawable.deck_ic_pad, "Deck-Pad", closing(game::deckTogglePad)).toggle(game.deckPad != null && game.deckPad.isShown());
+            case "pad":      return new Item(R.drawable.deck_ic_pad, "Deck-Pad", closing(game::deckTogglePad)).toggle(game.deckPad != null && game.deckPad.padShown());
             case "legion":   return game.deckPad == null ? null : new Item(R.drawable.deck_ic_gamepad, "Legion Go 2", closing(game.deckPad::toggleLegion)).toggle(game.deckPad.legionShown());
             // the stream stays in PiP meanwhile, like for the settings
             case "files":    return new Item(R.drawable.deck_ic_files, "Dateien", closing(() -> { game.deckEnterPip(); FilesActivity.open(game, game.getIntent()); }));
