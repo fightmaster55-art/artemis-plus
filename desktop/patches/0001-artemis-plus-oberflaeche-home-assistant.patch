@@ -1,0 +1,4196 @@
+diff --git a/design/tokens.json b/design/tokens.json
+index a4582a8..0446a54 100644
+--- a/design/tokens.json
++++ b/design/tokens.json
+@@ -1,32 +1,32 @@
+ {
+  "$schema.note": "The single source of the design numbers. Flat key -> value. Colours are #RRGGBB or #RRGGBBAA. Sizes are dp at the reference scale (TV reference is 960x540 dp). Durations ms. day.* overrides the same key without the prefix when the day theme is on; oled.* and hc.* likewise. client/scripts/gen_design_tokens.py emits Android XML and Rust constants; client/design/prototype/check-tokens.mjs proves contrast and springs.",
+- "color.moon": "#CE1E49",
+- "color.moonHi": "#CE1E49",
+- "color.moonLo": "#B1173D",
++ "color.moon": "#D92B50",
++ "color.moonHi": "#D92B50",
++ "color.moonLo": "#B9203F",
+  "color.onMoon": "#FFFFFF",
+- "color.rubySoft": "#3C1820",
++ "color.rubySoft": "#3E1E2B",
+  "color.rubyHairline": "#76283C",
+- "color.night": "#0B0A0E",
+- "color.canvasTv": "#08070B",
+- "color.paper": "#F6F5F8",
+- "color.orbit": "#1D1B21",
+- "color.label": "#F6F5F8",
+- "color.labelSecondary": "#CAC7CF",
+- "color.onSelected": "#F6F5F8",
+- "color.ok": "#52DB9C",
++ "color.night": "#0B0C11",
++ "color.canvasTv": "#08090D",
++ "color.paper": "#F4F5F9",
++ "color.orbit": "#20242F",
++ "color.label": "#F4F5F9",
++ "color.labelSecondary": "#A6ACBD",
++ "color.onSelected": "#F4F5F9",
++ "color.ok": "#5FD99A",
+  "color.warn": "#F1BF4E",
+- "color.error": "#FB8763",
++ "color.error": "#FF8A80",
+  "color.dangerFill": "#B5290A",
+  "color.onDangerFill": "#FFFFFF",
+- "color.dangerSoftFill": "#391B13",
+- "color.dangerBorder": "#723221",
+- "color.dangerText": "#FB8763",
+- "color.surfaceLowest": "#08070B",
+- "color.surfaceLow": "#0F0E12",
+- "color.surface": "#131217",
+- "color.surfaceHigh": "#1D1B21",
+- "color.surfaceHighest": "#25232A",
+- "color.surfaceBright": "#302E36",
++ "color.dangerSoftFill": "#3A2023",
++ "color.dangerBorder": "#74383A",
++ "color.dangerText": "#FF8A80",
++ "color.surfaceLowest": "#08090D",
++ "color.surfaceLow": "#11131A",
++ "color.surface": "#181B24",
++ "color.surfaceHigh": "#20242F",
++ "color.surfaceHighest": "#252935",
++ "color.surfaceBright": "#343949",
+  "color.scrim": "#000000B8",
+  "color.pageDim": "#00000080",
+  "hc.color.moon": "#FF85A3",
+@@ -39,15 +39,15 @@
+  "hc.color.warn": "#FFE08A",
+  "hc.color.error": "#FFCFC9",
+  "hc.color.dangerText": "#FFCFC9",
+- "radius.capsule": 12,
+- "radius.sheet": 24,
+- "radius.panel": 18,
+- "radius.group": 18,
+- "radius.control": 12,
+- "radius.cover": 12,
+- "radius.coverTv": 12,
+- "radius.tile": 12,
+- "radius.tabInset": 8,
++ "radius.capsule": 24,
++ "radius.sheet": 30,
++ "radius.panel": 24,
++ "radius.group": 22,
++ "radius.control": 20,
++ "radius.cover": 16,
++ "radius.coverTv": 16,
++ "radius.tile": 18,
++ "radius.tabInset": 14,
+  "space.xs": 4,
+  "space.s": 8,
+  "space.m": 12,
+@@ -115,8 +115,8 @@
+  "type.caption.track": 0.1,
+  "type.caption.weight": 400,
+  "type.numbers.feature": "tnum",
+- "focus.ringColor": "#F6F5F8",
+- "focus.ringColorOnMoon": "#F6F5F8",
++ "focus.ringColor": "#F4F5F9",
++ "focus.ringColorOnMoon": "#F4F5F9",
+  "focus.ringWidth": 3,
+  "focus.gap": 3,
+  "focus.ringWidthTv": 4,
+@@ -177,12 +177,12 @@
+  "glass.chrome.live.blur": 0,
+  "glass.chrome.live.saturate": 1,
+  "glass.chrome.live.brightness": 1,
+- "glass.chrome.live.fill": "#131217",
++ "glass.chrome.live.fill": "#181B24",
+  "glass.chrome.live.sheenTop": "#00000000",
+  "glass.chrome.live.sheenEnd": 0,
+- "glass.chrome.live.rimTop": "#25232A",
+- "glass.chrome.live.rimMid": "#25232A",
+- "glass.chrome.live.rimBottom": "#25232A",
++ "glass.chrome.live.rimTop": "#252935",
++ "glass.chrome.live.rimMid": "#252935",
++ "glass.chrome.live.rimBottom": "#252935",
+  "glass.chrome.live.rimWidth": 1,
+  "glass.chrome.live.shadowColor": "#00000000",
+  "glass.chrome.live.shadowY": 0,
+@@ -190,12 +190,12 @@
+  "glass.chrome.baked.blur": 0,
+  "glass.chrome.baked.saturate": 1,
+  "glass.chrome.baked.brightness": 1,
+- "glass.chrome.baked.fill": "#131217",
++ "glass.chrome.baked.fill": "#181B24",
+  "glass.chrome.baked.sheenTop": "#00000000",
+  "glass.chrome.baked.sheenEnd": 0,
+- "glass.chrome.baked.rimTop": "#25232A",
+- "glass.chrome.baked.rimMid": "#25232A",
+- "glass.chrome.baked.rimBottom": "#25232A",
++ "glass.chrome.baked.rimTop": "#252935",
++ "glass.chrome.baked.rimMid": "#252935",
++ "glass.chrome.baked.rimBottom": "#252935",
+  "glass.chrome.baked.rimWidth": 1,
+  "glass.chrome.baked.shadowColor": "#00000000",
+  "glass.chrome.baked.shadowY": 0,
+@@ -216,12 +216,12 @@
+  "glass.panel.live.blur": 0,
+  "glass.panel.live.saturate": 1,
+  "glass.panel.live.brightness": 1,
+- "glass.panel.live.fill": "#131217",
++ "glass.panel.live.fill": "#181B24",
+  "glass.panel.live.sheenTop": "#00000000",
+  "glass.panel.live.sheenEnd": 0,
+- "glass.panel.live.rimTop": "#25232A",
+- "glass.panel.live.rimMid": "#25232A",
+- "glass.panel.live.rimBottom": "#25232A",
++ "glass.panel.live.rimTop": "#252935",
++ "glass.panel.live.rimMid": "#252935",
++ "glass.panel.live.rimBottom": "#252935",
+  "glass.panel.live.rimWidth": 1,
+  "glass.panel.live.shadowColor": "#00000000",
+  "glass.panel.live.shadowY": 0,
+@@ -229,12 +229,12 @@
+  "glass.panel.baked.blur": 0,
+  "glass.panel.baked.saturate": 1,
+  "glass.panel.baked.brightness": 1,
+- "glass.panel.baked.fill": "#131217",
++ "glass.panel.baked.fill": "#181B24",
+  "glass.panel.baked.sheenTop": "#00000000",
+  "glass.panel.baked.sheenEnd": 0,
+- "glass.panel.baked.rimTop": "#25232A",
+- "glass.panel.baked.rimMid": "#25232A",
+- "glass.panel.baked.rimBottom": "#25232A",
++ "glass.panel.baked.rimTop": "#252935",
++ "glass.panel.baked.rimMid": "#252935",
++ "glass.panel.baked.rimBottom": "#252935",
+  "glass.panel.baked.rimWidth": 1,
+  "glass.panel.baked.shadowColor": "#00000000",
+  "glass.panel.baked.shadowY": 0,
+@@ -255,12 +255,12 @@
+  "glass.menu.live.blur": 0,
+  "glass.menu.live.saturate": 1,
+  "glass.menu.live.brightness": 1,
+- "glass.menu.live.fill": "#131217",
++ "glass.menu.live.fill": "#181B24",
+  "glass.menu.live.sheenTop": "#00000000",
+  "glass.menu.live.sheenEnd": 0,
+- "glass.menu.live.rimTop": "#25232A",
+- "glass.menu.live.rimMid": "#25232A",
+- "glass.menu.live.rimBottom": "#25232A",
++ "glass.menu.live.rimTop": "#252935",
++ "glass.menu.live.rimMid": "#252935",
++ "glass.menu.live.rimBottom": "#252935",
+  "glass.menu.live.rimWidth": 1,
+  "glass.menu.live.shadowColor": "#00000000",
+  "glass.menu.live.shadowY": 0,
+@@ -268,12 +268,12 @@
+  "glass.menu.baked.blur": 0,
+  "glass.menu.baked.saturate": 1,
+  "glass.menu.baked.brightness": 1,
+- "glass.menu.baked.fill": "#131217",
++ "glass.menu.baked.fill": "#181B24",
+  "glass.menu.baked.sheenTop": "#00000000",
+  "glass.menu.baked.sheenEnd": 0,
+- "glass.menu.baked.rimTop": "#25232A",
+- "glass.menu.baked.rimMid": "#25232A",
+- "glass.menu.baked.rimBottom": "#25232A",
++ "glass.menu.baked.rimTop": "#252935",
++ "glass.menu.baked.rimMid": "#252935",
++ "glass.menu.baked.rimBottom": "#252935",
+  "glass.menu.baked.rimWidth": 1,
+  "glass.menu.baked.shadowColor": "#00000000",
+  "glass.menu.baked.shadowY": 0,
+@@ -294,12 +294,12 @@
+  "glass.chip.live.blur": 0,
+  "glass.chip.live.saturate": 1,
+  "glass.chip.live.brightness": 1,
+- "glass.chip.live.fill": "#131217",
++ "glass.chip.live.fill": "#181B24",
+  "glass.chip.live.sheenTop": "#00000000",
+  "glass.chip.live.sheenEnd": 0,
+- "glass.chip.live.rimTop": "#25232A",
+- "glass.chip.live.rimMid": "#25232A",
+- "glass.chip.live.rimBottom": "#25232A",
++ "glass.chip.live.rimTop": "#252935",
++ "glass.chip.live.rimMid": "#252935",
++ "glass.chip.live.rimBottom": "#252935",
+  "glass.chip.live.rimWidth": 1,
+  "glass.chip.live.shadowColor": "#00000000",
+  "glass.chip.live.shadowY": 0,
+@@ -307,12 +307,12 @@
+  "glass.chip.baked.blur": 0,
+  "glass.chip.baked.saturate": 1,
+  "glass.chip.baked.brightness": 1,
+- "glass.chip.baked.fill": "#131217",
++ "glass.chip.baked.fill": "#181B24",
+  "glass.chip.baked.sheenTop": "#00000000",
+  "glass.chip.baked.sheenEnd": 0,
+- "glass.chip.baked.rimTop": "#25232A",
+- "glass.chip.baked.rimMid": "#25232A",
+- "glass.chip.baked.rimBottom": "#25232A",
++ "glass.chip.baked.rimTop": "#252935",
++ "glass.chip.baked.rimMid": "#252935",
++ "glass.chip.baked.rimBottom": "#252935",
+  "glass.chip.baked.rimWidth": 1,
+  "glass.chip.baked.shadowColor": "#00000000",
+  "glass.chip.baked.shadowY": 0,
+@@ -333,12 +333,12 @@
+  "glass.menu.window.blur": 0,
+  "glass.menu.window.saturate": 1,
+  "glass.menu.window.brightness": 1,
+- "glass.menu.window.fill": "#131217",
++ "glass.menu.window.fill": "#181B24",
+  "glass.menu.window.sheenTop": "#00000000",
+  "glass.menu.window.sheenEnd": 0,
+- "glass.menu.window.rimTop": "#25232A",
+- "glass.menu.window.rimMid": "#25232A",
+- "glass.menu.window.rimBottom": "#25232A",
++ "glass.menu.window.rimTop": "#252935",
++ "glass.menu.window.rimMid": "#252935",
++ "glass.menu.window.rimBottom": "#252935",
+  "glass.menu.window.rimWidth": 1,
+  "glass.menu.window.shadowColor": "#00000000",
+  "glass.menu.window.shadowY": 0,
+@@ -346,58 +346,58 @@
+  "glass.menu.hud.blur": 0,
+  "glass.menu.hud.saturate": 1,
+  "glass.menu.hud.brightness": 1,
+- "glass.menu.hud.fill": "#131217CC",
++ "glass.menu.hud.fill": "#181B24CC",
+  "glass.menu.hud.sheenTop": "#00000000",
+  "glass.menu.hud.sheenEnd": 0,
+- "glass.menu.hud.rimTop": "#25232A",
+- "glass.menu.hud.rimMid": "#25232A",
+- "glass.menu.hud.rimBottom": "#25232A",
++ "glass.menu.hud.rimTop": "#252935",
++ "glass.menu.hud.rimMid": "#252935",
++ "glass.menu.hud.rimBottom": "#252935",
+  "glass.menu.hud.rimWidth": 1,
+  "glass.menu.hud.shadowColor": "#00000000",
+  "glass.menu.hud.shadowY": 0,
+  "glass.menu.hud.shadowBlur": 0,
+- "tint.group.fill": "#131217",
+- "tint.group.rimTop": "#25232A",
+- "tint.group.rimMid": "#25232A",
+- "tint.group.rimBottom": "#25232A",
+- "tint.control.fill": "#25232A",
+- "tint.control.rimTop": "#25232A",
+- "tint.control.rimMid": "#25232A",
+- "tint.control.rimBottom": "#25232A",
+- "tint.selected.fill": "#302E36",
+- "tint.selected.rimTop": "#302E36FF",
+- "tint.groupOnArt.fill": "#131217",
+- "tint.separator": "#25232A",
+- "stats.fill": "#131217CC",
+- "solid.group.fill": "#0D0C10FF",
+- "solid.control.fill": "#1D1B21FF",
+- "play.fillTop": "#CE1E49",
+- "play.fillBottom": "#CE1E49",
++ "tint.group.fill": "#181B24",
++ "tint.group.rimTop": "#252935",
++ "tint.group.rimMid": "#252935",
++ "tint.group.rimBottom": "#252935",
++ "tint.control.fill": "#252935",
++ "tint.control.rimTop": "#252935",
++ "tint.control.rimMid": "#252935",
++ "tint.control.rimBottom": "#252935",
++ "tint.selected.fill": "#343949",
++ "tint.selected.rimTop": "#343949FF",
++ "tint.groupOnArt.fill": "#181B24",
++ "tint.separator": "#252935",
++ "stats.fill": "#181B24CC",
++ "solid.group.fill": "#12141BFF",
++ "solid.control.fill": "#20242FFF",
++ "play.fillTop": "#D92B50",
++ "play.fillBottom": "#D92B50",
+  "play.rimTop": "#00000000",
+  "play.rimBottom": "#00000000",
+  "play.glow": "#00000000",
+  "play.glowBlur": 0,
+- "cover.rimTop": "#25232A",
+- "cover.rimBottom": "#25232A",
++ "cover.rimTop": "#252935",
++ "cover.rimBottom": "#252935",
+  "cover.sheenTop": "#00000000",
+  "cover.shadow": "#00000000",
+  "cover.shadowY": 0,
+  "cover.shadowBlur": 0,
+- "cover.placeholder": "#1D1B21",
++ "cover.placeholder": "#20242F",
+  "cover.aspect": 0.6667,
+- "color.canvas": "#0B0A0E",
+- "color.moonInk": "#FA809A",
+- "color.offline": "#A4A1AB",
+- "sky.top": "#0B0A0E",
+- "sky.mid": "#0B0A0E",
+- "sky.bottom": "#0B0A0E",
++ "color.canvas": "#0B0C11",
++ "color.moonInk": "#FF7590",
++ "color.offline": "#8F96AA",
++ "sky.top": "#0B0C11",
++ "sky.mid": "#0B0C11",
++ "sky.bottom": "#0B0C11",
+  "sky.glow": "#00000000",
+- "sky.ring": "#F6F5F814",
+- "focus.gapColor": "#08070B",
++ "sky.ring": "#F4F5F914",
++ "focus.gapColor": "#08090D",
+  "tint.track.fill": "#FFFFFF24",
+  "tint.segOn.fill": "#FFFFFF2E",
+- "tint.groupOnSky.fill": "#131217",
+- "tint.fade": "#0B0A0E",
++ "tint.groupOnSky.fill": "#181B24",
++ "tint.fade": "#0B0C11",
+  "tile.titleScale": 0.16,
+  "tile.titleMinScale": 0.125,
+  "tile.insetScale": 0.1,
+@@ -499,10 +499,10 @@
+  "oled.sky.top": "#000000",
+  "oled.sky.mid": "#000000",
+  "oled.sky.bottom": "#000000",
+- "oled.tint.group.fill": "#131217",
+- "oled.tint.groupOnSky.fill": "#131217",
++ "oled.tint.group.fill": "#181B24",
++ "oled.tint.groupOnSky.fill": "#181B24",
+  "oled.tint.fade": "#000000",
+- "oled.cover.placeholder": "#131217",
++ "oled.cover.placeholder": "#181B24",
+  "day.glass.chrome.live.blur": 0,
+  "day.glass.chrome.live.saturate": 1,
+  "day.glass.chrome.live.brightness": 1,
+@@ -602,46 +602,46 @@
+  "size.controlCenterRailTv": 88,
+  "size.controlCenterCard": 76,
+  "size.previewCard": 124,
+- "surface.controlCenter.fill": "#131217",
+- "surface.controlCenter.baked.fill": "#131217",
++ "surface.controlCenter.fill": "#181B24",
++ "surface.controlCenter.baked.fill": "#181B24",
+  "surface.controlCenter.solid.fill": "#000000FF",
+- "surface.controlCenter.rimTop": "#25232A",
+- "surface.controlCenter.rimBottom": "#25232A",
++ "surface.controlCenter.rimTop": "#252935",
++ "surface.controlCenter.rimBottom": "#252935",
+  "surface.controlCenter.blur": 0,
+  "surface.controlCenter.scrim": "#00000059",
+- "surface.controlCenter.rail.fill": "#0F0E12",
+- "surface.controlCenter.card.fill": "#25232A",
+- "surface.controlCenter.card.rim": "#25232A",
+- "surface.controlCenter.card.fillOn": "#3C1820",
+- "surface.controlCenter.card.rimOn": "#FA809A",
+- "surface.controlCenter.label": "#F6F5F8",
+- "surface.controlCenter.labelSecondary": "#CAC7CF",
+- "surface.hud.fill": "#131217CC",
++ "surface.controlCenter.rail.fill": "#11131A",
++ "surface.controlCenter.card.fill": "#252935",
++ "surface.controlCenter.card.rim": "#252935",
++ "surface.controlCenter.card.fillOn": "#3E1E2B",
++ "surface.controlCenter.card.rimOn": "#FF7590",
++ "surface.controlCenter.label": "#F4F5F9",
++ "surface.controlCenter.labelSecondary": "#A6ACBD",
++ "surface.hud.fill": "#181B24CC",
+  "surface.hud.rim": "#FFFFFF24",
+- "surface.hud.label": "#F6F5F8",
++ "surface.hud.label": "#F4F5F9",
+  "surface.hud.blur": 0,
+  "surface.hud.shadowBlur": 0,
+  "pad.studio.grid": 8,
+  "pad.studio.snapDistance": 6,
+  "pad.studio.gridColor": "#FFFFFF1A",
+- "pad.studio.guideColor": "#FA809AE6",
++ "pad.studio.guideColor": "#FF7590E6",
+  "pad.studio.guideWidth": 1.5,
+- "pad.studio.selectedRim": "#CE1E49",
++ "pad.studio.selectedRim": "#D92B50",
+  "pad.studio.handle": 22,
+- "pad.studio.inspector.fill": "#131217",
+- "pad.studio.inspector.rim": "#25232A",
+- "pad.skin.fill": "#0B0A0E99",
++ "pad.studio.inspector.fill": "#181B24",
++ "pad.studio.inspector.rim": "#252935",
++ "pad.skin.fill": "#0B0C1199",
+  "pad.skin.rim": "#E9E7ECB8",
+  "pad.skin.rimWidth": 1.5,
+- "pad.skin.label": "#F6F5F8",
+- "pad.skin.pressed.fill": "#CE1E498C",
+- "pad.skin.pressed.rim": "#FA809A",
++ "pad.skin.label": "#F4F5F9",
++ "pad.skin.pressed.fill": "#D92B508C",
++ "pad.skin.pressed.rim": "#FF7590",
+  "pad.skin.shadow": "#00000073",
+- "popover.fill": "#1A191E",
+- "popover.ink": "#F6F5F8",
+- "popover.inkSecondary": "#CAC7CF",
+- "popover.selectedFill": "#302E36",
+- "popover.selectedInk": "#F6F5F8",
++ "popover.fill": "#1B1E28",
++ "popover.ink": "#F4F5F9",
++ "popover.inkSecondary": "#A6ACBD",
++ "popover.selectedFill": "#343949",
++ "popover.selectedInk": "#F4F5F9",
+  "popover.separator": "#FFFFFF1A",
+  "popover.shadow": "#00000000",
+  "day.popover.fill": "#FFFFFF",
+@@ -655,25 +655,25 @@
+  "hc.popover.inkSecondary": "#FFFFFF",
+  "hc.popover.selectedFill": "#FFFFFF",
+  "hc.popover.selectedInk": "#000000",
+- "detail.card.fill": "#131217",
+- "detail.card.rim": "#25232A",
++ "detail.card.fill": "#181B24",
++ "detail.card.rim": "#252935",
+  "day.detail.card.fill": "#FFFFFF",
+  "day.detail.card.rim": "#E3E2E7",
+  "rating.ringTrack": "#FFFFFF24",
+  "day.rating.ringTrack": "#18161D1F",
+- "rating.good": "#52DB9C",
++ "rating.good": "#5FD99A",
+  "rating.mid": "#F1BF4E",
+- "rating.low": "#FB8763",
++ "rating.low": "#FF8A80",
+  "day.rating.good": "#006940",
+  "day.rating.mid": "#885500",
+  "day.rating.low": "#B5290A",
+- "search.skyTop": "#0B0A0E",
+- "search.skyBottom": "#0B0A0E",
++ "search.skyTop": "#0B0C11",
++ "search.skyBottom": "#0B0C11",
+  "day.search.skyTop": "#F5F4F7",
+  "day.search.skyBottom": "#F5F4F7",
+- "badge.fill": "#0B0A0E",
+- "badge.rim": "#25232A",
+- "badge.ink": "#F6F5F8",
++ "badge.fill": "#0B0C11",
++ "badge.rim": "#252935",
++ "badge.ink": "#F4F5F9",
+  "agent.active.border": "#14B8A6",
+  "agent.active.fill": "#042F2EE6",
+  "agent.active.rim": "#2DD4BF",
+diff --git a/protocol/desktop-config/src/config/host.rs b/protocol/desktop-config/src/config/host.rs
+index 8dbb59c..72fc37e 100644
+--- a/protocol/desktop-config/src/config/host.rs
++++ b/protocol/desktop-config/src/config/host.rs
+@@ -155,6 +155,7 @@ impl HostRecord {
+     /// user added. Every wake gate asks this.
+     pub fn can_wake(&self) -> bool {
+         nightjar_policy::wol::can_wake(self.mac.as_deref(), &self.wake_macs, &self.own_wake_macs)
++            || crate::deck::has_plug(&self.unique_id) // deck: its plug switches it on
+     }
+ 
+     /// Keeps `text` as this device's name for the PC. Empty (or blank) restores the PC's own name.
+diff --git a/protocol/desktop-config/src/config/store.rs b/protocol/desktop-config/src/config/store.rs
+index 2ad7272..ee71ce9 100644
+--- a/protocol/desktop-config/src/config/store.rs
++++ b/protocol/desktop-config/src/config/store.rs
+@@ -428,7 +428,8 @@ pub fn config_dir() -> std::io::Result<PathBuf> {
+                         .join("Nightjar"));
+                 }
+             }
+-            directories::ProjectDirs::from("", "", "Nightjar")
++            // deck: apart from an installed Nightjar
++            directories::ProjectDirs::from("", "", "ArtemisPlus")
+                 .map(|d| d.config_dir().to_path_buf())
+                 .ok_or_else(|| std::io::Error::other("no config directory"))
+         }
+diff --git a/protocol/desktop-config/src/deck.rs b/protocol/desktop-config/src/deck.rs
+new file mode 100644
+index 0000000..ab05e25
+--- /dev/null
++++ b/protocol/desktop-config/src/deck.rs
+@@ -0,0 +1,248 @@
++//! What Artemis+ adds to Nightjar and keeps in its own file, `artemis.json` beside the settings: Home
++//! Assistant's address and token, each PC's plug and power sensor, and whether Home shows the last picture.
++//! The token never goes into a backup, a log or a problem report.
++
++use std::collections::BTreeMap;
++use std::path::{Path, PathBuf};
++use std::sync::{OnceLock, RwLock};
++
++use serde::{Deserialize, Serialize};
++
++const FILE: &str = "artemis.json";
++
++#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
++#[serde(default)]
++pub struct Power {
++    /// The plug the PC hangs on: only ever switched on.
++    pub plug: String,
++    /// What the PC draws.
++    pub sensor: String,
++}
++
++#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
++#[serde(default)]
++pub struct Deck {
++    pub address: String,
++    pub token: String,
++    /// By the PC's own id (`HostRecord::unique_id`).
++    pub pcs: BTreeMap<String, Power>,
++    /// Home shows the last picture of the last stream.
++    pub last_picture: bool,
++}
++
++impl Default for Deck {
++    fn default() -> Self {
++        Self {
++            address: String::new(),
++            token: String::new(),
++            pcs: BTreeMap::new(),
++            last_picture: true,
++        }
++    }
++}
++
++impl Deck {
++    pub fn connected(&self) -> bool {
++        !self.address.is_empty() && !self.token.is_empty()
++    }
++
++    pub fn plug(&self, pc: &str) -> Option<&str> {
++        let plug = self.pcs.get(pc).map(|p| p.plug.as_str());
++        plug.filter(|plug| !plug.is_empty() && self.connected())
++    }
++
++    pub fn sensor(&self, pc: &str) -> Option<&str> {
++        let sensor = self.pcs.get(pc).map(|p| p.sensor.as_str());
++        sensor.filter(|sensor| !sensor.is_empty() && self.connected())
++    }
++}
++
++/// A device in Home Assistant.
++#[derive(Clone, Debug, Default, PartialEq, Eq)]
++pub struct Entity {
++    pub id: String,
++    pub name: String,
++    pub state: String,
++    pub unit: String,
++    pub kind: String,
++}
++
++impl Entity {
++    fn split(&self) -> (&str, &str) {
++        self.id.split_once('.').unwrap_or(("", &self.id))
++    }
++
++    pub fn is_switch(&self) -> bool {
++        matches!(self.split().0, "switch" | "input_boolean" | "light")
++    }
++
++    pub fn is_power(&self) -> bool {
++        self.split().0 == "sensor"
++            && (self.kind == "power" || self.unit == "W" || self.unit == "kW")
++    }
++
++    /// "143 W", or nothing while the sensor has no value.
++    pub fn watts(&self) -> Option<String> {
++        let mut value: f64 = self.state.parse().ok().filter(|v: &f64| v.is_finite())?;
++        if self.unit == "kW" {
++            value *= 1000.0;
++        }
++        Some(if value.abs() < 9.95 {
++            let text = format!("{value:.1} W");
++            if crate::strings::current().decimal_comma() {
++                text.replace('.', ",")
++            } else {
++                text
++            }
++        } else {
++            format!("{} W", value.round())
++        })
++    }
++
++    /// The power sensor that belongs to this plug by its name, if exactly one does: `switch.pc` and
++    /// `sensor.pc_power`.
++    pub fn sensor_in<'a>(&self, all: &'a [Self]) -> Option<&'a Self> {
++        let start = format!("{}_", self.split().1);
++        let mut own = all
++            .iter()
++            .filter(|e| e.is_power() && e.split().1.starts_with(&start));
++        own.next().filter(|_| own.next().is_none())
++    }
++}
++
++/// German or English: Artemis+'s own words are in no table of Nightjar's.
++pub fn say(german: &'static str, english: &'static str) -> &'static str {
++    if crate::strings::current() == crate::strings::Lang::De {
++        german
++    } else {
++        english
++    }
++}
++
++static DECK: RwLock<Option<Deck>> = RwLock::new(None);
++static HOME: OnceLock<PathBuf> = OnceLock::new();
++
++/// Reads the file once at start. A file that cannot be read stays as it is until something is changed.
++pub fn open(dir: &Path) {
++    let read = std::fs::read(dir.join(FILE)).ok();
++    let deck = read.and_then(|bytes| serde_json::from_slice(&bytes).ok());
++    *DECK.write().unwrap_or_else(|e| e.into_inner()) = Some(deck.unwrap_or_default());
++    let _ = HOME.set(dir.to_path_buf());
++}
++
++pub fn get() -> Deck {
++    DECK.read()
++        .unwrap_or_else(|e| e.into_inner())
++        .clone()
++        .unwrap_or_default()
++}
++
++/// Asked for every PC in every frame, so without a copy.
++pub fn has_plug(pc: &str) -> bool {
++    let deck = DECK.read().unwrap_or_else(|e| e.into_inner());
++    deck.as_ref().is_some_and(|deck| deck.plug(pc).is_some())
++}
++
++pub fn has_sensor(pc: &str) -> bool {
++    let deck = DECK.read().unwrap_or_else(|e| e.into_inner());
++    deck.as_ref().is_some_and(|deck| deck.sensor(pc).is_some())
++}
++
++pub fn shows_last_picture() -> bool {
++    let deck = DECK.read().unwrap_or_else(|e| e.into_inner());
++    deck.as_ref().is_none_or(|deck| deck.last_picture)
++}
++
++pub fn change(edit: impl FnOnce(&mut Deck)) -> std::io::Result<()> {
++    let mut deck = DECK.write().unwrap_or_else(|e| e.into_inner());
++    let deck = deck.get_or_insert_default();
++    edit(deck);
++    match HOME.get() {
++        Some(dir) => crate::config::write_private(
++            &dir.join(FILE),
++            &serde_json::to_vec_pretty(deck).map_err(std::io::Error::other)?,
++        ),
++        None => Ok(()),
++    }
++}
++
++/// `text` with this app's name where Nightjar's stands. The few texts that name it are kept, so a page that
++/// draws every frame makes no new ones.
++pub(crate) fn branded(text: &str) -> &str {
++    #[cfg(any(test, feature = "test-lang", feature = "test-support"))]
++    return text;
++    #[cfg(not(any(test, feature = "test-lang", feature = "test-support")))]
++    {
++        use std::collections::HashMap;
++        static KEPT: RwLock<Option<HashMap<String, &'static str>>> = RwLock::new(None);
++        if !text.contains("Nightjar") {
++            return text;
++        }
++        let known = |kept: &Option<HashMap<String, &'static str>>| {
++            kept.as_ref().and_then(|kept| kept.get(text).copied())
++        };
++        if let Some(own) = known(&KEPT.read().unwrap_or_else(|e| e.into_inner())) {
++            return own;
++        }
++        let own: &'static str = Box::leak(text.replace("Nightjar", crate::APP).into_boxed_str());
++        KEPT.write()
++            .unwrap_or_else(|e| e.into_inner())
++            .get_or_insert_default()
++            .insert(text.to_owned(), own);
++        own
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn entity(id: &str, state: &str, unit: &str) -> Entity {
++        Entity {
++            id: id.into(),
++            state: state.into(),
++            unit: unit.into(),
++            ..Entity::default()
++        }
++    }
++
++    #[test]
++    fn watts_are_short_and_a_sensor_without_a_value_says_nothing() {
++        crate::strings::set(crate::strings::Lang::De);
++        let watts = |state, unit| entity("sensor.pc_power", state, unit).watts();
++        assert_eq!(watts("142.6", "W").as_deref(), Some("143 W"));
++        assert_eq!(watts("3.24", "W").as_deref(), Some("3,2 W"));
++        assert_eq!(watts("0.21", "kW").as_deref(), Some("210 W"));
++        assert_eq!(watts("unavailable", "W"), None);
++        assert_eq!(watts("NaN", "W"), None);
++    }
++
++    #[test]
++    fn a_plug_finds_its_own_sensor_only_when_there_is_one() {
++        let plug = entity("switch.pc", "off", "");
++        let mut all = vec![
++            plug.clone(),
++            entity("sensor.pc_power", "3", "W"),
++            entity("sensor.pc_energy", "3", "kWh"),
++            entity("sensor.pcs_power", "3", "W"),
++        ];
++        assert_eq!(plug.sensor_in(&all).unwrap().id, "sensor.pc_power");
++        all.push(entity("sensor.pc_power_2", "3", "W"));
++        assert_eq!(plug.sensor_in(&all), None);
++    }
++
++    #[test]
++    fn a_plug_counts_only_while_home_assistant_is_set_up() {
++        let mut deck = Deck::default();
++        let power = Power {
++            plug: "switch.pc".into(),
++            sensor: String::new(),
++        };
++        deck.pcs.insert("pc".into(), power);
++        assert_eq!(deck.plug("pc"), None);
++        deck.address = "http://ha:8123".into();
++        deck.token = "t".into();
++        assert_eq!(deck.plug("pc"), Some("switch.pc"));
++        assert_eq!((deck.plug("other"), deck.sensor("pc")), (None, None));
++    }
++}
+diff --git a/protocol/desktop-config/src/lib.rs b/protocol/desktop-config/src/lib.rs
+index c2eb168..37569cc 100644
+--- a/protocol/desktop-config/src/lib.rs
++++ b/protocol/desktop-config/src/lib.rs
+@@ -4,11 +4,15 @@
+ 
+ pub const VERSION: &str = env!("NIGHTJAR_VERSION");
+ 
++/// deck: this app's name. Nightjar's own stays in the credits.
++pub const APP: &str = "Artemis+";
++
+ pub mod app_types;
+ pub mod assist;
+ pub mod clips;
+ pub mod config;
+ pub mod controller_layers;
++pub mod deck;
+ pub mod failure_text;
+ pub mod gamepad_types;
+ pub mod host_error;
+diff --git a/protocol/desktop-config/src/strings.rs b/protocol/desktop-config/src/strings.rs
+index 5d8d134..bf892de 100644
+--- a/protocol/desktop-config/src/strings.rs
++++ b/protocol/desktop-config/src/strings.rs
+@@ -276,7 +276,7 @@ pub fn notice_shown(text: &str) -> std::time::Duration {
+ 
+ /// `text` in the language in use.
+ pub fn tr(text: &str) -> &str {
+-    translate(current(), text)
++    crate::deck::branded(translate(current(), text)) // deck: the app's name
+ }
+ 
+ /// A bitrate in the player's language: 12.5 Mbps, in German 12,5 Mbit/s.
+diff --git a/protocol/desktop-media/src/linux_video.rs b/protocol/desktop-media/src/linux_video.rs
+index 9a584ba..fd86151 100644
+--- a/protocol/desktop-media/src/linux_video.rs
++++ b/protocol/desktop-media/src/linux_video.rs
+@@ -569,7 +569,7 @@ mod tests {
+     #[test]
+     fn the_flatpak_drops_the_hosts_va_driver_variables() {
+         // A host's LIBVA_DRIVER_NAME or LIBVA_DRIVERS_PATH names drivers the sandbox lacks.
+-        let manifest = include_str!("../../desktop/packaging/linux/flatpak/io.github.ramazankara.nightjar.yml.in");
++        let manifest = include_str!("../../desktop/packaging/linux/flatpak/de.max.artemisplus.yml.in");
+         for name in ["LIBVA_DRIVER_NAME", "LIBVA_DRIVERS_PATH"] {
+             assert!(manifest.lines().any(|l| l.trim() == format!("- --unset-env={name}")), "{name}");
+         }
+diff --git a/protocol/desktop-media/src/stream/controls.rs b/protocol/desktop-media/src/stream/controls.rs
+index 218f9cf..091c363 100644
+--- a/protocol/desktop-media/src/stream/controls.rs
++++ b/protocol/desktop-media/src/stream/controls.rs
+@@ -1862,6 +1862,11 @@ impl Streaming {
+         lock(&self.shared.host_reason).clone()
+     }
+ 
++    /// deck: the PC this stream plays from.
++    pub fn record(&self) -> &nightjar_desktop_config::config::HostRecord {
++        &self.plan.record
++    }
++
+     /// The app this stream started or joined.
+     pub fn app(&self) -> &App {
+         &self.plan.app
+diff --git a/protocol/desktop-media/src/usb_linux.rs b/protocol/desktop-media/src/usb_linux.rs
+index 3f621fe..a5f01df 100644
+--- a/protocol/desktop-media/src/usb_linux.rs
++++ b/protocol/desktop-media/src/usb_linux.rs
+@@ -34,10 +34,10 @@ const SCRIPT: &str = include_str!("../../desktop/packaging/linux/usb/nightjar-us
+ /// The line an installed helper of this version carries.
+ const VERSION_MARKER: &str = "# nightjar-usb-helper-version: 2";
+ const HELPER: &str = "/usr/lib/nightjar/nightjar-usb-helper";
+-const POLICY: &str = "/usr/share/polkit-1/actions/io.github.ramazankara.nightjar.usb.policy";
++const POLICY: &str = "/usr/share/polkit-1/actions/de.max.artemisplus.usb.policy";
+ const RULE: &str = "/usr/lib/udev/rules.d/90-nightjar-usb.rules";
+ /// Polkit action checked before automatic USB forwarding skips the kernel helper (`#218`).
+-const ACTION_ID: &str = "io.github.ramazankara.nightjar.usb";
++const ACTION_ID: &str = "de.max.artemisplus.usb";
+ /// Where the helper looks for usbip (its own PATH).
+ const SYSTEM_PATH: [&str; 4] = ["/usr/sbin", "/usr/bin", "/sbin", "/bin"];
+ 
+diff --git a/protocol/desktop-media/src/usb_linux/tests.rs b/protocol/desktop-media/src/usb_linux/tests.rs
+index fb1abdb..fc68ea0 100644
+--- a/protocol/desktop-media/src/usb_linux/tests.rs
++++ b/protocol/desktop-media/src/usb_linux/tests.rs
+@@ -460,7 +460,7 @@ fn the_helper_refuses_a_busid_that_is_not_one() {
+ /// writes the same.
+ #[test]
+ fn the_packaged_policy_and_rule_are_the_ones_the_helper_installs() {
+-    let policy = include_str!("../../../desktop/packaging/linux/usb/io.github.ramazankara.nightjar.usb.policy");
++    let policy = include_str!("../../../desktop/packaging/linux/usb/de.max.artemisplus.usb.policy");
+     let rule = include_str!("../../../desktop/packaging/linux/usb/90-nightjar-usb.rules");
+     assert!(SCRIPT.contains(&format!("<<'POLICY'\n{policy}POLICY\n")));
+     assert!(SCRIPT.contains(&format!("<<'RULE'\n{rule}RULE\n")));
+@@ -495,7 +495,7 @@ fn unattended_polkit_check_gates_automatic_kernel_attach_without_prompting() {
+     system.pkcheck = vec!["/bin/sh".into(), allow.into()];
+     assert!(system.allows_unattended());
+     let recorded = std::fs::read_to_string(&log).unwrap();
+-    assert!(recorded.contains("--action-id io.github.ramazankara.nightjar.usb"));
++    assert!(recorded.contains("--action-id de.max.artemisplus.usb"));
+     assert!(recorded.contains("--process "));
+     assert!(!recorded.contains("--allow-user-interaction"));
+     let device = system.open_for("1-2", 0x046d, 0x0825, false).unwrap();
+diff --git a/protocol/desktop-ui/src/deck.rs b/protocol/desktop-ui/src/deck.rs
+new file mode 100644
+index 0000000..15a7663
+--- /dev/null
++++ b/protocol/desktop-ui/src/deck.rs
+@@ -0,0 +1,133 @@
++//! What Artemis+ shows beside Nightjar: the last picture of a game's last stream behind Home and what the PC
++//! draws. The work is done by `nightjar-desktop`'s `deck`, which sets [`HOOKS`].
++
++use std::collections::HashMap;
++use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
++use std::time::Duration;
++
++use egui::{ColorImage, Context, TextureHandle, TextureOptions};
++use nightjar_desktop_config::deck::{self, Entity};
++
++use crate::ambient::{self, PreparedCover};
++
++/// A PC's own id and its app.
++pub type Key = (String, i32);
++
++pub struct Hooks {
++    /// Reads the devices from Home Assistant at an address with a token, and keeps both once that worked.
++    pub connect: fn(&str, &str) -> Result<Vec<Entity>, String>,
++    /// What a PC draws, as last read; the second is called once a newer value is there.
++    pub watts: fn(&str, Box<dyn FnOnce() + Send>) -> Option<String>,
++    /// Reads a game's last picture, which then comes through [`picture_ready`].
++    pub last_picture: fn(Key, Box<dyn FnOnce() + Send>),
++}
++
++pub static HOOKS: OnceLock<Hooks> = OnceLock::new();
++
++enum Slot {
++    Asked,
++    Missing,
++    Ready(ColorImage, PreparedCover),
++    Shown(TextureHandle, Option<TextureHandle>),
++}
++
++/// So many pictures stay on the graphics card.
++const SHOWN: usize = 16;
++
++/// Whether Artemis+'s own layout shows. Nightjar's tests check Nightjar's layout, so only the tests that ask
++/// for this one get it.
++pub fn layout() -> bool {
++    #[cfg(any(test, feature = "test-support"))]
++    return LAYOUT.get();
++    #[cfg(not(any(test, feature = "test-support")))]
++    true
++}
++
++#[cfg(any(test, feature = "test-support"))]
++thread_local! {
++    pub static LAYOUT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
++}
++
++static PICTURES: Mutex<Option<HashMap<Key, Slot>>> = Mutex::new(None);
++
++fn pictures() -> MutexGuard<'static, Option<HashMap<Key, Slot>>> {
++    PICTURES.lock().unwrap_or_else(PoisonError::into_inner)
++}
++
++/// A picture is here, from a worker's thread. `new`: just taken, so it replaces whatever is shown.
++pub fn picture_ready(key: Key, picture: Option<ColorImage>, new: bool) {
++    let slot = match picture {
++        Some(picture) => {
++            let soft = PreparedCover::from_wide(&picture);
++            Slot::Ready(picture, soft)
++        }
++        None => Slot::Missing,
++    };
++    let mut pictures = pictures();
++    let pictures = pictures.get_or_insert_default();
++    if new || matches!(pictures.get(&key), Some(Slot::Asked)) {
++        pictures.insert(key, slot);
++    }
++}
++
++/// The last picture of a game's last stream, and the same out of focus. None while there is none.
++pub(crate) fn last_picture(
++    ctx: &Context,
++    pc: &str,
++    app: i32,
++) -> Option<(TextureHandle, Option<TextureHandle>)> {
++    let hooks = HOOKS.get()?;
++    if pc.is_empty() || !deck::shows_last_picture() {
++        return None;
++    }
++    let key = (pc.to_owned(), app);
++    let mut pictures = pictures();
++    let pictures = pictures.get_or_insert_default();
++    match pictures.remove(&key) {
++        None => {
++            pictures.insert(key.clone(), Slot::Asked);
++            let ctx = ctx.clone();
++            (hooks.last_picture)(key, Box::new(move || ctx.request_repaint()));
++            None
++        }
++        Some(Slot::Ready(picture, prepared)) => {
++            if pictures
++                .values()
++                .filter(|s| matches!(s, Slot::Shown(..)))
++                .count()
++                >= SHOWN
++            {
++                pictures.retain(|_, slot| !matches!(slot, Slot::Shown(..)));
++            }
++            let art = ctx.load_texture("last-picture", picture, TextureOptions::LINEAR);
++            ambient::register_prepared(ctx, art.id(), prepared);
++            let soft = ambient::soft_texture(ctx, art.id());
++            pictures.insert(key, Slot::Shown(art.clone(), soft.clone()));
++            Some((art, soft))
++        }
++        Some(slot) => {
++            let shown = match &slot {
++                Slot::Shown(art, soft) => Some((art.clone(), soft.clone())),
++                _ => None,
++            };
++            pictures.insert(key, slot);
++            shown
++        }
++    }
++}
++
++/// A new renderer has none of the old one's textures: they are read again.
++pub(crate) fn forget_pictures() {
++    *pictures() = None;
++}
++
++/// What this PC draws right now ("143 W"), kept up to date while it is asked for.
++pub fn watts(ctx: &Context, pc: &str) -> Option<String> {
++    let hooks = HOOKS.get()?;
++    if !deck::has_sensor(pc) {
++        return None;
++    }
++    ctx.request_repaint_after(Duration::from_secs(5));
++    let again = ctx.clone();
++    (hooks.watts)(pc, Box::new(move || again.request_repaint()))
++}
+diff --git a/protocol/desktop-ui/src/lib.rs b/protocol/desktop-ui/src/lib.rs
+index 89de4bf..c49b51a 100644
+--- a/protocol/desktop-ui/src/lib.rs
++++ b/protocol/desktop-ui/src/lib.rs
+@@ -14,6 +14,7 @@ pub mod console;
+ pub mod coop_page;
+ pub mod cover_choice;
+ pub mod cover_queue;
++pub mod deck; // deck: Artemis+
+ pub mod device;
+ pub mod folders_page;
+ pub mod glyphs;
+diff --git a/protocol/desktop-ui/src/ui.rs b/protocol/desktop-ui/src/ui.rs
+index cb4f87b..59f3294 100644
+--- a/protocol/desktop-ui/src/ui.rs
++++ b/protocol/desktop-ui/src/ui.rs
+@@ -10,12 +10,13 @@ pub mod control_center_cards;
+ mod controller_remaps;
+ mod controller_studio;
+ mod covers;
+-#[cfg(any(feature = "demo-library", test))]
+-pub mod demo;
+ #[allow(
+     dead_code,
+     reason = "generated: every token is listed, the pages use them as they are redesigned"
+ )]
++mod deck_look; // deck: Artemis+
++#[cfg(any(feature = "demo-library", test))]
++pub mod demo;
+ pub(crate) mod design_tokens;
+ mod destinations;
+ mod dialogs;
+@@ -33,13 +34,13 @@ mod hdr_calibration;
+ mod help;
+ mod home;
+ mod host_details_limiter;
+-pub mod macro_editor;
+ pub mod hub_conflict;
+ mod icons;
+ mod latency_bench;
+ pub mod launch_curtain;
+ mod launch_scene;
+ mod library;
++pub mod macro_editor;
+ mod navigation;
+ pub mod numpad;
+ pub mod onscreen_pad;
+@@ -88,8 +89,8 @@ pub use about::SOURCE as ABOUT_SOURCE;
+ pub use cards::focus_has_options;
+ use cards::*;
+ pub(crate) use chrome::BACK_SIZE;
+-pub use covers::{is_no_game, tile_ends};
+ use covers::*;
++pub use covers::{is_no_game, tile_ends};
+ #[cfg(any(target_os = "ios", test))]
+ pub use dialogs::MenuOutcome;
+ use dialogs::*;
+@@ -1083,6 +1084,9 @@ impl Launcher {
+         });
+         cover_page(&ctx, false);
+         self.paint_ground(ui);
++        if crate::deck::layout() {
++            self.deck_foot(ui); // deck
++        }
+         self.paint_hints(ui, &view);
+         if blocked {
+             self.focus_screen = held_focus;
+@@ -1129,7 +1133,9 @@ impl Launcher {
+         if let Some(waking_view) = &view.waking {
+             waking(&ctx, waking_view, &mut commands);
+         }
+-        if frame::has_bottom_bar(&ctx) {
++        if frame::has_bottom_bar(&ctx) && crate::deck::layout() {
++            self.deck_nav(ui, &view, blocked, &mut commands); // deck
++        } else if frame::has_bottom_bar(&ctx) {
+             self.bottom_bar(ui, blocked, &mut commands);
+         } else if let Some(duo) = safe_area::duo(&ctx) {
+             self.side_rail(ui, duo, blocked, &mut commands);
+diff --git a/protocol/desktop-ui/src/ui/about.rs b/protocol/desktop-ui/src/ui/about.rs
+index cc40e67..8b038f2 100644
+--- a/protocol/desktop-ui/src/ui/about.rs
++++ b/protocol/desktop-ui/src/ui/about.rs
+@@ -6,13 +6,13 @@
+ use super::*;
+ 
+ /// Where Source and licenses goes, as on Android.
+-pub const SOURCE: &str = "https://github.com/RamazanKara/nightjar";
++pub const SOURCE: &str = "https://github.com/fightmaster55-art/artemis-plus"; // deck
+ 
+ /// Quiet optional support link, shown alongside Source and licenses.
+ pub const SUPPORT: &str = "https://buymeacoffee.com/RamazanKara";
+ 
+ /// The app's name, a name in every language.
+-const NAME: &str = "Nightjar";
++const NAME: &str = nightjar_desktop_config::APP;
+ 
+ /// The copyright line: a legal notice, the same in every language.
+ const COPYRIGHT: &str = "Copyright © 2026 RamazanKara · GPL-3.0-only";
+@@ -27,7 +27,14 @@ pub(super) struct Credit {
+ }
+ 
+ /// The projects Nightjar is a fork of or ports from, all GPL-3.0, Moonlight first.
+-pub(super) const CREDITS: [Credit; 9] = [
++pub(super) const CREDITS: [Credit; 10] = [
++    // deck: what Artemis+ for the desktop is built on.
++    Credit {
++        name: "Nightjar",
++        by: "RamazanKara",
++        contributors: true,
++        licence: "GPL-3.0",
++    },
+     Credit {
+         name: "Moonlight Android",
+         by: "Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy",
+diff --git a/protocol/desktop-ui/src/ui/chrome.rs b/protocol/desktop-ui/src/ui/chrome.rs
+index b91019a..965ef76 100644
+--- a/protocol/desktop-ui/src/ui/chrome.rs
++++ b/protocol/desktop-ui/src/ui/chrome.rs
+@@ -50,7 +50,7 @@ impl Place {
+         }
+     }
+ 
+-    const fn icon(self) -> Icon {
++    pub(super) const fn icon(self) -> Icon {
+         match self {
+             Self::Games => Icon::Gamepad,
+             Self::Work => Icon::Work,
+@@ -437,6 +437,10 @@ impl Launcher {
+         blocked: bool,
+         commands: &mut Vec<Command>,
+     ) {
++        // deck
++        if crate::deck::layout() {
++            return self.deck_bar(ui, bar, view, commands);
++        }
+         let low = form.is_low();
+         let narrow = frame::is_narrow(ui.ctx());
+         let (mark, name_font, name_gap, after) = if low {
+@@ -636,10 +640,29 @@ impl Launcher {
+         }
+     }
+ 
++    /// deck: split screen, Help and Quit at the bar's end.
++    pub(super) fn deck_tools(
++        &mut self,
++        ui: &mut Ui,
++        bar: Rect,
++        view: &View<'_>,
++        commands: &mut Vec<Command>,
++    ) {
++        let fit = Fit {
++            name: false,
++            words: false,
++            icons: false,
++            field: false,
++            picker: 0.0,
++        };
++        let tools = (false, !self.tv && !self.ios, self.quits_here());
++        self.bar_end_group(ui, bar, view, fit, tools, commands);
++    }
++
+     /// One destination's button, wherever its form puts it: `slot` takes the press, `lift` shows the pointer
+     /// over it, `paint` draws the rest.
+     #[allow(clippy::too_many_arguments)]
+-    fn destination(
++    pub(super) fn destination(
+         &mut self,
+         ui: &mut Ui,
+         place: Place,
+@@ -697,7 +720,11 @@ impl Launcher {
+         // Focus moved by the arrow keys never reads as gained: a new key is what tells.
+         if response.has_focus() && self.focused_key.as_deref() != Some(key) {
+             self.focused_key = Some(key.to_owned());
+-            self.page_to_top = ToTop::Glide;
++            // deck: the bar at the bottom leaves the page where it is
++            let low = response.rect.top() > response.ctx.content_rect().center().y;
++            if !(low && crate::deck::layout()) {
++                self.page_to_top = ToTop::Glide;
++            }
+         }
+         if self.restore_key.as_deref() == Some(key) {
+             self.restore_key = None;
+diff --git a/protocol/desktop-ui/src/ui/chrome/tools.rs b/protocol/desktop-ui/src/ui/chrome/tools.rs
+index 3b39c16..f776576 100644
+--- a/protocol/desktop-ui/src/ui/chrome/tools.rs
++++ b/protocol/desktop-ui/src/ui/chrome/tools.rs
+@@ -123,14 +123,14 @@ impl Launcher {
+     }
+ 
+     /// The picker's width with the whole of its PC's name.
+-    pub(super) fn picker_width(&self, ui: &Ui, view: &View<'_>) -> f32 {
++    pub(in crate::ui) fn picker_width(&self, ui: &Ui, view: &View<'_>) -> f32 {
+         let name = self.capsule_host(view).map_or("", |h| h.display_name());
+         let name = measure(ui, name, semibold(text::CONTROL)).min(NAME_MOST);
+         2.0 * PICKER_PAD - CHEVRON_INSET + DOT + CHEVRON + 2.0 * PICKER_GAP + name
+     }
+ 
+     /// The selected PC: its state, its name, and the list of the others.
+-    pub(super) fn pc_picker(&mut self, ui: &mut Ui, rect: Rect, view: &View<'_>) {
++    pub(in crate::ui) fn pc_picker(&mut self, ui: &mut Ui, rect: Rect, view: &View<'_>) {
+         let Some(host) = self.capsule_host(view) else {
+             return;
+         };
+diff --git a/protocol/desktop-ui/src/ui/control_center/geometry.rs b/protocol/desktop-ui/src/ui/control_center/geometry.rs
+index 4d6a2cb..1279ee3 100644
+--- a/protocol/desktop-ui/src/ui/control_center/geometry.rs
++++ b/protocol/desktop-ui/src/ui/control_center/geometry.rs
+@@ -95,7 +95,11 @@ impl Room {
+             Placement::Sheet => self.rect.width(),
+         };
+         let size = vec2(width, height.map_or(most, |height| height.min(most)));
+-        let panel = Rect::from_min_max(self.rect.max - size, self.rect.max);
++        let mut panel = Rect::from_min_max(self.rect.max - size, self.rect.max);
++        // deck: at the right side, in the middle of its height
++        if crate::deck::layout() {
++            panel = panel.translate(vec2(0.0, -(self.rect.height() - size.y) / 2.0));
++        }
+         let pad = match self.compact {
+             true => vec2(space::L, 14.0),
+             false => vec2(space::L, space::L),
+diff --git a/protocol/desktop-ui/src/ui/control_center/modules.rs b/protocol/desktop-ui/src/ui/control_center/modules.rs
+index 33ebcb7..cedead5 100644
+--- a/protocol/desktop-ui/src/ui/control_center/modules.rs
++++ b/protocol/desktop-ui/src/ui/control_center/modules.rs
+@@ -81,7 +81,11 @@ pub fn grid<'a>(
+                 .all(|(_, item)| tile::need(ui, item, *font) <= cell)
+         })
+         .unwrap_or(12.0);
+-    let look = Look { font, filled: true };
++    let look = Look {
++        font,
++        filled: true,
++        beside: false, // deck
++    };
+     let rows = items.len().div_ceil(COLUMNS) as f32;
+     let height = TILE_H.max(least);
+     let size = vec2(width, rows * (height + GAP) - GAP);
+diff --git a/protocol/desktop-ui/src/ui/control_center/row.rs b/protocol/desktop-ui/src/ui/control_center/row.rs
+index 128847c..9c8bc69 100644
+--- a/protocol/desktop-ui/src/ui/control_center/row.rs
++++ b/protocol/desktop-ui/src/ui/control_center/row.rs
+@@ -301,7 +301,69 @@ fn rails(ui: &Ui, room: &Room, row: &Row<'_>) -> Option<Layout> {
+ /// The room for the facts beside Return to stream on a phone on its side.
+ const PILL_BESIDE: f32 = 200.0;
+ 
++/// deck: the panel at the right side, as on the phone: how the stream stands, the tiles two to a row, Return to
++/// stream, and the ways out under it.
++fn side_panel(ui: &Ui, room: &Room, row: &Row<'_>) -> Layout {
++    const WIDTH: f32 = 420.0;
++    let pad = space::L;
++    let width = room.rect.width().min(WIDTH).floor();
++    let out = |item: &Item<'_>| matches!(item.id, "disconnect" | "close_game" | "quit_game");
++    let grid: Vec<(bool, usize)> = (0..row.left.len())
++        .map(|at| (true, at))
++        .chain((0..row.right.len()).map(|at| (false, at)))
++        .filter(|(left, at)| *left || !out(&row.right[*at]))
++        .collect();
++    let ways: Vec<usize> = (0..row.right.len())
++        .filter(|at| out(&row.right[*at]))
++        .collect();
++    let rows = grid.len().div_ceil(2) as f32;
++    let head = pill::height(room);
++    let base = 2.0 * (BASE_H - 8.0) + GAP;
++    let fixed = 2.0 * pad + head + space::M + space::L + base;
++    let most = room.rect.height();
++    let tile_h = (((most - fixed + GAP) / rows) - GAP)
++        .clamp(36.0, 62.0)
++        .floor();
++    let high = (fixed + rows * (tile_h + GAP) - GAP).min(most);
++    let top = (room.rect.center().y - high / 2.0).round();
++    let bar = Rect::from_min_size(pos2(room.rect.right() - width, top), vec2(width, high));
++    let inside = bar.shrink(pad);
++    let half = ((inside.width() - GAP) / 2.0).floor();
++    let (mut left, mut right) = (Vec::new(), Vec::new());
++    for (place, (own, at)) in grid.iter().enumerate() {
++        let min = pos2(
++            inside.left() + (place % 2) as f32 * (half + GAP),
++            inside.top() + head + space::M + (place / 2) as f32 * (tile_h + GAP),
++        );
++        let rect = Rect::from_min_size(min, vec2(half, tile_h));
++        if *own { &mut left } else { &mut right }.push((*at, rect));
++    }
++    let last = inside.with_min_y(inside.bottom() - (BASE_H - 8.0));
++    let resume = last.translate(vec2(0.0, -(BASE_H - 8.0 + GAP)));
++    match ways[..] {
++        [leave] => right.push((leave, last)),
++        [leave, quit, ..] => {
++            right.push((leave, last.with_max_x(last.left() + half)));
++            right.push((quit, last.with_min_x(last.right() - half)));
++        }
++        [] => {}
++    }
++    let all: Vec<&Item<'_>> = row.left.iter().chain(&row.right).collect();
++    Layout {
++        surfaces: vec![bar],
++        left,
++        right,
++        resume,
++        font: font_for(ui, &all, half),
++        pill: Some(inside.with_max_y(inside.top() + head)),
++    }
++}
++
+ fn layout(ui: &Ui, room: &Room, row: &Row<'_>) -> Layout {
++    // deck
++    if crate::deck::layout() {
++        return side_panel(ui, room, row);
++    }
+     if room.placement == Placement::Sheet {
+         return sheet(ui, room, row);
+     }
+@@ -339,7 +401,8 @@ pub fn row(ctx: &Context, state: &mut State, frame: &Frame<'_>, row: &Row<'_>) -
+         );
+         let look = Look {
+             font: plan.font,
+-            filled: false,
++            filled: crate::deck::layout(), // deck
++            beside: crate::deck::layout(),
+         };
+         for (at, rect) in &plan.left {
+             press(ui, *rect, &row.left[*at], look, shown);
+@@ -588,6 +651,7 @@ pub fn question(
+         let look = Look {
+             font: font_for(ui, &[&cancel, &go], cell),
+             filled: true,
++            beside: false, // deck
+         };
+         if tile::tile(ui, back, item_id(cancel.id), &cancel, look).clicked() {
+             answer = Some(Answer::No);
+diff --git a/protocol/desktop-ui/src/ui/control_center/tile.rs b/protocol/desktop-ui/src/ui/control_center/tile.rs
+index 7cafa89..c78942e 100644
+--- a/protocol/desktop-ui/src/ui/control_center/tile.rs
++++ b/protocol/desktop-ui/src/ui/control_center/tile.rs
+@@ -85,6 +85,8 @@ pub(super) struct Look {
+     pub font: f32,
+     /// On a fill of its own at rest, as in More's grid.
+     pub filled: bool,
++    /// deck: the icon beside the words, as on the phone.
++    pub beside: bool,
+ }
+ 
+ /// `text` in the middle of `width` points, in at most `rows` lines.
+@@ -198,6 +200,17 @@ pub(super) fn tile(ui: &Ui, rect: Rect, id: Id, item: &Item<'_>, look: Look) ->
+     };
+     let mark = if on { ruby_ink() } else { ink };
+     surface(ui, rect, item, look, &response, enabled);
++    // deck
++    if look.beside {
++        beside(ui, rect, item, (ink, quiet, mark), enabled);
++        focus_ring(ui, rect, &response, RADIUS);
++        let (said, switch) = (item.said(), item.on);
++        response.widget_info(|| match switch {
++            Some(on) => egui::WidgetInfo::selected(egui::Role::CheckBox, enabled, on, &said),
++            None => egui::WidgetInfo::labeled(egui::Role::Button, enabled, &said),
++        });
++        return response.on_hover_text(item.said());
++    }
+ 
+     let room = rect.width() - 2.0 * AIR;
+     let state = item
+@@ -259,6 +272,52 @@ pub(super) fn tile(ui: &Ui, rect: Rect, id: Id, item: &Item<'_>, look: Look) ->
+     }
+ }
+ 
++/// deck: the icon at the left, the name and how it stands at its right.
++fn beside(
++    ui: &Ui,
++    rect: Rect,
++    item: &Item<'_>,
++    (ink, quiet, mark): (Color32, Color32, Color32),
++    enabled: bool,
++) {
++    const PAD: f32 = 14.0;
++    let mut painter = ui.painter().clone();
++    if !enabled {
++        painter.multiply_opacity(DISABLED);
++    }
++    let y = rect.center().y;
++    let icon = Rect::from_center_size(pos2(rect.left() + PAD + ICON / 2.0, y), Vec2::splat(ICON));
++    glyphs::icon(&painter, icon, item.icon, mark);
++    let left = icon.right() + 10.0;
++    let room = rect.right() - PAD / 2.0 - left;
++    let cut = |words: &str, font: FontId, ink: Color32| {
++        let mut job = LayoutJob::simple_singleline(words.to_owned(), font, ink);
++        job.wrap = egui::text::TextWrapping::truncate_at_width(room);
++        ui.painter().layout_job(job)
++    };
++    let font = [14.0, 13.0, 12.0]
++        .into_iter()
++        .find(|size| {
++            let laid = ui
++                .painter()
++                .layout_no_wrap(item.label.to_owned(), semibold(*size), ink);
++            laid.size().x <= room
++        })
++        .unwrap_or(12.0);
++    let name = cut(item.label, semibold(font), ink);
++    let state = item
++        .state
++        .as_deref()
++        .map(|state| cut(state, regular(text::CAPTION), quiet));
++    let high = name.size().y + state.as_ref().map_or(0.0, |s| s.size().y + 1.0);
++    let top = y - high / 2.0;
++    let under = top + name.size().y + 1.0;
++    painter.galley(pos2(left, top), name, ink);
++    if let Some(state) = state {
++        painter.galley(pos2(left, under), state, quiet);
++    }
++}
++
+ /// How much of its strength something keeps that can't be pressed now.
+ const DISABLED: f32 = 0.55;
+ 
+diff --git a/protocol/desktop-ui/src/ui/deck_look.rs b/protocol/desktop-ui/src/ui/deck_look.rs
+new file mode 100644
+index 0000000..3c1650d
+--- /dev/null
++++ b/protocol/desktop-ui/src/ui/deck_look.rs
+@@ -0,0 +1,539 @@
++//! Artemis+'s layout, as on the phone: the PC and what it draws at the top, the last stream in a card, earlier
++//! streams as pictures, and the destinations with Search in a bar that floats at the bottom.
++
++use egui::TextureHandle;
++use egui::epaint::Mesh;
++use nightjar_desktop_config::deck::say;
++
++use super::chrome::{Place, measure};
++use super::covers::{cover_art, cover_uv};
++use super::design_tokens as t;
++use super::frame;
++use super::stage::{Line, Picture, Placed, line_galley, paint_line};
++use super::*;
++
++/// The bar at the bottom.
++const BAR: Vec2 = vec2(440.0, 68.0);
++const BAR_AIR: f32 = 16.0;
++/// The room a page leaves at its end, so nothing hides behind the bar.
++pub(super) const FOOT: f32 = 104.0;
++
++/// The card of the last stream.
++const PAD: f32 = 10.0;
++const ROUND: f32 = 28.0;
++
++/// A tile of an earlier stream.
++pub(super) const SHOT: Vec2 = vec2(232.0, 131.0);
++pub(super) const SHOT_WORDS: f32 = 52.0;
++
++fn word(place: Place) -> &'static str {
++    match place {
++        Place::Games => say("Start", "Home"),
++        _ => tr(place.name()),
++    }
++}
++
++/// `texture` over `rect`, cut to fill it, with round corners.
++fn picture(ui: &Ui, texture: &TextureHandle, rect: Rect, round: f32, tint: Color32) {
++    let uv = cover_uv(texture.size_vec2(), rect.size());
++    ui.painter()
++        .add(egui::epaint::RectShape::filled(rect, round, tint).with_texture(texture.id(), uv));
++}
++
++/// The colours of `texture` behind the top of a page, gone at the foot of `rect`.
++fn behind(ui: &Ui, texture: &TextureHandle, rect: Rect) {
++    let uv = cover_uv(texture.size_vec2(), rect.size());
++    let mut mesh = Mesh::with_texture(texture.id());
++    for (y, v, alpha) in [
++        (rect.top(), uv.top(), 0.5),
++        (rect.center().y, uv.center().y, 0.34),
++        (rect.bottom(), uv.bottom(), 0.0),
++    ] {
++        for (x, u) in [(rect.left(), uv.left()), (rect.right(), uv.right())] {
++            mesh.vertices.push(egui::epaint::Vertex {
++                pos: pos2(x, y),
++                uv: pos2(u, v),
++                color: Color32::WHITE.gamma_multiply(alpha),
++            });
++        }
++    }
++    for at in [0, 2] {
++        mesh.add_triangle(at, at + 1, at + 2);
++        mesh.add_triangle(at + 1, at + 3, at + 2);
++    }
++    ui.painter().add(mesh);
++}
++
++/// How high the card is in this window.
++fn card_height(ctx: &egui::Context) -> f32 {
++    (ctx.content_rect().height() * 0.34).clamp(196.0, 340.0)
++}
++
++/// The last stream: its picture at the left, and at the right what it is and the actions, which the caller puts
++/// in their room.
++pub(super) fn card(
++    ui: &mut Ui,
++    art: Picture,
++    title: &str,
++    status: Option<&Line>,
++    lines: &[Line],
++) -> Placed {
++    let ctx = ui.ctx().clone();
++    let screen = ctx.content_rect();
++    let page = ui.available_rect_before_wrap();
++    let height = card_height(&ctx);
++    let top = page.top() + frame::bar_end(&ctx) + 4.0;
++    let card = Rect::from_min_size(pos2(page.left(), top), vec2(page.width(), height));
++    let whole = Rect::from_min_max(
++        pos2(screen.left(), page.top()),
++        pos2(screen.right(), card.bottom() + 120.0),
++    );
++    let soft = match &art {
++        Picture::Wide { soft, .. } | Picture::Cover { soft, .. } => soft.clone(),
++        _ => None,
++    };
++    if let Some(soft) = &soft {
++        behind(ui, soft, whole);
++    }
++    let mut out = Vec::new();
++    let fill = Color32::from_rgba_unmultiplied(0x11, 0x13, 0x1a, 0xd8);
++    let fill = if look() == Look::Night && !high_contrast() {
++        fill
++    } else {
++        *SURFACE
++    };
++    glass::solid(&mut out, &ctx, card, ROUND, fill);
++    ui.painter().extend(out);
++
++    let high = height - 2.0 * PAD;
++    let width = (high * 16.0 / 9.0).min(page.width() * 0.5).round();
++    let shot = Rect::from_min_size(card.min + Vec2::splat(PAD), vec2(width, high));
++    let round = ROUND - PAD;
++    let shown = match &art {
++        Picture::Plain => None,
++        Picture::Wide { art, .. } => {
++            picture(ui, art, shot, round, Color32::WHITE);
++            Some(shot)
++        }
++        Picture::Cover { sharp, .. } | Picture::Tile { sharp, .. } => {
++            let mut shapes = Vec::new();
++            glass::solid(&mut shapes, &ctx, shot, round, *SURFACE_HIGHEST);
++            ui.painter().extend(shapes);
++            if let Some(soft) = &soft {
++                picture(ui, soft, shot, round, Color32::WHITE);
++            }
++            let size = vec2((high * t::COVER_ASPECT).round(), high);
++            let at = Rect::from_center_size(shot.center(), size);
++            let mut shapes = Vec::new();
++            cover_art(
++                ui,
++                &mut shapes,
++                at,
++                size.x,
++                0.0,
++                sharp.id,
++                &sharp.title,
++                sharp.art.as_ref(),
++                true,
++            );
++            ui.painter().extend(shapes);
++            Some(shot)
++        }
++    };
++    let left = shown.map_or(card.left() + 24.0, |shot| shot.right() + 24.0);
++    let right = card.right() - 24.0;
++    let room = (right - left).max(80.0);
++    let actions = Rect::from_min_max(
++        pos2(left, card.bottom() - PAD - 10.0 - Size::STAGE.height),
++        pos2(right, card.bottom() - PAD - 10.0),
++    );
++    let mut y = card.top() + PAD + 8.0;
++    let says = |ui: &mut Ui, line: &Line, n: usize, y: &mut f32| {
++        let galley = line_galley(ui, line, room);
++        if *y + galley.size().y > actions.top() - 4.0 {
++            return;
++        }
++        let at = pos2(left, *y);
++        *y += galley.size().y + 4.0;
++        ui.interact(
++            Rect::from_min_size(at, galley.size()),
++            Id::unique(("home-card-line", n)),
++            Sense::hover(),
++        )
++        .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &line.words));
++        paint_line(ui.painter(), at, line, galley);
++    };
++    if let Some(status) = status {
++        says(ui, status, 0, &mut y);
++    }
++    let size = if height > 250.0 { 34.0 } else { 26.0 };
++    let mut job =
++        egui::text::LayoutJob::simple_singleline(title.to_owned(), bold(size), *ON_SURFACE);
++    job.wrap = egui::text::TextWrapping {
++        max_width: room,
++        max_rows: if height > 250.0 { 2 } else { 1 },
++        break_anywhere: false,
++        overflow_character: Some('\u{2026}'),
++    };
++    let name = ui.painter().layout_job(job);
++    let title = Rect::from_min_size(pos2(left, y), name.size());
++    ui.painter().galley(title.min, name, *ON_SURFACE);
++    y = title.bottom() + 6.0;
++    for (n, line) in lines.iter().enumerate() {
++        says(ui, line, n + 1, &mut y);
++    }
++    ui.advance_cursor_after_rect(Rect::from_min_max(
++        page.min,
++        pos2(page.right(), card.bottom() + 8.0),
++    ));
++    Placed {
++        stage: Rect::from_min_max(
++            pos2(screen.left(), page.top()),
++            pos2(screen.right(), card.bottom()),
++        ),
++        title,
++        actions,
++        cover: shown,
++        upright: false,
++        over_art: false,
++    }
++}
++
++impl Launcher {
++    /// The PC this is about, what it draws and Sleep at the start; split screen, Help and Quit at the end.
++    pub(super) fn deck_bar(
++        &mut self,
++        ui: &mut Ui,
++        bar: Rect,
++        view: &View<'_>,
++        commands: &mut Vec<Command>,
++    ) {
++        const GAP: f32 = 8.0;
++        let mut x = bar.left();
++        if !view.hosts.list.is_empty() {
++            let width = self.picker_width(ui, view).min(bar.width() * 0.5);
++            let picker = Rect::from_min_size(bar.min, vec2(width, bar.height()));
++            self.pc_picker(ui, picker, view);
++            x = picker.right() + GAP;
++        }
++        let host = self.capsule_host(view);
++        if let Some(watts) = host.and_then(|h| crate::deck::watts(ui.ctx(), &h.record.unique_id)) {
++            let galley =
++                ui.painter()
++                    .layout_no_wrap(watts.clone(), semibold(text::CONTROL), *ON_SURFACE);
++            let size = vec2(galley.size().x + 32.0, bar.height());
++            let rect = Rect::from_min_size(pos2(x, bar.top()), size);
++            let mut out = Vec::new();
++            Tone::Quiet.paint(&mut out, ui.ctx(), rect, t::RADIUS_CAPSULE);
++            ui.painter().extend(out);
++            ui.interact(rect, Id::unique("top-watts"), Sense::hover())
++                .on_hover_text(say("Verbrauch des PCs", "What the PC draws"))
++                .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &watts));
++            let at = rect.center() - galley.size() / 2.0;
++            ui.painter().galley(at, galley, *ON_SURFACE);
++            x = rect.right() + GAP;
++        }
++        if let Some(host) = host.filter(|h| h.sleep_option() == Some(Ok(()))) {
++            let rect = Rect::from_min_size(pos2(x, bar.top()), Vec2::splat(bar.height()));
++            let said = tr("Sleep PC");
++            let face = Face::new(Some(Icon::Moon), "", Tone::Quiet, Size::CONTROL).said(said);
++            let sleep = button_in(ui, rect, Id::unique("top-sleep"), face, true);
++            let sleep = sleep.on_hover_text(said);
++            self.focus_chrome(&sleep, "top-sleep");
++            if sleep.clicked()
++                && let Some(dialog) =
++                    self.choose_host_option(host, dialogs::HostOption::Sleep, commands)
++            {
++                self.ask(dialog);
++            }
++        }
++        self.deck_tools(ui, bar, view, commands);
++    }
++
++    /// The bar at the bottom: the destinations, and Search in a button of its own beside them.
++    pub(super) fn deck_nav(
++        &mut self,
++        page: &Ui,
++        view: &View<'_>,
++        blocked: bool,
++        commands: &mut Vec<Command>,
++    ) {
++        const INSET: f32 = 6.0;
++        const ICON: f32 = 23.0;
++        const GAP: f32 = 10.0;
++        let ctx = page.ctx();
++        let screen = ctx.content_rect();
++        let bottom = screen.bottom() - safe_area::safe_area(ctx).bottom - BAR_AIR;
++        let searches = !view.hosts.list.is_empty();
++        let extra = if searches { BAR.y + GAP } else { 0.0 };
++        let width = BAR.x.min(screen.width() - 32.0 - extra);
++        let left = (screen.center().x - (width + extra) / 2.0).round();
++        let bar = Rect::from_min_size(pos2(left, bottom - BAR.y), vec2(width, BAR.y));
++        let whole = bar.with_max_x(bar.right() + extra);
++        let places = self.places();
++        let current = self.place();
++        egui::Area::new(Id::unique("bottom-bar"))
++            .accessibility_parent(page.unique_id())
++            .order(egui::Order::Middle)
++            .fixed_pos(whole.min)
++            .constrain(false)
++            .show(ctx, |ui| {
++                if blocked {
++                    ui.visuals_mut().disabled_alpha = 1.0;
++                    ui.disable();
++                }
++                ui.set_min_size(whole.size());
++                let ground = |ui: &Ui, rect: Rect| {
++                    let mut out = Vec::new();
++                    let shadow = egui::Shadow {
++                        offset: [0, 6],
++                        blur: 24,
++                        spread: 0,
++                        color: Color32::from_black_alpha(110),
++                    };
++                    let round = rect.height() / 2.0;
++                    out.push(shadow.as_shape(rect, round).into());
++                    glass::group(&mut out, ui.ctx(), rect, round, group_fill());
++                    glass::solid(&mut out, ui.ctx(), rect, round, *SURFACE_HIGHEST);
++                    if high_contrast() {
++                        glass::rim(&mut out, ui.ctx(), rect, round, 1.0, &|_| *OUTLINE);
++                    }
++                    ui.painter().extend(out);
++                };
++                ground(ui, bar);
++                // The gaps between the buttons must not reach the page under them.
++                ui.interact(bar, Id::unique("bottom-bar-ground"), Sense::CLICK);
++                let inside = bar.shrink(INSET);
++                let width = inside.width() / places.len().max(1) as f32;
++                let round = inside.height() / 2.0;
++                for (n, place) in places.iter().enumerate() {
++                    let cell = Rect::from_min_size(
++                        pos2(inside.left() + width * n as f32, inside.top()),
++                        vec2(width, inside.height()),
++                    );
++                    let on = current == Some(*place);
++                    if on {
++                        let mut out = Vec::new();
++                        glass::solid(&mut out, ui.ctx(), cell, round, *MOON_CONTAINER);
++                        ui.painter().extend(out);
++                    }
++                    let ink = if on { *ACCENT_TEXT } else { *ON_SURFACE_VARIANT };
++                    let words = if on { *ACCENT_TEXT } else { *ON_SURFACE };
++                    let said = word(*place);
++                    let size = t::TYPE_TAB_SIZE;
++                    let size = size.min(size * (width - 10.0) / measure(ui, said, semibold(size)));
++                    let name = ui
++                        .painter()
++                        .layout_no_wrap(said.to_owned(), semibold(size), words);
++                    let response =
++                        self.destination(ui, *place, cell, cell, on, blocked, |ui, _| {
++                            let center = cell.center();
++                            let icon =
++                                Rect::from_center_size(center - vec2(0.0, 9.0), Vec2::splat(ICON));
++                            icons::paint(ui.painter(), place.icon(), icon, ink);
++                            let at = pos2(center.x - name.size().x / 2.0, center.y + 6.0);
++                            ui.painter().galley(at, name, words);
++                        });
++                    if response.has_focus() {
++                        focus_ring_inside(ui.painter(), cell, round as u8);
++                    }
++                    if response.clicked() {
++                        self.go_place(ui, *place, commands);
++                    }
++                }
++                if !searches {
++                    return;
++                }
++                let round =
++                    Rect::from_min_size(pos2(bar.right() + GAP, bar.top()), Vec2::splat(BAR.y));
++                ground(ui, round);
++                let searching = self.searching();
++                let response = ui
++                    .interact(round, Id::unique("top-search-button"), Sense::click())
++                    .on_hover_cursor(egui::CursorIcon::PointingHand)
++                    .on_hover_text(tr("Search"));
++                response.widget_info(|| {
++                    egui::WidgetInfo::labeled(egui::Role::Button, !blocked, tr("Search"))
++                });
++                self.focus_chrome(&response, "top-search");
++                let feel = glass::feel(ui.ctx(), &response, 1.0, 1.0);
++                let mut out = Vec::new();
++                paint_lift(&mut out, ui.ctx(), round, BAR.y / 2.0, feel.lift);
++                let at = Rect::from_center_size(round.center(), Vec2::splat(24.0));
++                let ink = if searching { *ACCENT_TEXT } else { *ON_SURFACE };
++                out.extend(icons::shapes(Icon::Search, at, ink));
++                ui.painter().extend(out);
++                if response.has_focus() {
++                    focus_ring_inside(ui.painter(), round, (BAR.y / 2.0) as u8);
++                }
++                if response.clicked() {
++                    self.open_search();
++                }
++            });
++    }
++
++    /// What lies under the bar at the bottom fades out, so its words never run into the page's.
++    pub(super) fn deck_foot(&self, page: &Ui) {
++        let ctx = page.ctx();
++        let screen = ctx.content_rect();
++        let canvas = frame::canvas(ctx);
++        let mut mesh = Mesh::default();
++        let top = screen.bottom() - FOOT - 24.0;
++        for (y, alpha) in [
++            (top, 0.0),
++            (screen.bottom() - 40.0, 0.92),
++            (screen.bottom(), 1.0),
++        ] {
++            for x in [screen.left(), screen.right()] {
++                mesh.colored_vertex(pos2(x, y), canvas.gamma_multiply(alpha));
++            }
++        }
++        for at in [0, 2] {
++            mesh.add_triangle(at, at + 1, at + 2);
++            mesh.add_triangle(at + 1, at + 3, at + 2);
++        }
++        ctx.layer_painter(page.layer_id()).add(mesh);
++    }
++
++    /// An earlier stream: its last picture, its name, and when that was. The press and the focus are the
++    /// caller's.
++    pub(super) fn deck_shot(
++        &self,
++        ui: &mut Ui,
++        view: &View<'_>,
++        item: &home::CoverItem<'_>,
++        art: Option<&Art>,
++    ) -> Response {
++        let (rect, _) = ui.allocate_exact_size(SHOT + vec2(0.0, SHOT_WORDS), Sense::hover());
++        let id = ui.scope_id().with(("slot", &item.key));
++        let response = ui.interact(rect, id, Sense::click());
++        let said = item.badge.said(item.title);
++        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &*said));
++        if !ui.is_rect_visible(rect) {
++            return response;
++        }
++        let ctx = ui.ctx().clone();
++        let shot = Rect::from_min_size(rect.min, SHOT);
++        let feel = glass::feel(&ctx, &response, 1.0, 1.0);
++        let round = t::RADIUS_COVER;
++        let pc = view.hosts.get(item.host);
++        let uid = pc.map_or("", |pc| pc.record.unique_id.as_str());
++        let mut shapes = Vec::new();
++        glass::solid(&mut shapes, &ctx, shot, round, *SURFACE_HIGHEST);
++        ui.painter().extend(shapes);
++        if let Some((last, _)) = crate::deck::last_picture(&ctx, uid, item.app as i32) {
++            picture(ui, &last, shot, round, Color32::WHITE);
++        } else if let Some(Art::Ready(cover)) = art {
++            crate::hosts::cover_used(&ctx, cover);
++            picture(ui, cover, shot, round, Color32::WHITE);
++        } else {
++            let at = Rect::from_center_size(shot.center(), Vec2::splat(34.0));
++            icons::paint(ui.painter(), Icon::Monitor, at, *ON_SURFACE_VARIANT);
++        }
++        let mut shapes = Vec::new();
++        paint_lift(&mut shapes, &ctx, shot, round, feel.lift);
++        ui.painter().extend(shapes);
++        focus_ring(ui, shot, &response, round as u8);
++        let line = |words: &str, font: egui::FontId, ink: Color32| {
++            let mut job = egui::text::LayoutJob::simple_singleline(words.to_owned(), font, ink);
++            job.wrap = egui::text::TextWrapping::truncate_at_width(SHOT.x - 4.0);
++            ui.painter().layout_job(job)
++        };
++        let at = shot.left_bottom() + vec2(2.0, 8.0);
++        let name = line(item.title, semibold(text::LABEL), *ON_SURFACE);
++        ui.painter().galley(at, name, *ON_SURFACE);
++        let when = self
++            .recents
++            .iter()
++            .find(|r| r.app_id == item.app && r.host == uid)
++            .map(|r| ago(r.at, home::unix_now()));
++        let (words, ink) = match (item.badge.words(), when) {
++            (Some(words), _) if item.badge.dot().is_some() => {
++                (words.into_owned(), item.badge.dot().unwrap_or(*ON_SURFACE))
++            }
++            (_, Some(when)) => (when, *ON_SURFACE_VARIANT),
++            _ => return response,
++        };
++        let words = line(&words, regular(text::LABEL), ink);
++        ui.painter().galley(at + vec2(0.0, 19.0), words, ink);
++        response
++    }
++}
++
++/// "vor 5 Std.", as the phone says it.
++fn ago(at: u64, now: u64) -> String {
++    let minutes = now.saturating_sub(at) / 60;
++    let german = say("de", "en") == "de";
++    let (n, de, en) = match minutes {
++        0 => return say("gerade eben", "just now").to_owned(),
++        1..60 => (minutes, "Min.", "min"),
++        60..1440 => (minutes / 60, "Std.", "h"),
++        1440..2880 => return say("gestern", "yesterday").to_owned(),
++        _ => (minutes / 1440, "Tagen", "days"),
++    };
++    if german {
++        format!("vor {n} {de}")
++    } else {
++        format!("{n} {en} ago")
++    }
++}
++
++/// What a section of Settings holds, under its name in the list.
++pub(super) fn section_says(name: &str) -> Option<&'static str> {
++    Some(match name {
++        "Quick settings" => say(
++            "Bildqualität, Bildschirm, HDR und Bitrate",
++            "Picture quality, screen, HDR and bitrate",
++        ),
++        "Video" => say(
++            "Auflösung, Bildrate und Codec",
++            "Resolution, frame rate and codec",
++        ),
++        "Display & image" => say(
++            "Skalierung, Farben und Fenster",
++            "Scaling, colours and window",
++        ),
++        "Controller" => say(
++            "Sticks, Vibration, Bewegung und Tasten",
++            "Sticks, vibration, motion and buttons",
++        ),
++        "Mouse & keyboard" => say("Zeiger, Tasten und Kürzel", "Pointer, keys and shortcuts"),
++        "Audio" => say(
++            "Ton, Lautsprecher und Mikrofon",
++            "Sound, speakers and microphone",
++        ),
++        "Streaming" => say(
++            "Netzwerk, Tailscale, Wecken und Home Assistant",
++            "Network, Tailscale, waking and Home Assistant",
++        ),
++        "App" => say(
++            "Sprache, Startseite und Vorschaubild",
++            "Language, Home and the last picture",
++        ),
++        "Expert" => say(
++            "Feineinstellungen für den Stream",
++            "Fine tuning of the stream",
++        ),
++        "Profiles" => say(
++            "Eigene Einstellungen je Situation, zum Beispiel unterwegs",
++            "Settings of their own for a situation, such as away from home",
++        ),
++        _ => return None,
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn an_earlier_stream_says_how_long_ago_it_was() {
++        crate::strings::set(crate::strings::Lang::De);
++        let ago = |seconds: u64| ago(1_000_000 - seconds, 1_000_000);
++        assert_eq!(ago(20), "gerade eben");
++        assert_eq!(ago(12 * 60), "vor 12 Min.");
++        assert_eq!(ago(5 * 3600), "vor 5 Std.");
++        assert_eq!(ago(30 * 3600), "gestern");
++        assert_eq!(ago(3 * 86400), "vor 3 Tagen");
++    }
++}
+diff --git a/protocol/desktop-ui/src/ui/design_tokens.rs b/protocol/desktop-ui/src/ui/design_tokens.rs
+index e8d88a6..24170d9 100644
+--- a/protocol/desktop-ui/src/ui/design_tokens.rs
++++ b/protocol/desktop-ui/src/ui/design_tokens.rs
+@@ -4,44 +4,44 @@
+ #[allow(dead_code)]
+ mod values {
+     use egui::Color32;
+-    pub const COLOR_MOON: Color32 = Color32::from_rgba_premultiplied(206, 30, 73, 255);
+-    pub const COLOR_MOON_HI: Color32 = Color32::from_rgba_premultiplied(206, 30, 73, 255);
+-    pub const COLOR_MOON_LO: Color32 = Color32::from_rgba_premultiplied(177, 23, 61, 255);
++    pub const COLOR_MOON: Color32 = Color32::from_rgba_premultiplied(217, 43, 80, 255);
++    pub const COLOR_MOON_HI: Color32 = Color32::from_rgba_premultiplied(217, 43, 80, 255);
++    pub const COLOR_MOON_LO: Color32 = Color32::from_rgba_premultiplied(185, 32, 63, 255);
+     pub const COLOR_ON_MOON: Color32 = Color32::from_rgba_premultiplied(255, 255, 255, 255);
+-    pub const COLOR_RUBY_SOFT: Color32 = Color32::from_rgba_premultiplied(60, 24, 32, 255);
++    pub const COLOR_RUBY_SOFT: Color32 = Color32::from_rgba_premultiplied(62, 30, 43, 255);
+     pub const COLOR_RUBY_HAIRLINE: Color32 = Color32::from_rgba_premultiplied(118, 40, 60, 255);
+-    pub const COLOR_NIGHT: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
+-    pub const COLOR_CANVAS_TV: Color32 = Color32::from_rgba_premultiplied(8, 7, 11, 255);
+-    pub const COLOR_PAPER: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
+-    pub const COLOR_ORBIT: Color32 = Color32::from_rgba_premultiplied(29, 27, 33, 255);
+-    pub const COLOR_LABEL: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
+-    pub const COLOR_LABEL_SECONDARY: Color32 = Color32::from_rgba_premultiplied(202, 199, 207, 255);
+-    pub const COLOR_ON_SELECTED: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
+-    pub const COLOR_OK: Color32 = Color32::from_rgba_premultiplied(82, 219, 156, 255);
++    pub const COLOR_NIGHT: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
++    pub const COLOR_CANVAS_TV: Color32 = Color32::from_rgba_premultiplied(8, 9, 13, 255);
++    pub const COLOR_PAPER: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
++    pub const COLOR_ORBIT: Color32 = Color32::from_rgba_premultiplied(32, 36, 47, 255);
++    pub const COLOR_LABEL: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
++    pub const COLOR_LABEL_SECONDARY: Color32 = Color32::from_rgba_premultiplied(166, 172, 189, 255);
++    pub const COLOR_ON_SELECTED: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
++    pub const COLOR_OK: Color32 = Color32::from_rgba_premultiplied(95, 217, 154, 255);
+     pub const COLOR_WARN: Color32 = Color32::from_rgba_premultiplied(241, 191, 78, 255);
+-    pub const COLOR_ERROR: Color32 = Color32::from_rgba_premultiplied(251, 135, 99, 255);
++    pub const COLOR_ERROR: Color32 = Color32::from_rgba_premultiplied(255, 138, 128, 255);
+     pub const COLOR_DANGER_FILL: Color32 = Color32::from_rgba_premultiplied(181, 41, 10, 255);
+     pub const COLOR_ON_DANGER_FILL: Color32 = Color32::from_rgba_premultiplied(255, 255, 255, 255);
+-    pub const COLOR_DANGER_SOFT_FILL: Color32 = Color32::from_rgba_premultiplied(57, 27, 19, 255);
+-    pub const COLOR_DANGER_BORDER: Color32 = Color32::from_rgba_premultiplied(114, 50, 33, 255);
+-    pub const COLOR_DANGER_TEXT: Color32 = Color32::from_rgba_premultiplied(251, 135, 99, 255);
+-    pub const COLOR_SURFACE_LOWEST: Color32 = Color32::from_rgba_premultiplied(8, 7, 11, 255);
+-    pub const COLOR_SURFACE_LOW: Color32 = Color32::from_rgba_premultiplied(15, 14, 18, 255);
+-    pub const COLOR_SURFACE: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
+-    pub const COLOR_SURFACE_HIGH: Color32 = Color32::from_rgba_premultiplied(29, 27, 33, 255);
+-    pub const COLOR_SURFACE_HIGHEST: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const COLOR_SURFACE_BRIGHT: Color32 = Color32::from_rgba_premultiplied(48, 46, 54, 255);
++    pub const COLOR_DANGER_SOFT_FILL: Color32 = Color32::from_rgba_premultiplied(58, 32, 35, 255);
++    pub const COLOR_DANGER_BORDER: Color32 = Color32::from_rgba_premultiplied(116, 56, 58, 255);
++    pub const COLOR_DANGER_TEXT: Color32 = Color32::from_rgba_premultiplied(255, 138, 128, 255);
++    pub const COLOR_SURFACE_LOWEST: Color32 = Color32::from_rgba_premultiplied(8, 9, 13, 255);
++    pub const COLOR_SURFACE_LOW: Color32 = Color32::from_rgba_premultiplied(17, 19, 26, 255);
++    pub const COLOR_SURFACE: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
++    pub const COLOR_SURFACE_HIGH: Color32 = Color32::from_rgba_premultiplied(32, 36, 47, 255);
++    pub const COLOR_SURFACE_HIGHEST: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const COLOR_SURFACE_BRIGHT: Color32 = Color32::from_rgba_premultiplied(52, 57, 73, 255);
+     pub const COLOR_SCRIM: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 184);
+     pub const COLOR_PAGE_DIM: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 128);
+-    pub const RADIUS_CAPSULE: f32 = 12.0;
+-    pub const RADIUS_SHEET: f32 = 24.0;
+-    pub const RADIUS_PANEL: f32 = 18.0;
+-    pub const RADIUS_GROUP: f32 = 18.0;
+-    pub const RADIUS_CONTROL: f32 = 12.0;
+-    pub const RADIUS_COVER: f32 = 12.0;
+-    pub const RADIUS_COVER_TV: f32 = 12.0;
+-    pub const RADIUS_TILE: f32 = 12.0;
+-    pub const RADIUS_TAB_INSET: f32 = 8.0;
++    pub const RADIUS_CAPSULE: f32 = 24.0;
++    pub const RADIUS_SHEET: f32 = 30.0;
++    pub const RADIUS_PANEL: f32 = 24.0;
++    pub const RADIUS_GROUP: f32 = 22.0;
++    pub const RADIUS_CONTROL: f32 = 20.0;
++    pub const RADIUS_COVER: f32 = 16.0;
++    pub const RADIUS_COVER_TV: f32 = 16.0;
++    pub const RADIUS_TILE: f32 = 18.0;
++    pub const RADIUS_TAB_INSET: f32 = 14.0;
+     pub const SPACE_XS: f32 = 4.0;
+     pub const SPACE_S: f32 = 8.0;
+     pub const SPACE_M: f32 = 12.0;
+@@ -109,8 +109,8 @@ mod values {
+     pub const TYPE_CAPTION_TRACK: f32 = 0.1;
+     pub const TYPE_CAPTION_WEIGHT: u32 = 400;
+     pub const TYPE_NUMBERS_FEATURE: &str = "tnum";
+-    pub const FOCUS_RING_COLOR: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
+-    pub const FOCUS_RING_COLOR_ON_MOON: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
++    pub const FOCUS_RING_COLOR: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
++    pub const FOCUS_RING_COLOR_ON_MOON: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
+     pub const FOCUS_RING_WIDTH: f32 = 3.0;
+     pub const FOCUS_GAP: f32 = 3.0;
+     pub const FOCUS_RING_WIDTH_TV: f32 = 4.0;
+@@ -164,48 +164,48 @@ mod values {
+     pub const TIER_PROBE_P90_BUDGET_FRACTION: f32 = 0.7;
+     pub const TIER_BAKED_THUMB_W: u32 = 96;
+     pub const TIER_BAKED_THUMB_H: u32 = 54;
+-    pub const TINT_GROUP_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
+-    pub const TINT_GROUP_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const TINT_GROUP_RIM_MID: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const TINT_GROUP_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const TINT_CONTROL_FILL: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const TINT_CONTROL_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const TINT_CONTROL_RIM_MID: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const TINT_CONTROL_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const TINT_SELECTED_FILL: Color32 = Color32::from_rgba_premultiplied(48, 46, 54, 255);
+-    pub const TINT_SELECTED_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(48, 46, 54, 255);
+-    pub const TINT_GROUP_ON_ART_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
+-    pub const TINT_SEPARATOR: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const STATS_FILL: Color32 = Color32::from_rgba_premultiplied(15, 14, 18, 204);
+-    pub const SOLID_GROUP_FILL: Color32 = Color32::from_rgba_premultiplied(13, 12, 16, 255);
+-    pub const SOLID_CONTROL_FILL: Color32 = Color32::from_rgba_premultiplied(29, 27, 33, 255);
+-    pub const PLAY_FILL_TOP: Color32 = Color32::from_rgba_premultiplied(206, 30, 73, 255);
+-    pub const PLAY_FILL_BOTTOM: Color32 = Color32::from_rgba_premultiplied(206, 30, 73, 255);
++    pub const TINT_GROUP_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
++    pub const TINT_GROUP_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const TINT_GROUP_RIM_MID: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const TINT_GROUP_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const TINT_CONTROL_FILL: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const TINT_CONTROL_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const TINT_CONTROL_RIM_MID: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const TINT_CONTROL_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const TINT_SELECTED_FILL: Color32 = Color32::from_rgba_premultiplied(52, 57, 73, 255);
++    pub const TINT_SELECTED_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(52, 57, 73, 255);
++    pub const TINT_GROUP_ON_ART_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
++    pub const TINT_SEPARATOR: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const STATS_FILL: Color32 = Color32::from_rgba_premultiplied(19, 22, 29, 204);
++    pub const SOLID_GROUP_FILL: Color32 = Color32::from_rgba_premultiplied(18, 20, 27, 255);
++    pub const SOLID_CONTROL_FILL: Color32 = Color32::from_rgba_premultiplied(32, 36, 47, 255);
++    pub const PLAY_FILL_TOP: Color32 = Color32::from_rgba_premultiplied(217, 43, 80, 255);
++    pub const PLAY_FILL_BOTTOM: Color32 = Color32::from_rgba_premultiplied(217, 43, 80, 255);
+     pub const PLAY_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 0);
+     pub const PLAY_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 0);
+     pub const PLAY_GLOW: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 0);
+     pub const PLAY_GLOW_BLUR: f32 = 0.0;
+-    pub const COVER_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const COVER_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
++    pub const COVER_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const COVER_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
+     pub const COVER_SHEEN_TOP: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 0);
+     pub const COVER_SHADOW: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 0);
+     pub const COVER_SHADOW_Y: f32 = 0.0;
+     pub const COVER_SHADOW_BLUR: f32 = 0.0;
+-    pub const COVER_PLACEHOLDER: Color32 = Color32::from_rgba_premultiplied(29, 27, 33, 255);
++    pub const COVER_PLACEHOLDER: Color32 = Color32::from_rgba_premultiplied(32, 36, 47, 255);
+     pub const COVER_ASPECT: f32 = 0.6667;
+-    pub const COLOR_CANVAS: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
+-    pub const COLOR_MOON_INK: Color32 = Color32::from_rgba_premultiplied(250, 128, 154, 255);
+-    pub const COLOR_OFFLINE: Color32 = Color32::from_rgba_premultiplied(164, 161, 171, 255);
+-    pub const SKY_TOP: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
+-    pub const SKY_MID: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
+-    pub const SKY_BOTTOM: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
++    pub const COLOR_CANVAS: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
++    pub const COLOR_MOON_INK: Color32 = Color32::from_rgba_premultiplied(255, 117, 144, 255);
++    pub const COLOR_OFFLINE: Color32 = Color32::from_rgba_premultiplied(143, 150, 170, 255);
++    pub const SKY_TOP: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
++    pub const SKY_MID: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
++    pub const SKY_BOTTOM: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
+     pub const SKY_GLOW: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 0);
+-    pub const SKY_RING: Color32 = Color32::from_rgba_premultiplied(19, 19, 19, 20);
+-    pub const FOCUS_GAP_COLOR: Color32 = Color32::from_rgba_premultiplied(8, 7, 11, 255);
++    pub const SKY_RING: Color32 = Color32::from_rgba_premultiplied(19, 19, 20, 20);
++    pub const FOCUS_GAP_COLOR: Color32 = Color32::from_rgba_premultiplied(8, 9, 13, 255);
+     pub const TINT_TRACK_FILL: Color32 = Color32::from_rgba_premultiplied(36, 36, 36, 36);
+     pub const TINT_SEG_ON_FILL: Color32 = Color32::from_rgba_premultiplied(46, 46, 46, 46);
+-    pub const TINT_GROUP_ON_SKY_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
+-    pub const TINT_FADE: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
++    pub const TINT_GROUP_ON_SKY_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
++    pub const TINT_FADE: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
+     pub const TILE_TITLE_SCALE: f32 = 0.16;
+     pub const TILE_TITLE_MIN_SCALE: f32 = 0.125;
+     pub const TILE_INSET_SCALE: f32 = 0.1;
+@@ -250,59 +250,59 @@ mod values {
+     pub const SIZE_CONTROL_CENTER_RAIL_TV: f32 = 88.0;
+     pub const SIZE_CONTROL_CENTER_CARD: f32 = 76.0;
+     pub const SIZE_PREVIEW_CARD: f32 = 124.0;
+-    pub const SURFACE_CONTROL_CENTER_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
+-    pub const SURFACE_CONTROL_CENTER_BAKED_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
++    pub const SURFACE_CONTROL_CENTER_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
++    pub const SURFACE_CONTROL_CENTER_BAKED_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
+     pub const SURFACE_CONTROL_CENTER_SOLID_FILL: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 255);
+-    pub const SURFACE_CONTROL_CENTER_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const SURFACE_CONTROL_CENTER_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
++    pub const SURFACE_CONTROL_CENTER_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const SURFACE_CONTROL_CENTER_RIM_BOTTOM: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
+     pub const SURFACE_CONTROL_CENTER_BLUR: f32 = 0.0;
+     pub const SURFACE_CONTROL_CENTER_SCRIM: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 89);
+-    pub const SURFACE_CONTROL_CENTER_RAIL_FILL: Color32 = Color32::from_rgba_premultiplied(15, 14, 18, 255);
+-    pub const SURFACE_CONTROL_CENTER_CARD_FILL: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const SURFACE_CONTROL_CENTER_CARD_RIM: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const SURFACE_CONTROL_CENTER_CARD_FILL_ON: Color32 = Color32::from_rgba_premultiplied(60, 24, 32, 255);
+-    pub const SURFACE_CONTROL_CENTER_CARD_RIM_ON: Color32 = Color32::from_rgba_premultiplied(250, 128, 154, 255);
+-    pub const SURFACE_CONTROL_CENTER_LABEL: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
+-    pub const SURFACE_CONTROL_CENTER_LABEL_SECONDARY: Color32 = Color32::from_rgba_premultiplied(202, 199, 207, 255);
+-    pub const SURFACE_HUD_FILL: Color32 = Color32::from_rgba_premultiplied(15, 14, 18, 204);
++    pub const SURFACE_CONTROL_CENTER_RAIL_FILL: Color32 = Color32::from_rgba_premultiplied(17, 19, 26, 255);
++    pub const SURFACE_CONTROL_CENTER_CARD_FILL: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const SURFACE_CONTROL_CENTER_CARD_RIM: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const SURFACE_CONTROL_CENTER_CARD_FILL_ON: Color32 = Color32::from_rgba_premultiplied(62, 30, 43, 255);
++    pub const SURFACE_CONTROL_CENTER_CARD_RIM_ON: Color32 = Color32::from_rgba_premultiplied(255, 117, 144, 255);
++    pub const SURFACE_CONTROL_CENTER_LABEL: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
++    pub const SURFACE_CONTROL_CENTER_LABEL_SECONDARY: Color32 = Color32::from_rgba_premultiplied(166, 172, 189, 255);
++    pub const SURFACE_HUD_FILL: Color32 = Color32::from_rgba_premultiplied(19, 22, 29, 204);
+     pub const SURFACE_HUD_RIM: Color32 = Color32::from_rgba_premultiplied(36, 36, 36, 36);
+-    pub const SURFACE_HUD_LABEL: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
++    pub const SURFACE_HUD_LABEL: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
+     pub const SURFACE_HUD_BLUR: f32 = 0.0;
+     pub const SURFACE_HUD_SHADOW_BLUR: f32 = 0.0;
+     pub const PAD_STUDIO_GRID: f32 = 8.0;
+     pub const PAD_STUDIO_SNAP_DISTANCE: f32 = 6.0;
+     pub const PAD_STUDIO_GRID_COLOR: Color32 = Color32::from_rgba_premultiplied(26, 26, 26, 26);
+-    pub const PAD_STUDIO_GUIDE_COLOR: Color32 = Color32::from_rgba_premultiplied(225, 115, 139, 230);
++    pub const PAD_STUDIO_GUIDE_COLOR: Color32 = Color32::from_rgba_premultiplied(230, 106, 130, 230);
+     pub const PAD_STUDIO_GUIDE_WIDTH: f32 = 1.5;
+-    pub const PAD_STUDIO_SELECTED_RIM: Color32 = Color32::from_rgba_premultiplied(206, 30, 73, 255);
++    pub const PAD_STUDIO_SELECTED_RIM: Color32 = Color32::from_rgba_premultiplied(217, 43, 80, 255);
+     pub const PAD_STUDIO_HANDLE: f32 = 22.0;
+-    pub const PAD_STUDIO_INSPECTOR_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
+-    pub const PAD_STUDIO_INSPECTOR_RIM: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const PAD_SKIN_FILL: Color32 = Color32::from_rgba_premultiplied(7, 6, 8, 153);
++    pub const PAD_STUDIO_INSPECTOR_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
++    pub const PAD_STUDIO_INSPECTOR_RIM: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const PAD_SKIN_FILL: Color32 = Color32::from_rgba_premultiplied(7, 7, 10, 153);
+     pub const PAD_SKIN_RIM: Color32 = Color32::from_rgba_premultiplied(168, 167, 170, 184);
+     pub const PAD_SKIN_RIM_WIDTH: f32 = 1.5;
+-    pub const PAD_SKIN_LABEL: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
+-    pub const PAD_SKIN_PRESSED_FILL: Color32 = Color32::from_rgba_premultiplied(113, 16, 40, 140);
+-    pub const PAD_SKIN_PRESSED_RIM: Color32 = Color32::from_rgba_premultiplied(250, 128, 154, 255);
++    pub const PAD_SKIN_LABEL: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
++    pub const PAD_SKIN_PRESSED_FILL: Color32 = Color32::from_rgba_premultiplied(119, 24, 44, 140);
++    pub const PAD_SKIN_PRESSED_RIM: Color32 = Color32::from_rgba_premultiplied(255, 117, 144, 255);
+     pub const PAD_SKIN_SHADOW: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 115);
+-    pub const POPOVER_FILL: Color32 = Color32::from_rgba_premultiplied(26, 25, 30, 255);
+-    pub const POPOVER_INK: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
+-    pub const POPOVER_INK_SECONDARY: Color32 = Color32::from_rgba_premultiplied(202, 199, 207, 255);
+-    pub const POPOVER_SELECTED_FILL: Color32 = Color32::from_rgba_premultiplied(48, 46, 54, 255);
+-    pub const POPOVER_SELECTED_INK: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
++    pub const POPOVER_FILL: Color32 = Color32::from_rgba_premultiplied(27, 30, 40, 255);
++    pub const POPOVER_INK: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
++    pub const POPOVER_INK_SECONDARY: Color32 = Color32::from_rgba_premultiplied(166, 172, 189, 255);
++    pub const POPOVER_SELECTED_FILL: Color32 = Color32::from_rgba_premultiplied(52, 57, 73, 255);
++    pub const POPOVER_SELECTED_INK: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
+     pub const POPOVER_SEPARATOR: Color32 = Color32::from_rgba_premultiplied(26, 26, 26, 26);
+     pub const POPOVER_SHADOW: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 0);
+-    pub const DETAIL_CARD_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
+-    pub const DETAIL_CARD_RIM: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
++    pub const DETAIL_CARD_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
++    pub const DETAIL_CARD_RIM: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
+     pub const RATING_RING_TRACK: Color32 = Color32::from_rgba_premultiplied(36, 36, 36, 36);
+-    pub const RATING_GOOD: Color32 = Color32::from_rgba_premultiplied(82, 219, 156, 255);
++    pub const RATING_GOOD: Color32 = Color32::from_rgba_premultiplied(95, 217, 154, 255);
+     pub const RATING_MID: Color32 = Color32::from_rgba_premultiplied(241, 191, 78, 255);
+-    pub const RATING_LOW: Color32 = Color32::from_rgba_premultiplied(251, 135, 99, 255);
+-    pub const SEARCH_SKY_TOP: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
+-    pub const SEARCH_SKY_BOTTOM: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
+-    pub const BADGE_FILL: Color32 = Color32::from_rgba_premultiplied(11, 10, 14, 255);
+-    pub const BADGE_RIM: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
+-    pub const BADGE_INK: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
++    pub const RATING_LOW: Color32 = Color32::from_rgba_premultiplied(255, 138, 128, 255);
++    pub const SEARCH_SKY_TOP: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
++    pub const SEARCH_SKY_BOTTOM: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
++    pub const BADGE_FILL: Color32 = Color32::from_rgba_premultiplied(11, 12, 17, 255);
++    pub const BADGE_RIM: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
++    pub const BADGE_INK: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
+     pub const AGENT_ACTIVE_BORDER: Color32 = Color32::from_rgba_premultiplied(20, 184, 166, 255);
+     pub const AGENT_ACTIVE_FILL: Color32 = Color32::from_rgba_premultiplied(4, 42, 41, 230);
+     pub const AGENT_ACTIVE_RIM: Color32 = Color32::from_rgba_premultiplied(45, 212, 191, 255);
+diff --git a/protocol/desktop-ui/src/ui/design_tokens/looks.rs b/protocol/desktop-ui/src/ui/design_tokens/looks.rs
+index 992ccb1..babc94a 100644
+--- a/protocol/desktop-ui/src/ui/design_tokens/looks.rs
++++ b/protocol/desktop-ui/src/ui/design_tokens/looks.rs
+@@ -91,10 +91,10 @@ pub const OLED_COLOR_NIGHT: Color32 = Color32::from_rgba_premultiplied(0, 0, 0,
+ pub const OLED_SKY_TOP: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 255);
+ pub const OLED_SKY_MID: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 255);
+ pub const OLED_SKY_BOTTOM: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 255);
+-pub const OLED_TINT_GROUP_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
+-pub const OLED_TINT_GROUP_ON_SKY_FILL: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
++pub const OLED_TINT_GROUP_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
++pub const OLED_TINT_GROUP_ON_SKY_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
+ pub const OLED_TINT_FADE: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 255);
+-pub const OLED_COVER_PLACEHOLDER: Color32 = Color32::from_rgba_premultiplied(19, 18, 23, 255);
++pub const OLED_COVER_PLACEHOLDER: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
+ pub const DAY_POPOVER_FILL: Color32 = Color32::from_rgba_premultiplied(255, 255, 255, 255);
+ pub const DAY_POPOVER_INK: Color32 = Color32::from_rgba_premultiplied(24, 22, 29, 255);
+ pub const DAY_POPOVER_INK_SECONDARY: Color32 = Color32::from_rgba_premultiplied(69, 66, 75, 255);
+diff --git a/protocol/desktop-ui/src/ui/frame.rs b/protocol/desktop-ui/src/ui/frame.rs
+index 6f3ca7f..bdc797e 100644
+--- a/protocol/desktop-ui/src/ui/frame.rs
++++ b/protocol/desktop-ui/src/ui/frame.rs
+@@ -158,7 +158,8 @@ pub(super) fn page_top(ctx: &Context) -> f32 {
+ 
+ /// Whether the destinations are across the bottom.
+ pub(super) fn has_bottom_bar(ctx: &Context) -> bool {
+-    Form::of(ctx) == Form::Phone && safe_area::duo(ctx).is_none()
++    // deck: every window has the bar at the bottom
++    (Form::of(ctx) == Form::Phone || crate::deck::layout()) && safe_area::duo(ctx).is_none()
+ }
+ 
+ /// The room under the page for the button hints, with a line of them in it.
+@@ -197,6 +198,10 @@ pub(super) fn runs_under_hints(ctx: &Context) -> bool {
+ /// How far over the page's end what has the focus comes to rest, so its own words are never in the fade
+ /// over the button hints.
+ pub(crate) fn focus_foot(ctx: &Context) -> f32 {
++    // deck
++    if crate::deck::layout() {
++        return foot(ctx);
++    }
+     if hints_at(ctx).is_none() {
+         0.0
+     } else if runs_under_hints(ctx) {
+@@ -253,7 +258,9 @@ pub(super) fn under_hints(ctx: &Context) -> f32 {
+ /// What is fixed at the window's bottom: a phone's destinations, or the button hints.
+ pub(crate) fn foot(ctx: &Context) -> f32 {
+     let safe = safe_area::safe_area(ctx).bottom;
+-    if has_bottom_bar(ctx) {
++    if has_bottom_bar(ctx) && crate::deck::layout() {
++        super::deck_look::FOOT + safe // deck
++    } else if has_bottom_bar(ctx) {
+         t::SIZE_TAB_BAR_HEIGHT + safe
+     } else if hints_at(ctx).is_some() {
+         hints_foot(ctx)
+@@ -270,6 +277,10 @@ fn hints_foot(ctx: &Context) -> f32 {
+ /// The part of the window a page scrolls in: all of it but what is fixed at the foot.
+ pub(super) fn page_rect(ctx: &Context) -> Rect {
+     let full = ctx.content_rect();
++    // deck: the page goes on beneath the bar, which floats
++    if crate::deck::layout() {
++        return full;
++    }
+     full.with_max_y((full.bottom() - foot(ctx)).max(full.top() + 1.0))
+ }
+ 
+diff --git a/protocol/desktop-ui/src/ui/home.rs b/protocol/desktop-ui/src/ui/home.rs
+index b908c08..2bab505 100644
+--- a/protocol/desktop-ui/src/ui/home.rs
++++ b/protocol/desktop-ui/src/ui/home.rs
+@@ -365,7 +365,15 @@ impl Launcher {
+         let below = shelves::shelf_gap(&ctx, false);
+         let everything = |count: usize| trf("All games, {}", &[&count]);
+         for (key, name, items) in [
+-            ("recent", tr("Recently played"), &recent),
++            (
++                "recent",
++                if crate::deck::layout() {
++                    nightjar_desktop_config::deck::say("Frühere Streams", "Earlier streams") // deck
++                } else {
++                    tr("Recently played")
++                },
++                &recent,
++            ),
+             ("favourites", tr("Favourites"), &starred),
+         ] {
+             if items.is_empty() {
+@@ -441,6 +449,13 @@ impl Launcher {
+         let caption = Caption::for_row(items.iter().map(|item| item.badge));
+         let width = self.shelf_cover(ui.ctx());
+         let size = vec2(width, cover_height(width) + caption.height());
++        // deck: earlier streams show their last picture
++        let shots = crate::deck::layout() && id == Id::unique(("shelf", "recent"));
++        let size = if shots {
++            deck_look::SHOT + vec2(0.0, deck_look::SHOT_WORDS)
++        } else {
++            size
++        };
+         let wants_first = std::mem::take(first);
+         let mut pinned = Vec::new();
+         for key in [&self.restore_key, &self.focused_key].into_iter().flatten() {
+@@ -449,6 +464,7 @@ impl Launcher {
+         let mut unstarred = None;
+         let row = shelves::row_of_covers(ui, id, items.len(), size, &pinned, |ui, n| {
+             let takes = wants_first && n == 0;
++            let width = if shots { 0.0 } else { width }; // deck
+             if self.game_cover(ui, view, &items[n], caption, width, takes, commands) {
+                 unstarred = Some(n);
+             }
+@@ -482,6 +498,9 @@ impl Launcher {
+             console::RowKind::Store { name, .. } => name.as_str(),
+             console::RowKind::Games => tr("Games"),
+             console::RowKind::Other => tr("Other apps"),
++            console::RowKind::Library if crate::deck::layout() => {
++                nightjar_desktop_config::deck::say("Alle Apps", "All apps") // deck
++            }
+             console::RowKind::Library => tr("Library"),
+             console::RowKind::Collection { name } => name.as_str(),
+             console::RowKind::NoCollection => tr("No collection"),
+@@ -609,7 +628,17 @@ impl Launcher {
+         let (host, app) = cover.map_or((item.host, item.app), |c| (c.host, c.app));
+         let id = Id::unique(("cover-in", host, app));
+         let (key, badge) = (&item.key, item.badge);
+-        let response = poster(ui, key, id, item.title, art, badge, caption, width);
++        // deck: no width asks for the picture of an earlier stream
++        let response = if width == 0.0 {
++            self.deck_shot(ui, view, item, art)
++        } else {
++            poster(ui, key, id, item.title, art, badge, caption, width)
++        };
++        let width = if width == 0.0 {
++            response.rect.width()
++        } else {
++            width
++        };
+         if ui.is_rect_visible(response.rect) {
+             let own = cover.is_some_and(|c| c.own);
+             request_listed_cover(ui, view, host, app, own, commands);
+diff --git a/protocol/desktop-ui/src/ui/home/hero.rs b/protocol/desktop-ui/src/ui/home/hero.rs
+index 59a0579..2770afc 100644
+--- a/protocol/desktop-ui/src/ui/home/hero.rs
++++ b/protocol/desktop-ui/src/ui/home/hero.rs
+@@ -277,23 +277,41 @@ impl Launcher {
+         if let Some(why) = &problem {
+             lines.push(Line::new(why.clone(), *ERROR).rows(3));
+         }
+-        let picture = if self.settings.home_artwork {
++        // deck: where the last stream was left
++        let last = self
++            .settings
++            .home_artwork
++            .then(|| crate::deck::last_picture(ui.ctx(), &host.record.unique_id, hero.app as i32));
++        let picture = if let Some((art, soft)) = last.flatten() {
++            Picture::Wide { art, soft }
++        } else if self.settings.home_artwork {
+             self.stage_picture(ui, view, host, hero.app, &hero.title, Some(game), commands)
+         } else {
+             Picture::Plain
+         };
+         let limit =
+             shelves::low_room(ui.ctx()).map(|room| room - cover_height(self.shelf_cover(ui.ctx())));
+-        let placed = Stage {
+-            id: Id::unique("home-stage"),
+-            game: Id::unique(("stage", hero.host, hero.app)),
+-            picture,
+-            status: status.clone(),
+-            title: &hero.title,
+-            lines,
+-            over: 0.0,
+-        }
+-        .show_above(ui, limit);
++        // deck
++        let form = Form::of(ui.ctx());
++        let placed = if crate::deck::layout() && form != Form::Phone {
++            let status = status.clone().map(|line| Line {
++                ink: if running { *OK } else { *ACCENT_TEXT },
++                dot: None,
++                ..line
++            });
++            deck_look::card(ui, picture, &hero.title, status.as_ref(), &lines)
++        } else {
++            Stage {
++                id: Id::unique("home-stage"),
++                game: Id::unique(("stage", hero.host, hero.app)),
++                picture,
++                status: status.clone(),
++                title: &hero.title,
++                lines,
++                over: 0.0,
++            }
++            .show_above(ui, limit)
++        };
+ 
+         self.stage_actions(
+             ui,
+diff --git a/protocol/desktop-ui/src/ui/home/shelves.rs b/protocol/desktop-ui/src/ui/home/shelves.rs
+index cec7d52..951ca81 100644
+--- a/protocol/desktop-ui/src/ui/home/shelves.rs
++++ b/protocol/desktop-ui/src/ui/home/shelves.rs
+@@ -46,6 +46,10 @@ pub(super) const LOW_COVER: f32 = 84.0;
+ /// Height left on a low screen for the stage and covers together. Always allow both caption lines so
+ /// starting a game or moving focus between covers cannot shift the shelf.
+ pub(super) fn low_room(ctx: &egui::Context) -> Option<f32> {
++    // deck: the card takes only what it needs
++    if crate::deck::layout() {
++        return None;
++    }
+     let end = match Form::of(ctx) {
+         Form::Tv if frame::hints_at(ctx).is_some() => {
+             frame::page_rect(ctx).height() - frame::NAMES_AIR
+diff --git a/protocol/desktop-ui/src/ui/navigation.rs b/protocol/desktop-ui/src/ui/navigation.rs
+index 7327716..bdb5390 100644
+--- a/protocol/desktop-ui/src/ui/navigation.rs
++++ b/protocol/desktop-ui/src/ui/navigation.rs
+@@ -796,6 +796,7 @@ impl Launcher {
+             self.demo_video = None;
+         }
+         crate::ambient::clear_covers(ctx);
++        crate::deck::forget_pictures(); // deck
+         glass::forget_soft(ctx);
+     }
+ 
+diff --git a/protocol/desktop-ui/src/ui/settings.rs b/protocol/desktop-ui/src/ui/settings.rs
+index ed47906..ee59311 100644
+--- a/protocol/desktop-ui/src/ui/settings.rs
++++ b/protocol/desktop-ui/src/ui/settings.rs
+@@ -359,6 +359,7 @@ mod choices;
+ mod controller_card;
+ pub(super) mod controller_section;
+ mod controls_sections;
++mod deck; // deck: Artemis+
+ mod finger_tap_rows;
+ pub(in crate::ui) mod ios;
+ mod narrow;
+@@ -915,6 +916,11 @@ impl Launcher {
+         // An Apple TV lists the sections down the side, as its own Settings does.
+         let wide =
+             cfg!(target_os = "tvos") || ui.available_width() >= SIDE_LIST_FROM || fold.is_some();
++        // deck: the list first, then a page per section
++        let wide = wide && !crate::deck::layout();
++        if crate::deck::layout() {
++            ui.set_max_width(design_tokens::LAYOUT_SETTINGS_MAX_WIDTH.min(ui.available_width()));
++        }
+         if self.settings_view.stacked == wide {
+             self.settings_view.stacked = !wide;
+             ui.ctx().request_repaint();
+@@ -1426,7 +1432,8 @@ impl Launcher {
+             tv: self.tv,
+             apple_tv: self.apple_tv,
+             ios: self.ios,
+-            touch_screen: self.touch_screen,
++            // deck: nothing here is for fingers
++            touch_screen: self.touch_screen && !crate::deck::layout(),
+         };
+         let screen = self.screen;
+         // Variable refresh rate needs tearing on Windows and VRR capability on Linux: where the
+diff --git a/protocol/desktop-ui/src/ui/settings/controls_sections.rs b/protocol/desktop-ui/src/ui/settings/controls_sections.rs
+index 78c590f..4c7f536 100644
+--- a/protocol/desktop-ui/src/ui/settings/controls_sections.rs
++++ b/protocol/desktop-ui/src/ui/settings/controls_sections.rs
+@@ -1050,6 +1050,10 @@ pub(super) fn draw_controls_sections(
+         "Allows Nightjar to send Wake-on-LAN packets to wake sleeping PCs. Turn off to prevent all Wake-on-LAN packets.",
+         |ui, s| toggle(ui, &mut s.wake_on_lan),
+     );
++    // deck: the plug of each PC
++    if !layered {
++        super::deck::home_assistant(ui, s, rows, connection_pcs);
++    }
+     setting_row(
+         ui,
+         s,
+@@ -1506,6 +1510,8 @@ pub(super) fn draw_controls_sections(
+             "Show featured game artwork behind Home. Turn it off for a plain background; tile covers and game pages stay unchanged.",
+             |ui, s| toggle(ui, &mut s.home_artwork),
+         );
++        // deck: the last picture of the last stream
++        super::deck::last_picture(ui, s, rows);
+         setting_row(
+             ui,
+             s,
+diff --git a/protocol/desktop-ui/src/ui/settings/deck.rs b/protocol/desktop-ui/src/ui/settings/deck.rs
+new file mode 100644
+index 0000000..11d6dcb
+--- /dev/null
++++ b/protocol/desktop-ui/src/ui/settings/deck.rs
+@@ -0,0 +1,229 @@
++//! Artemis+: Home Assistant's address and token, and each PC's plug and power sensor.
++
++use super::*;
++use crate::deck::{HOOKS, Hooks};
++use nightjar_desktop_config::deck::{self as kept, Deck, Entity, say};
++use std::sync::{Arc, OnceLock};
++
++type Answer = Arc<OnceLock<Result<Vec<Entity>, String>>>;
++
++#[derive(Clone, Default)]
++struct Form {
++    open: bool,
++    address: String,
++    /// Typed now; the saved one is never shown.
++    token: String,
++    asking: Option<Answer>,
++    devices: Arc<Vec<Entity>>,
++    error: Option<String>,
++}
++
++pub(super) fn home_assistant(
++    ui: &mut Ui,
++    settings: &mut Settings,
++    rows: &mut Rows<'_>,
++    pcs: &[&Host],
++) {
++    let Some(hooks) = HOOKS.get() else { return };
++    let id = ui.make_persistent_id("home-assistant");
++    let mut form: Form = ui.data(|d| d.get_temp(id)).unwrap_or_default();
++    rows.action("home_assistant");
++    let row = setting_row(
++        ui,
++        settings,
++        rows,
++        &[],
++        "Home Assistant",
++        say(
++            "Schaltet beim Wecken die Steckdose des PCs ein und zeigt seinen Verbrauch. Ausgeschaltet wird sie nie.",
++            "Switches the PC’s plug on when waking it and shows what it draws. The plug is never switched off.",
++        ),
++        |ui, _| {
++            let label = if form.open {
++                en("Close")
++            } else {
++                en("Configure")
++            };
++            let button = quiet_button(ui, label);
++            if button.clicked() {
++                let deck = kept::get();
++                form = Form {
++                    open: !form.open,
++                    address: deck.address.clone(),
++                    ..Form::default()
++                };
++                if form.open && deck.connected() {
++                    form.ask(ui.ctx(), hooks, deck.token);
++                }
++            }
++            button
++        },
++    );
++    if row.is_some() && form.open {
++        group_row(ui, |ui| form.panel(ui, hooks, pcs));
++    }
++    ui.data_mut(|d| d.insert_temp(id, form));
++}
++
++pub(super) fn last_picture(ui: &mut Ui, settings: &mut Settings, rows: &mut Rows<'_>) {
++    if HOOKS.get().is_none() {
++        return;
++    }
++    rows.action("last_picture");
++    let before = kept::shows_last_picture();
++    let mut on = before;
++    setting_row(
++        ui,
++        settings,
++        rows,
++        &[],
++        say("Bild vom letzten Stream", "Last stream’s picture"),
++        say(
++            "Zeigt auf der Startseite das letzte Bild deines letzten Streams. Es bleibt nur auf diesem Gerät.",
++            "Shows the last picture of your last stream on Home. It stays on this device only.",
++        ),
++        |ui, _| toggle(ui, &mut on),
++    );
++    if on != before
++        && let Err(error) = kept::change(|deck| deck.last_picture = on)
++    {
++        eprintln!("nightjar: artemis: not saved: {error}");
++    }
++}
++
++impl Form {
++    /// Asks off the UI thread; a home far away may take seconds.
++    fn ask(&mut self, ctx: &egui::Context, hooks: &Hooks, token: String) {
++        let answer = Answer::default();
++        let (connect, address) = (hooks.connect, self.address.clone());
++        let (written, ctx) = (answer.clone(), ctx.clone());
++        self.error = None;
++        match std::thread::Builder::new()
++            .name("artemis-home".into())
++            .spawn(move || {
++                let _ = written.set(connect(&address, &token));
++                ctx.request_repaint();
++            }) {
++            Ok(_) => self.asking = Some(answer),
++            Err(error) => self.error = Some(error.to_string()),
++        }
++    }
++
++    fn panel(&mut self, ui: &mut Ui, hooks: &Hooks, pcs: &[&Host]) {
++        if let Some(answer) = self.asking.as_ref().and_then(|a| a.get()).cloned() {
++            self.asking = None;
++            match answer {
++                Ok(devices) => {
++                    self.devices = Arc::new(devices);
++                    self.address = kept::get().address;
++                    self.token.clear();
++                }
++                Err(error) => self.error = Some(error),
++            }
++        }
++        let deck = kept::get();
++        let label = ui.label(say("Adresse", "Address"));
++        ui.add(
++            egui::TextEdit::singleline(&mut self.address)
++                .id_salt("home-assistant-address")
++                .hint_text("homeassistant.local"),
++        )
++        .labelled_by(label.id);
++        let label = ui.label(say(
++            "Token (Home Assistant: Profil > Sicherheit > Langlebige Zugriffstoken)",
++            "Token (Home Assistant: profile > Security > Long-lived access tokens)",
++        ));
++        let hint = if deck.token.is_empty() {
++            ""
++        } else {
++            say("gespeichert", "saved")
++        };
++        ui.add(
++            egui::TextEdit::singleline(&mut self.token)
++                .id_salt("home-assistant-token")
++                .password(true)
++                .hint_text(hint),
++        )
++        .labelled_by(label.id);
++        let token = match self.token.trim() {
++            "" => deck.token.clone(),
++            typed => typed.to_owned(),
++        };
++        let can = self.asking.is_none() && !self.address.trim().is_empty() && !token.is_empty();
++        ui.horizontal_wrapped(|ui| {
++            let connect = ui.add_enabled_ui(can, |ui| {
++                quiet_button(ui, say("Verbinden", "Connect")).clicked()
++            });
++            if connect.inner {
++                self.ask(ui.ctx(), hooks, token);
++            }
++            if self.asking.is_some() {
++                ui.label(say("Verbinde …", "Connecting…"));
++            } else if !self.devices.is_empty() {
++                ui.label(say("Verbunden.", "Connected."));
++            }
++        });
++        if let Some(error) = &self.error {
++            ui.colored_label(*WARN, error);
++        }
++        if self.devices.is_empty() {
++            return;
++        }
++        if pcs.is_empty() {
++            ui.label(say(
++                "Koppele zuerst einen PC, dann wählst du hier seine Steckdose.",
++                "Pair a PC first, then choose its plug here.",
++            ));
++        }
++        for pc in pcs {
++            self.pc(ui, pc, &deck);
++        }
++    }
++
++    /// One PC's plug and sensor.
++    fn pc(&self, ui: &mut Ui, pc: &Host, deck: &Deck) {
++        let uid = &pc.record.unique_id;
++        let before = deck.pcs.get(uid).cloned().unwrap_or_default();
++        let mut now = before.clone();
++        ui.push_id(("home-assistant-pc", uid), |ui| {
++            ui.separator();
++            ui.strong(pc.display_name());
++            ui.label(say("Steckdose", "Plug"));
++            self.choice(ui, "plug", &mut now.plug, Entity::is_switch);
++            if now.plug != before.plug
++                && now.sensor.is_empty()
++                && let Some(plug) = self.devices.iter().find(|e| e.id == now.plug)
++                && let Some(sensor) = plug.sensor_in(&self.devices)
++            {
++                now.sensor.clone_from(&sensor.id);
++            }
++            ui.label(say("Verbrauch", "Power sensor"));
++            self.choice(ui, "sensor", &mut now.sensor, Entity::is_power);
++        });
++        if now != before
++            && let Err(error) = kept::change(|deck| {
++                deck.pcs.insert(uid.clone(), now);
++            })
++        {
++            eprintln!("nightjar: artemis: not saved: {error}");
++        }
++    }
++
++    fn choice(&self, ui: &mut Ui, salt: &str, chosen: &mut String, fits: fn(&Entity) -> bool) {
++        let none = say("Keine", "None");
++        let shown = if chosen.is_empty() {
++            none
++        } else {
++            let known = self.devices.iter().find(|e| e.id == *chosen);
++            known.map_or(chosen.as_str(), |e| e.name.as_str())
++        };
++        Combo::from_id_salt(salt)
++            .selected_text(shown.to_owned())
++            .show_ui(ui, |ui| {
++                ui.selectable_value(chosen, String::new(), none);
++                for device in self.devices.iter().filter(|e| fits(e)) {
++                    ui.selectable_value(chosen, device.id.clone(), &device.name);
++                }
++            });
++    }
++}
+diff --git a/protocol/desktop-ui/src/ui/settings/rows.rs b/protocol/desktop-ui/src/ui/settings/rows.rs
+index 229eb8d..81d68b7 100644
+--- a/protocol/desktop-ui/src/ui/settings/rows.rs
++++ b/protocol/desktop-ui/src/ui/settings/rows.rs
+@@ -624,16 +624,22 @@ pub(in crate::ui) const ANDROID_KEYS: &[(&str, &str)] = &[
+ /// Main rows Android has no match for: the desktop's window (and the Mac's Restart now under it
+ /// after a change to or from Own Space), and the graphics card and renderer beside Android's own
+ /// Advanced main rows.
+-pub(in crate::ui) const DESKTOP_MAIN: [&str; 4] = [
++pub(in crate::ui) const DESKTOP_MAIN: [&str; 6] = [
+     "window_mode",
+     "restart_nightjar",
+     "graphics_card",
+     "renderer",
++    // deck: Artemis+
++    "home_assistant",
++    "last_picture",
+ ];
+ 
+ /// The action rows: they open a page or run a test and store nothing, so no setting key names them.
+ #[cfg_attr(not(test), allow(dead_code))]
+-pub(in crate::ui) const ACTION_ROWS: [&str; 31] = [
++pub(in crate::ui) const ACTION_ROWS: [&str; 33] = [
++    // deck: Artemis+
++    "home_assistant",
++    "last_picture",
+     "mobile_bitrate",
+     "hdr_calibration",
+     "color_lut",
+diff --git a/protocol/desktop-ui/src/ui/settings/widgets.rs b/protocol/desktop-ui/src/ui/settings/widgets.rs
+index 074d78f..0d92c31 100644
+--- a/protocol/desktop-ui/src/ui/settings/widgets.rs
++++ b/protocol/desktop-ui/src/ui/settings/widgets.rs
+@@ -1020,7 +1020,12 @@ fn list_item(
+     let page = place == ListPlace::Page;
+     let pad = if page { 18.0 } else { 14.0 };
+     let rect = if page {
+-        surface_row(ui, design_tokens::SIZE_ROW_HEIGHT, pad + ICON + GAP)
++        let height = if words.contains('\n') {
++            66.0
++        } else {
++            design_tokens::SIZE_ROW_HEIGHT
++        }; // deck
++        surface_row(ui, height, pad + ICON + GAP)
+     } else {
+         let width = ui.max_rect().width() - 2.0 * SIDE_INSET;
+         let (_, slot) = ui.allocate_space(vec2(ui.available_width(), SIDE_ITEM_H));
+@@ -1050,7 +1055,12 @@ fn list_item(
+         Pos2::new(rect.left() + pad, y - ICON / 2.0),
+         Vec2::splat(ICON),
+     );
+-    shapes.extend(icons::shapes(icon, glyph, ink));
++    let mark = if page && crate::deck::layout() {
++        *ACCENT_TEXT
++    } else {
++        ink
++    }; // deck
++    shapes.extend(icons::shapes(icon, glyph, mark));
+     let mut right = rect.right() - pad;
+     if page && leads_on {
+         let at = Rect::from_min_size(
+@@ -1077,10 +1087,22 @@ fn list_item(
+     } else {
+         semibold(if page { text::BODY } else { text::CONTROL })
+     };
++    // deck: what stands on a second line says what is in the section
++    let (words, more) = words.split_once('\n').unwrap_or((words, ""));
+     let mut job = egui::text::LayoutJob::simple_singleline(words.to_owned(), font, ink);
+     job.wrap = egui::text::TextWrapping::truncate_at_width((right - left).max(1.0));
+     let name = ui.painter().layout_job(job);
+-    let at = Pos2::new(left, y - name.size().y / 2.0);
++    let mut at = Pos2::new(left, y - name.size().y / 2.0);
++    if !more.is_empty() {
++        let quiet = *ON_SURFACE_VARIANT;
++        let mut job =
++            egui::text::LayoutJob::simple_singleline(more.to_owned(), regular(text::LABEL), quiet);
++        job.wrap = egui::text::TextWrapping::truncate_at_width((right - left).max(1.0));
++        let more = ui.painter().layout_job(job);
++        at.y = y - (name.size().y + 2.0 + more.size().y) / 2.0;
++        let under = at + vec2(0.0, name.size().y + 2.0);
++        shapes.push(egui::Shape::galley(under, more, quiet));
++    }
+     shapes.push(egui::Shape::galley(at, name, ink));
+     ui.painter().extend(shapes);
+     let ring = if page { rect.shrink(4.0) } else { rect };
+@@ -1108,10 +1130,15 @@ pub(super) fn section_item(
+         Badge::None | Badge::Set(_) => *ON_SURFACE_VARIANT,
+     };
+     let count = badge_count(badge);
++    // deck: a line under the name says what is in it
++    let more = (place == ListPlace::Page && crate::deck::layout())
++        .then(|| deck_look::section_says(name))
++        .flatten();
+     let response = list_item(
+         ui,
+         section_icon(name),
+-        words,
++        more.map_or_else(|| words.to_owned(), |more| format!("{words}\n{more}"))
++            .as_str(),
+         current,
+         ink,
+         count,
+diff --git a/protocol/desktop-ui/src/ui/widgets.rs b/protocol/desktop-ui/src/ui/widgets.rs
+index a9e8491..a99320c 100644
+--- a/protocol/desktop-ui/src/ui/widgets.rs
++++ b/protocol/desktop-ui/src/ui/widgets.rs
+@@ -555,6 +555,10 @@ pub(super) fn scroll_area(
+                 } else {
+                     space::XXL + safe
+                 });
++                // deck: clear of the bar that floats over the page
++                if crate::deck::layout() {
++                    ui.add_space(frame::foot(ui.ctx()) - space::XXL);
++                }
+             });
+             super::coast::stop_under_finger(ui);
+         });
+diff --git a/protocol/desktop/Cargo.toml b/protocol/desktop/Cargo.toml
+index 3057470..591d893 100644
+--- a/protocol/desktop/Cargo.toml
++++ b/protocol/desktop/Cargo.toml
+@@ -36,6 +36,8 @@ if-addrs = "0.15"
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+ directories = "6"
++# deck: Home Assistant, on Windows too; also the update check of the AppImage (update_net.rs).
++ureq = { version = "3", default-features = false, features = ["rustls"] }
+ 
+ # Windows links the SDL3 DLL found by pkg-config (MSYS2's mingw-w64-ucrt-x86_64-sdl3). Distros
+ # without an SDL3 package (Ubuntu 24.04) get SDL built from source and linked statically.
+@@ -72,8 +74,6 @@ accesskit_unix = { version = "0.24", default-features = false, features = ["toki
+ 
+ [target.'cfg(unix)'.dependencies]
+ libc = "0.2"
+-# The update check and download of the AppImage and the Mac app (update_net.rs); Windows has WinHTTP.
+-ureq = { version = "3", default-features = false, features = ["rustls"] }
+ 
+ [dev-dependencies]
+ nightjar-desktop-config = { path = "../desktop-config", features = ["test-lang", "test-support"] }
+diff --git a/protocol/desktop/src/app/control_center.rs b/protocol/desktop/src/app/control_center.rs
+index 1137f07..69b1d53 100644
+--- a/protocol/desktop/src/app/control_center.rs
++++ b/protocol/desktop/src/app/control_center.rs
+@@ -509,7 +509,11 @@ pub(crate) fn show(
+     let was_party_audio = overlay.menu.page == Page::PartyAudio;
+     let (heading, line, telemetry_dot) = if overlay.menu.page == Page::Grid {
+         let (game, mode_line) = s.menu_header();
+-        let (telemetry, dot) = telemetry_header(s, &mode_line);
++        let (mut telemetry, dot) = telemetry_header(s, &mode_line);
++        // deck: what the PC draws
++        if let Some(watts) = nightjar_desktop_ui::deck::watts(ctx, &s.record().unique_id) {
++            telemetry = format!("{telemetry} · {watts}");
++        }
+         let heading = match overlay.menu.center.view() {
+             center::View::More => tr("More").to_owned(),
+             center::View::Module => center::tab_label(overlay.menu.center.tab).to_owned(),
+diff --git a/protocol/desktop/src/app/launch/wake.rs b/protocol/desktop/src/app/launch/wake.rs
+index 65559fc..f1e7591 100644
+--- a/protocol/desktop/src/app/launch/wake.rs
++++ b/protocol/desktop/src/app/launch/wake.rs
+@@ -61,7 +61,10 @@ pub(crate) fn wake_step_at(ctx: &mut WakeContext<'_>, now: Instant) {
+             ctx.waking.end();
+             ctx.away.clear();
+         }
++        // deck: a PC whose plug was just switched on starts from nothing
++        wol::Step::TimedOut if crate::deck::still_starting(&host.record) => {}
+         wol::Step::TimedOut => {
++            let plug = crate::deck::failed_words(&host.record); // deck
+             if let Some(status) = ctx.hosts.start_away_wake_fallback(id, run) {
+                 ctx.away.begin(status);
+                 return;
+@@ -77,6 +80,10 @@ pub(crate) fn wake_step_at(ctx: &mut WakeContext<'_>, now: Instant) {
+                 body.push_str("\n\n");
+                 body.push_str(&hint);
+             }
++            // deck
++            if let Some(plug) = plug {
++                body = format!("{plug}\n\n{body}");
++            }
+             // Stays a dialog: the body is firmware advice the player must act on, not a transient.
+             // A slow PC often answers the second time, so it offers Retry.
+             ctx.launcher.ask_after(Dialog::WakeFailed {
+diff --git a/protocol/desktop/src/app/session.rs b/protocol/desktop/src/app/session.rs
+index 1f3a0a5..1866493 100644
+--- a/protocol/desktop/src/app/session.rs
++++ b/protocol/desktop/src/app/session.rs
+@@ -9,7 +9,11 @@ pub(crate) use runtime::{PendingEnd, StreamDiskIo, TimerResolution};
+ use runtime::{REASON_WAIT, StreamAgain, save_stream_settings};
+ 
+ fn numbered_macro(saved: &shortcuts::Shortcuts, digit: usize) -> Option<&shortcuts::Shortcut> {
+-    saved.data.iter().filter(|s| !s.steps.is_empty()).nth(digit.checked_sub(1)?)
++    saved
++        .data
++        .iter()
++        .filter(|s| !s.steps.is_empty())
++        .nth(digit.checked_sub(1)?)
+ }
+ 
+ #[test]
+@@ -755,6 +759,45 @@ impl App {
+         )
+     }
+ 
++    /// deck: draws the stream's last picture once more, without the overlay, and keeps it for Home.
++    fn keep_last_picture(&mut self, streaming: &mut Streaming) {
++        let seen = streaming.has_picture()
++            && !streaming.audio_only()
++            && !streaming.small_stream_input_only()
++            && streaming.facts.role == nightjar_core::http::AppRole::Stream;
++        if !seen
++            || !nightjar_desktop_config::deck::shows_last_picture()
++            || streaming.kms_overlay_engaged()
++            || streaming.split_view().is_some()
++        {
++            return;
++        }
++        let Some(pc) = self.hosts.get(streaming.host_id) else {
++            return;
++        };
++        let key = (pc.record.unique_id.clone(), streaming.app().id);
++        let main_renderer = self.renderer;
++        let mut frame = None;
++        sdl::read_back_frames(main_renderer, true);
++        streaming.capture_wanted = true;
++        streaming.needs_redraw = true;
++        streaming.present(main_renderer, |s, renderer| {
++            if can_readback_composited_frame(renderer == main_renderer, s.kms_overlay_engaged()) {
++                frame = sdl::capture_frame_rgba(renderer).ok();
++            }
++        });
++        streaming.capture_wanted = false;
++        sdl::read_back_frames(main_renderer, false);
++        let Some((width, height, pixels)) = frame else {
++            eprintln!("nightjar: artemis: no last picture of this stream");
++            return;
++        };
++        let geometry = streaming.display_geometry(self.window);
++        let stream = (geometry.stream_width, geometry.stream_height);
++        let wake = self.waker.clone();
++        crate::deck::keep_last_picture(key, (width, height), pixels, stream, move || wake());
++    }
++
+     pub(crate) fn end_stream(&mut self, exit: Exit) {
+         // Before the overlay plane's renderer goes with the stream.
+         self.gui_back_from_overlay();
+@@ -831,6 +874,10 @@ impl App {
+         } else {
+             ios_bridge::monitor::note_hdr(None);
+         }
++        // deck: what Home shows until the next stream
++        if reconnect.is_none() && !renderer_lost {
++            self.keep_last_picture(&mut streaming);
++        }
+         // The stream doctor's report when it found something, unless the stream goes on.
+         let health = streaming.health_summary().filter(|_| reconnect.is_none());
+         if !local_video {
+@@ -3206,8 +3253,11 @@ impl App {
+                                 // Send synthetic down immediately and defer release by ~55 ms so
+                                 // games polling at 30-60 Hz reliably observe the short press.
+                                 self.flush_pending_radial_start_tap();
+-                                let down_ev =
+-                                    Self::synthetic_gamepad_button_event(gb.which, wheel_button, true);
++                                let down_ev = Self::synthetic_gamepad_button_event(
++                                    gb.which,
++                                    wheel_button,
++                                    true,
++                                );
+                                 if let Some((streaming, _)) = self.streaming.as_mut() {
+                                     streaming.handle(
+                                         &down_ev,
+diff --git a/protocol/desktop/src/autostart.rs b/protocol/desktop/src/autostart.rs
+index 4da0587..fdd368d 100644
+--- a/protocol/desktop/src/autostart.rs
++++ b/protocol/desktop/src/autostart.rs
+@@ -11,7 +11,7 @@ use crate::strings::tr;
+ 
+ /// The app id, as the Flatpak and the `.desktop` file name it.
+ #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+-pub(crate) const APP_ID: &str = "io.github.ramazankara.nightjar";
++pub(crate) const APP_ID: &str = "de.max.artemisplus";
+ 
+ /// The Mac app's bundle id (`package-macos.py`), which its launch agent carries too.
+ #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+@@ -509,7 +509,7 @@ mod run_key {
+     use super::{compare, run_program, settle};
+ 
+     const RUN: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Run");
+-    const VALUE: PCWSTR = w!("Nightjar");
++    const VALUE: PCWSTR = w!("ArtemisPlus");
+ 
+     pub struct RunKey {
+         pub command: String,
+@@ -837,7 +837,7 @@ mod tests {
+         let config = folder("stale");
+         let file = config
+             .join("autostart")
+-            .join("io.github.ramazankara.nightjar.desktop");
++            .join("de.max.artemisplus.desktop");
+         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+         // Absolute on every test machine, so `exists` answers the same.
+         let other = std::env::current_exe().unwrap();
+@@ -872,9 +872,9 @@ mod tests {
+         let config = folder("flatpak-entry");
+         let file = config
+             .join("autostart")
+-            .join("io.github.ramazankara.nightjar.desktop");
++            .join("de.max.artemisplus.desktop");
+         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+-        let entry = "[Desktop Entry]\nType=Application\nName=Nightjar\nExec=flatpak run --command=nightjar io.github.ramazankara.nightjar --autostart\nX-Flatpak=io.github.ramazankara.nightjar\n";
++        let entry = "[Desktop Entry]\nType=Application\nName=Nightjar\nExec=flatpak run --command=nightjar de.max.artemisplus --autostart\nX-Flatpak=de.max.artemisplus\n";
+         std::fs::write(&file, entry).unwrap();
+         assert!(!xdg_writer(&config, "/usr/bin/nightjar").is_on().unwrap());
+         assert_eq!(std::fs::read_to_string(&file).unwrap(), entry);
+@@ -886,7 +886,7 @@ mod tests {
+         let config = folder("gone");
+         let file = config
+             .join("autostart")
+-            .join("io.github.ramazankara.nightjar.desktop");
++            .join("de.max.artemisplus.desktop");
+         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+         let entry = desktop_entry(
+             "\"/mnt/unplugged/nightjar\" --autostart",
+@@ -910,7 +910,7 @@ mod tests {
+         let text = std::fs::read_to_string(
+             config
+                 .join("autostart")
+-                .join("io.github.ramazankara.nightjar.desktop"),
++                .join("de.max.artemisplus.desktop"),
+         )
+         .unwrap();
+         assert!(text.contains("\nTryExec=/opt/my apps/nightjar\n"), "{text}");
+@@ -976,7 +976,7 @@ mod tests {
+         let text = std::fs::read_to_string(
+             config
+                 .join("autostart")
+-                .join("io.github.ramazankara.nightjar.desktop"),
++                .join("de.max.artemisplus.desktop"),
+         )
+         .unwrap();
+         assert!(
+@@ -1004,7 +1004,7 @@ mod tests {
+         .unwrap();
+         writer.set(true).unwrap();
+         assert!(
+-            home.join(".config/autostart/io.github.ramazankara.nightjar.desktop")
++            home.join(".config/autostart/de.max.artemisplus.desktop")
+                 .exists()
+         );
+         let _ = std::fs::remove_dir_all(&home);
+diff --git a/protocol/desktop/src/deck.rs b/protocol/desktop/src/deck.rs
+new file mode 100644
+index 0000000..ffccd63
+--- /dev/null
++++ b/protocol/desktop/src/deck.rs
+@@ -0,0 +1,20 @@
++//! What Artemis+ adds to Nightjar on a computer: Home Assistant switches a PC's plug on and tells what the
++//! PC draws, and Home shows the last picture of the last stream. The pages are in `desktop-ui`'s `deck`.
++
++mod home_assistant;
++mod last_picture;
++mod power;
++
++pub(crate) use last_picture::keep as keep_last_picture;
++pub(crate) use power::{failed_words, reaches, still_starting, wake};
++
++/// Once at start, with the folder of the settings.
++pub(crate) fn open(dir: &std::path::Path) {
++    nightjar_desktop_config::deck::open(dir);
++    last_picture::keep_in(dir);
++    let _ = nightjar_desktop_ui::deck::HOOKS.set(nightjar_desktop_ui::deck::Hooks {
++        connect: power::connect,
++        watts: power::watts,
++        last_picture: last_picture::load,
++    });
++}
+diff --git a/protocol/desktop/src/deck/home_assistant.rs b/protocol/desktop/src/deck/home_assistant.rs
+new file mode 100644
+index 0000000..29fb7dd
+--- /dev/null
++++ b/protocol/desktop/src/deck/home_assistant.rs
+@@ -0,0 +1,387 @@
++//! The few calls Artemis+ makes to Home Assistant's REST API. It only ever switches things on. Every call
++//! blocks; the errors are ready to show and never hold the token.
++
++use std::io::{Read, Write};
++use std::net::{Shutdown, TcpListener, TcpStream};
++use std::sync::OnceLock;
++use std::time::Duration;
++
++use nightjar_core::update::net::Url;
++use nightjar_desktop_config::deck::{Deck, Entity, say};
++use rubylight_traverse::overlay as networks;
++use serde_json::{Value, json};
++
++/// All states of a large home are a few megabytes.
++const MOST: u64 = 32 << 20;
++
++pub(super) struct HomeAssistant {
++    base: String,
++    token: String,
++}
++
++fn client() -> &'static ureq::Agent {
++    static CLIENT: OnceLock<ureq::Agent> = OnceLock::new();
++    CLIENT.get_or_init(|| {
++        ureq::Agent::config_builder()
++            // A redirect would turn a POST into a GET that looks successful, or take the token elsewhere.
++            .max_redirects(0)
++            .max_redirects_will_error(false)
++            .http_status_as_error(false)
++            .user_agent("Artemis+")
++            .timeout_connect(Some(Duration::from_secs(5)))
++            .timeout_global(Some(Duration::from_secs(15)))
++            .build()
++            .into()
++    })
++}
++
++/// Completes what people type: "homeassistant.local" and "192.168.1.5" get http and port 8123, a name in the
++/// internet gets https. A pasted dashboard address loses its path, as the API is at the root.
++pub(super) fn normalize(typed: &str) -> Result<String, String> {
++    let unclear = || {
++        say(
++            "Diese Adresse verstehe ich nicht.",
++            "This address is not clear.",
++        )
++        .to_owned()
++    };
++    let typed = typed.trim();
++    let (scheme, rest) = match typed.split_once("://") {
++        Some((scheme, rest)) => (Some(scheme.to_ascii_lowercase()), rest),
++        None => (None, typed),
++    };
++    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
++    if authority.is_empty()
++        || authority.contains(|c: char| c.is_whitespace() || c == '@' || c == '\\')
++    {
++        return Err(unclear());
++    }
++    let (host, port) = match authority.rsplit_once(':') {
++        Some((host, port))
++            if !port.ends_with(']') && (!host.contains(':') || host.ends_with(']')) =>
++        {
++            (host, Some(port.parse::<u16>().map_err(|_| unclear())?))
++        }
++        _ => (authority, None),
++    };
++    if host.is_empty() || (host.contains(':') && !host.starts_with('[')) {
++        return Err(unclear());
++    }
++    let local = host.starts_with('[')
++        || !host.contains('.')
++        || host.chars().all(|c| c.is_ascii_digit() || c == '.')
++        || [".local", ".lan", ".home", ".fritz.box", ".ts.net"]
++            .iter()
++            .any(|end| host.ends_with(end));
++    let scheme = match scheme.as_deref() {
++        Some(scheme @ ("http" | "https")) => scheme,
++        Some(_) => return Err(unclear()),
++        None if local => "http",
++        None => "https",
++    };
++    let port = port.or((local && !typed.contains("://")).then_some(8123));
++    let port = port.map_or_else(String::new, |port| format!(":{port}"));
++    let url = format!("{scheme}://{host}{port}");
++    Url::parse(&url).ok_or_else(unclear)?;
++    Ok(url)
++}
++
++impl HomeAssistant {
++    pub(super) fn new(address: &str, token: &str) -> Self {
++        Self {
++            base: address.trim_end_matches('/').to_owned(),
++            token: token.trim().to_owned(),
++        }
++    }
++
++    pub(super) fn of(deck: &Deck) -> Option<Self> {
++        deck.connected()
++            .then(|| Self::new(&deck.address, &deck.token))
++    }
++
++    /// Everything that can be a plug or a power sensor, by name.
++    pub(super) fn entities(&self) -> Result<Vec<Entity>, String> {
++        let all = self.call("states", None)?;
++        let all = all.as_array().ok_or_else(not_home_assistant)?;
++        let mut all: Vec<Entity> = all.iter().map(entity).collect();
++        all.retain(|e| e.is_switch() || e.is_power());
++        all.sort_by_key(|e| e.name.to_lowercase());
++        Ok(all)
++    }
++
++    pub(super) fn state(&self, id: &str) -> Result<Entity, String> {
++        Ok(entity(&self.call(&format!("states/{id}"), None)?))
++    }
++
++    pub(super) fn turn_on(&self, id: &str) -> Result<(), String> {
++        let body = json!({ "entity_id": id });
++        self.call("services/homeassistant/turn_on", Some(body))
++            .map(|_| ())
++    }
++
++    /// Wake-on-LAN from inside the home network; needs Home Assistant's "Wake on LAN" integration.
++    pub(super) fn wake(&self, mac: &str) -> Result<(), String> {
++        let body = json!({ "mac": mac });
++        self.call("services/wake_on_lan/send_magic_packet", Some(body))
++            .map(|_| ())
++    }
++
++    fn call(&self, path: &str, body: Option<Value>) -> Result<Value, String> {
++        let unreachable = || {
++            say(
++                "Home Assistant ist nicht erreichbar.",
++                "Home Assistant can’t be reached.",
++            )
++            .to_owned()
++        };
++        // Reachable through the Tailscale in this app only: a door on this device leads there.
++        let door = tailnet_door(&self.base);
++        let base = door.as_deref().unwrap_or(&self.base);
++        let url = format!("{base}/api/{path}");
++        let bearer = format!("Bearer {}", self.token);
++        let answer = match body {
++            Some(body) => client()
++                .post(&url)
++                .header("Authorization", &bearer)
++                .header("Content-Type", "application/json")
++                .send(body.to_string()),
++            None => client().get(&url).header("Authorization", &bearer).call(),
++        };
++        let mut answer = answer.map_err(|_| unreachable())?;
++        match answer.status().as_u16() {
++            200..=299 => {}
++            401 | 403 => {
++                return Err(say(
++                    "Home Assistant lehnt das Token ab.",
++                    "Home Assistant refuses the token.",
++                )
++                .into());
++            }
++            300..=399 => {
++                return Err(say(
++                    "Die Adresse leitet weiter. Bitte die endgültige Adresse eintragen, meist mit https.",
++                    "The address redirects. Enter the final one, usually with https.",
++                )
++                .into());
++            }
++            404 if path.starts_with("states/") => {
++                return Err(say(
++                    "Das Gerät gibt es in Home Assistant nicht mehr.",
++                    "Home Assistant no longer has this device.",
++                )
++                .into());
++            }
++            status => {
++                let words = say(
++                    "Home Assistant meldet Fehler",
++                    "Home Assistant reports error",
++                );
++                return Err(format!("{words} {status}."));
++            }
++        }
++        let mut text = String::new();
++        let body = answer.body_mut().as_reader();
++        body.take(MOST)
++            .read_to_string(&mut text)
++            .map_err(|_| unreachable())?;
++        serde_json::from_str(&text).map_err(|_| not_home_assistant())
++    }
++}
++
++fn not_home_assistant() -> String {
++    say(
++        "Unter dieser Adresse antwortet kein Home Assistant.",
++        "What answers at this address is not Home Assistant.",
++    )
++    .into()
++}
++
++fn entity(value: &Value) -> Entity {
++    let text = |value: &Value| value.as_str().unwrap_or_default().to_owned();
++    let attributes = &value["attributes"];
++    let id = text(&value["entity_id"]);
++    let name = attributes["friendly_name"].as_str().unwrap_or(&id);
++    Entity {
++        name: name.to_owned(),
++        state: text(&value["state"]),
++        unit: text(&attributes["unit_of_measurement"]),
++        kind: text(&attributes["device_class"]),
++        id,
++    }
++}
++
++/// For a plain http address in a Tailscale network this app has joined: an address on this device whose
++/// first connection goes there. None where the address is reached as any other.
++fn tailnet_door(base: &str) -> Option<String> {
++    let rest = base.strip_prefix("http://")?;
++    let (host, port) = rest.rsplit_once(':').unwrap_or((rest, "80"));
++    let port: u16 = port.parse().ok()?;
++    networks::tailscale_peer(host)?;
++    let there = networks::tailscale_connect(host, None, port, Duration::from_secs(5));
++    let (_, there) = there.ok()?;
++    let listener = TcpListener::bind(("127.0.0.1", 0)).ok()?;
++    let door = listener.local_addr().ok()?;
++    std::thread::Builder::new()
++        .name("artemis-tailnet".into())
++        .spawn(move || {
++            if let Ok((here, _)) = listener.accept() {
++                let _ = join(here, there);
++            }
++        })
++        .ok()?;
++    Some(format!("http://{door}"))
++}
++
++/// Carries both ways until both sides are done.
++fn join(here: TcpStream, there: TcpStream) -> std::io::Result<()> {
++    let (up_from, up_to) = (here.try_clone()?, there.try_clone()?);
++    let up = std::thread::spawn(move || carry(up_from, up_to));
++    carry(there, here);
++    let _ = up.join();
++    Ok(())
++}
++
++fn carry(mut from: TcpStream, mut to: TcpStream) {
++    let _ = from.set_read_timeout(Some(Duration::from_secs(20)));
++    let mut buffer = [0; 16 * 1024];
++    while let Ok(n @ 1..) = from.read(&mut buffer) {
++        if to.write_all(&buffer[..n]).is_err() {
++            break;
++        }
++    }
++    let _ = to.shutdown(Shutdown::Write);
++    let _ = from.shutdown(Shutdown::Read);
++}
++
++#[cfg(test)]
++pub(super) mod tests {
++    use super::*;
++    use std::sync::{Arc, Mutex};
++
++    /// A home with one plug that is off and its sensor; what it was asked is kept.
++    pub(in crate::deck) struct Home {
++        pub url: String,
++        pub asked: Arc<Mutex<Vec<String>>>,
++    }
++
++    pub(in crate::deck) fn home(plug: &'static str) -> Home {
++        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
++        let url = format!("http://{}", listener.local_addr().unwrap());
++        let asked = Arc::new(Mutex::new(Vec::new()));
++        let log = asked.clone();
++        std::thread::spawn(move || {
++            let mut plug = plug;
++            for stream in listener.incoming().flatten() {
++                let mut stream = stream;
++                let mut head = Vec::new();
++                let mut byte = [0];
++                while !head.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap_or(0) == 1 {
++                    head.push(byte[0]);
++                }
++                let head = String::from_utf8(head).unwrap();
++                let lower = head.to_lowercase();
++                let length = lower
++                    .lines()
++                    .find_map(|l| l.strip_prefix("content-length: "))
++                    .map_or(0, |n| n.trim().parse().unwrap());
++                let mut body = vec![0; length];
++                stream.read_exact(&mut body).unwrap();
++                let first = head.lines().next().unwrap().replace(" HTTP/1.1", "");
++                let body = String::from_utf8(body).unwrap();
++                log.lock()
++                    .unwrap()
++                    .push(format!("{first} {body}").trim().to_owned());
++                let switch = |state| json!({"entity_id": "switch.pc", "state": state, "attributes": {"friendly_name": "PC"}});
++                let sensor = json!({"entity_id": "sensor.pc_power", "state": "142.6", "attributes": {"unit_of_measurement": "W", "device_class": "power"}});
++                let (status, answer) = if !head.contains("Bearer right") {
++                    ("401 Unauthorized", json!({}))
++                } else if first.ends_with("/api/states") {
++                    (
++                        "200 OK",
++                        json!([switch(plug), sensor, {"entity_id": "sun.sun", "state": "up", "attributes": {}}]),
++                    )
++                } else if first.ends_with("/switch.pc") {
++                    ("200 OK", switch(plug))
++                } else if first.ends_with("/sensor.pc_power") {
++                    ("200 OK", sensor)
++                } else if first.ends_with("/turn_on") {
++                    plug = "on";
++                    ("200 OK", json!([]))
++                } else if first.ends_with("/moved") || first.ends_with("/states/moved") {
++                    ("302 Found", json!({}))
++                } else {
++                    ("404 Not Found", json!({}))
++                };
++                let answer = answer.to_string();
++                let _ = write!(
++                    stream,
++                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nLocation: /elsewhere\r\nConnection: close\r\n\r\n{answer}",
++                    answer.len()
++                );
++            }
++        });
++        Home { url, asked }
++    }
++
++    #[test]
++    fn addresses_are_completed_as_people_type_them() {
++        let ok = |typed: &str| normalize(typed).unwrap();
++        assert_eq!(ok("homeassistant.local"), "http://homeassistant.local:8123");
++        assert_eq!(ok(" 192.168.1.5 "), "http://192.168.1.5:8123");
++        assert_eq!(ok("192.168.1.5:80"), "http://192.168.1.5:80");
++        assert_eq!(ok("ha.example.com"), "https://ha.example.com");
++        assert_eq!(
++            ok("https://ha.example.com/lovelace/0?x=1"),
++            "https://ha.example.com"
++        );
++        assert_eq!(ok("http://ha.example.com"), "http://ha.example.com");
++        assert_eq!(
++            ok("http://homeassistant.local:8123/"),
++            "http://homeassistant.local:8123"
++        );
++        for bad in [
++            "",
++            "a b",
++            "ftp://ha",
++            "ha:port",
++            "http://user@ha",
++            "http://",
++        ] {
++            assert!(normalize(bad).is_err(), "{bad}");
++        }
++    }
++
++    #[test]
++    fn it_reads_the_plugs_and_sensors_and_switches_only_on() {
++        let home = home("off");
++        let ha = HomeAssistant::new(&home.url, "right");
++        let found = ha.entities().unwrap();
++        let ids: Vec<_> = found.iter().map(|e| e.id.as_str()).collect();
++        assert_eq!(ids, ["switch.pc", "sensor.pc_power"]);
++        assert_eq!(found[0].sensor_in(&found).unwrap().id, "sensor.pc_power");
++        assert_eq!(ha.state("switch.pc").unwrap().state, "off");
++        ha.turn_on("switch.pc").unwrap();
++        assert_eq!(ha.state("switch.pc").unwrap().state, "on");
++        let asked = home.asked.lock().unwrap();
++        assert!(asked.contains(
++            &"POST /api/services/homeassistant/turn_on {\"entity_id\":\"switch.pc\"}".to_owned()
++        ));
++    }
++
++    #[test]
++    fn an_error_says_what_is_wrong_and_never_the_token() {
++        let home = home("off");
++        let wrong = HomeAssistant::new(&home.url, "secret")
++            .entities()
++            .unwrap_err();
++        assert!(
++            wrong.contains("token") && !wrong.contains("secret"),
++            "{wrong}"
++        );
++        let ha = HomeAssistant::new(&home.url, "right");
++        assert!(ha.state("switch.gone").unwrap_err().contains("no longer"));
++        assert!(ha.state("moved").unwrap_err().contains("redirects"));
++        let nobody = HomeAssistant::new("http://127.0.0.1:9", "right");
++        assert!(nobody.entities().unwrap_err().contains("reached"));
++    }
++}
+diff --git a/protocol/desktop/src/deck/last_picture.rs b/protocol/desktop/src/deck/last_picture.rs
+new file mode 100644
+index 0000000..e39e42d
+--- /dev/null
++++ b/protocol/desktop/src/deck/last_picture.rs
+@@ -0,0 +1,173 @@
++//! The last picture of each game's last stream: read back once as the stream ends, without the overlay, kept
++//! as a small JPEG beside the settings and only there.
++
++use std::path::{Path, PathBuf};
++use std::sync::OnceLock;
++
++use image::{DynamicImage, RgbImage, imageops::FilterType};
++use nightjar_desktop_ui::deck::{self as page, Key};
++
++const FOLDER: &str = "last-pictures";
++const WIDEST: u32 = 1280;
++const HIGHEST: u32 = 960;
++/// The pictures of so many games are kept.
++const KEEPS: usize = 60;
++
++static HOME: OnceLock<PathBuf> = OnceLock::new();
++
++pub(super) fn keep_in(dir: &Path) {
++    let _ = HOME.set(dir.join(FOLDER));
++}
++
++/// A PC's id comes from the network: only its letters and digits go into the name.
++fn file(home: &Path, (pc, app): &Key) -> PathBuf {
++    let pc: String = pc
++        .chars()
++        .filter(char::is_ascii_alphanumeric)
++        .take(64)
++        .collect();
++    home.join(format!("{pc}-{app}.jpg"))
++}
++
++/// The part of a `width` by `height` window that a stream of `stream` pixels fills: without its bars.
++fn inside((width, height): (u32, u32), (across, down): (u32, u32)) -> (u32, u32, u32, u32) {
++    let (w, h) = (f64::from(width), f64::from(height));
++    let scale = (w / f64::from(across.max(1))).min(h / f64::from(down.max(1)));
++    let part = |whole: u32, stream: u32| {
++        let len = (f64::from(stream) * scale).round() as u32;
++        let len = len.clamp(1, whole.max(1));
++        // A bar of a pixel or two is rounding.
++        if whole - len.min(whole) <= 2 {
++            whole
++        } else {
++            len
++        }
++    };
++    let (iw, ih) = (part(width, across), part(height, down));
++    ((width - iw) / 2, (height - ih) / 2, iw, ih)
++}
++
++/// A loading screen's black says nothing.
++fn is_black(picture: &RgbImage) -> bool {
++    picture.as_raw().iter().step_by(31).all(|&v| v < 16)
++}
++
++/// The picture to keep, from the window's pixels.
++fn small(size: (u32, u32), rgba: Vec<u8>, stream: (u32, u32)) -> Option<RgbImage> {
++    let whole = image::RgbaImage::from_raw(size.0, size.1, rgba)?;
++    let (x, y, w, h) = inside(size, stream);
++    let mut picture = DynamicImage::ImageRgba8(whole).crop_imm(x, y, w, h);
++    if w > WIDEST || h > HIGHEST {
++        picture = picture.resize(WIDEST, HIGHEST, FilterType::Triangle);
++    }
++    Some(picture.into_rgb8()).filter(|picture| !is_black(picture))
++}
++
++/// Keeps `rgba`, the window as the stream left it. The work is done on a thread of its own.
++pub(crate) fn keep(
++    key: Key,
++    size: (u32, u32),
++    rgba: Vec<u8>,
++    stream: (u32, u32),
++    wake: impl FnOnce() + Send + 'static,
++) {
++    let Some(home) = HOME.get() else { return };
++    let _ = std::thread::Builder::new()
++        .name("artemis-picture".into())
++        .spawn(move || {
++            let Some(picture) = small(size, rgba, stream) else {
++                return;
++            };
++            if let Err(e) = save(home, &key, &picture) {
++                eprintln!("nightjar: artemis: the last picture was not saved: {e}");
++            }
++            page::picture_ready(key, Some(shown(&picture)), true);
++            wake();
++        });
++}
++
++fn save(home: &Path, key: &Key, picture: &RgbImage) -> Result<(), String> {
++    std::fs::create_dir_all(home).map_err(|e| e.to_string())?;
++    let mut bytes = Vec::new();
++    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut bytes, 88)
++        .encode_image(picture)
++        .map_err(|e| e.to_string())?;
++    nightjar_desktop_config::config::write_private(&file(home, key), &bytes)
++        .map_err(|e| e.to_string())?;
++    trim(home);
++    Ok(())
++}
++
++fn trim(home: &Path) {
++    let Ok(entries) = std::fs::read_dir(home) else {
++        return;
++    };
++    let mut kept: Vec<_> = entries
++        .flatten()
++        .filter(|e| e.path().extension().is_some_and(|end| end == "jpg"))
++        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
++        .collect();
++    kept.sort();
++    let more = kept.len().saturating_sub(KEEPS);
++    for (_, path) in kept.into_iter().take(more) {
++        let _ = std::fs::remove_file(path);
++    }
++}
++
++fn shown(picture: &RgbImage) -> egui::ColorImage {
++    let size = [picture.width() as usize, picture.height() as usize];
++    egui::ColorImage::from_rgb(size, picture.as_raw())
++}
++
++/// Home asks for a game's picture: it comes through [`page::picture_ready`].
++pub(super) fn load(key: Key, wake: Box<dyn FnOnce() + Send>) {
++    let Some(home) = HOME.get() else { return };
++    let _ = std::thread::Builder::new()
++        .name("artemis-picture".into())
++        .spawn(move || {
++            let read = std::fs::read(file(home, &key)).ok();
++            let picture = read.and_then(|bytes| {
++                image::load_from_memory_with_format(&bytes, image::ImageFormat::Jpeg).ok()
++            });
++            let found = picture.is_some();
++            page::picture_ready(key, picture.map(|p| shown(&p.into_rgb8())), false);
++            if found {
++                wake();
++            }
++        });
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn the_bars_beside_a_stream_are_cut_off() {
++        assert_eq!(inside((1920, 1080), (1920, 1080)), (0, 0, 1920, 1080));
++        assert_eq!(inside((1920, 1200), (1920, 1080)), (0, 60, 1920, 1080));
++        assert_eq!(inside((3440, 1440), (1920, 1080)), (440, 0, 2560, 1440));
++        assert_eq!(inside((1366, 768), (1920, 1080)), (0, 0, 1366, 768));
++    }
++
++    #[test]
++    fn a_picture_is_made_small_and_a_black_one_is_not_kept() {
++        let grey = vec![120; 3840 * 2160 * 4];
++        let picture = small((3840, 2160), grey, (3840, 2160)).unwrap();
++        assert_eq!(picture.dimensions(), (1280, 720));
++        assert!(small((64, 64), vec![3; 64 * 64 * 4], (64, 64)).is_none());
++    }
++
++    #[test]
++    fn a_pc_cannot_choose_where_its_picture_goes_and_old_ones_leave() {
++        let home = std::env::temp_dir().join(format!("artemis-pictures-{}", std::process::id()));
++        let _ = std::fs::remove_dir_all(&home);
++        let key = ("../../AB-12/x".to_owned(), -7);
++        assert_eq!(file(&home, &key), home.join("AB12x--7.jpg"));
++        let picture = RgbImage::from_pixel(8, 8, image::Rgb([200, 30, 60]));
++        for app in 0..(KEEPS as i32 + 3) {
++            save(&home, &("pc".into(), app), &picture).unwrap();
++        }
++        assert_eq!(std::fs::read_dir(&home).unwrap().count(), KEEPS);
++        std::fs::remove_dir_all(&home).unwrap();
++    }
++}
+diff --git a/protocol/desktop/src/deck/power.rs b/protocol/desktop/src/deck/power.rs
+new file mode 100644
+index 0000000..6abaabd
+--- /dev/null
++++ b/protocol/desktop/src/deck/power.rs
+@@ -0,0 +1,229 @@
++//! Gets a PC running and says what it draws. Beside Nightjar's own Wake-on-LAN packets, Home Assistant sends
++//! one from inside the home network and switches the PC's plug on if that is off. The plug is never switched
++//! off: that would cut the power of a sleeping PC.
++
++use std::collections::HashMap;
++use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
++use std::time::{Duration, Instant};
++
++use nightjar_desktop_config::config::HostRecord;
++use nightjar_desktop_config::deck::{self, Deck, Entity, say};
++
++use super::home_assistant::{HomeAssistant, normalize};
++
++/// How long a PC takes to start once its plug has power.
++const STARTS: Duration = Duration::from_secs(180);
++/// How long a value of the power sensor is good.
++const FRESH: Duration = Duration::from_secs(5);
++
++#[derive(Clone, Debug, Default)]
++struct Wake {
++    switched: Option<Instant>,
++    was_on: bool,
++    problem: Option<String>,
++}
++
++static WAKES: Mutex<Option<HashMap<String, Wake>>> = Mutex::new(None);
++/// One round at a time: Home Assistant may take longer to answer than the packets wait for the next.
++static ROUND: Mutex<()> = Mutex::new(());
++
++fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
++    mutex.lock().unwrap_or_else(PoisonError::into_inner)
++}
++
++fn wake_of(pc: &str) -> Wake {
++    let wakes = locked(&WAKES);
++    let wake = wakes.as_ref().and_then(|wakes| wakes.get(pc));
++    wake.cloned().unwrap_or_default()
++}
++
++/// Whether Home Assistant can start this PC, from whatever network this device is on.
++pub(crate) fn reaches(pc: &HostRecord) -> bool {
++    deck::has_plug(&pc.unique_id)
++}
++
++/// One round of waking, in place of Nightjar's packets alone. Fails only when neither way worked.
++pub(crate) fn wake(pc: &HostRecord) -> Result<(), String> {
++    // First: Home Assistant may take a while to answer.
++    let packets = crate::wol::wake(pc);
++    let deck = deck::get();
++    let Some(home) = HomeAssistant::of(&deck) else {
++        return packets;
++    };
++    let _round = match ROUND.try_lock() {
++        Ok(round) => round,
++        Err(TryLockError::Poisoned(round)) => round.into_inner(),
++        Err(TryLockError::WouldBlock) => return Ok(()),
++    };
++    let sent = pc.mac.as_deref().is_some_and(|mac| home.wake(mac).is_ok());
++    let plugged = match deck.plug(&pc.unique_id) {
++        Some(plug) => plug_on(&home, &pc.unique_id, plug),
++        None => Err(String::new()),
++    };
++    match (packets, plugged) {
++        (Err(_), Err(problem)) if !sent && !problem.is_empty() => Err(problem),
++        (Err(e), Err(_)) if !sent => Err(e),
++        _ => Ok(()),
++    }
++}
++
++fn plug_on(home: &HomeAssistant, pc: &str, plug: &str) -> Result<(), String> {
++    let before = wake_of(pc);
++    // The plug that this start switched on stays "was off".
++    let recent = before.switched.filter(|at| at.elapsed() < STARTS);
++    let mut now = Wake {
++        switched: recent,
++        ..Wake::default()
++    };
++    let done = home
++        .state(plug)
++        .and_then(|state| match state.state.as_str() {
++            "off" => {
++                home.turn_on(plug)?;
++                now.switched = Some(Instant::now());
++                Ok(())
++            }
++            "on" => {
++                now.was_on = recent.is_none();
++                Ok(())
++            }
++            _ => Err(say(
++                "Die Steckdose meldet sich nicht in Home Assistant.",
++                "Home Assistant can’t reach the plug.",
++            )
++            .to_owned()),
++        });
++    now.problem = done.as_ref().err().cloned();
++    if let Some(problem) = &now.problem {
++        eprintln!("nightjar: artemis: the plug: {problem}");
++    }
++    locked(&WAKES)
++        .get_or_insert_default()
++        .insert(pc.to_owned(), now);
++    done
++}
++
++/// Whether the PC's plug was switched on just now, so that it may still be starting.
++pub(crate) fn still_starting(pc: &HostRecord) -> bool {
++    reaches(pc)
++        && wake_of(&pc.unique_id)
++            .switched
++            .is_some_and(|at| at.elapsed() < STARTS)
++}
++
++/// What the plug has to say about a PC that did not wake up.
++pub(crate) fn failed_words(pc: &HostRecord) -> Option<String> {
++    if !reaches(pc) {
++        return None;
++    }
++    let wake = wake_of(&pc.unique_id);
++    if wake.problem.is_some() {
++        return wake.problem;
++    }
++    let words = if wake.switched.is_some() {
++        say(
++            "Die Steckdose ist an, aber der PC meldet sich nicht.",
++            "The plug is on, but the PC does not answer.",
++        )
++    } else if wake.was_on {
++        say(
++            "Seine Steckdose war schon an, vermutlich ist er heruntergefahren.",
++            "Its plug was on already, so the PC is probably shut down.",
++        )
++    } else {
++        return None;
++    };
++    Some(words.to_owned())
++}
++
++/// Settings: reads the devices with what was typed, and keeps address and token once they work.
++pub(super) fn connect(address: &str, token: &str) -> Result<Vec<Entity>, String> {
++    let address = normalize(address)?;
++    let found = HomeAssistant::new(&address, token).entities()?;
++    deck::change(|deck: &mut Deck| {
++        deck.address = address;
++        token.trim().clone_into(&mut deck.token);
++    })
++    .map_err(|e| e.to_string())?;
++    Ok(found)
++}
++
++#[derive(Default)]
++struct Reading {
++    asked: Option<Instant>,
++    asking: bool,
++    watts: Option<String>,
++}
++
++static READINGS: Mutex<Option<HashMap<String, Reading>>> = Mutex::new(None);
++
++/// What the PC draws now, as last read; a new reading starts when that is old, and `wake` follows it.
++pub(super) fn watts(pc: &str, wake: Box<dyn FnOnce() + Send>) -> Option<String> {
++    let deck = deck::get();
++    let sensor = deck.sensor(pc)?.to_owned();
++    let home = HomeAssistant::of(&deck)?;
++    let mut readings = locked(&READINGS);
++    let reading = readings
++        .get_or_insert_default()
++        .entry(sensor.clone())
++        .or_default();
++    if !reading.asking && reading.asked.is_none_or(|at| at.elapsed() >= FRESH) {
++        reading.asking = true;
++        let started = std::thread::Builder::new()
++            .name("artemis-watts".into())
++            .spawn(move || {
++                let watts = home.state(&sensor).ok().and_then(|e| e.watts());
++                if let Some(reading) = locked(&READINGS).get_or_insert_default().get_mut(&sensor) {
++                    *reading = Reading {
++                        asked: Some(Instant::now()),
++                        asking: false,
++                        watts,
++                    };
++                }
++                wake();
++            });
++        reading.asking = started.is_ok();
++    }
++    reading.watts.clone()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::super::home_assistant::tests::home;
++    use super::*;
++
++    #[test]
++    fn a_plug_that_is_off_is_switched_on_once_and_the_pc_gets_time_to_start() {
++        let home = home("off");
++        let ha = HomeAssistant::new(&home.url, "right");
++        plug_on(&ha, "pc-off", "switch.pc").unwrap();
++        plug_on(&ha, "pc-off", "switch.pc").unwrap();
++        let asked = home.asked.lock().unwrap();
++        let on = asked.iter().filter(|a| a.contains("turn_on")).count();
++        assert_eq!(
++            (on, asked.iter().any(|a| a.contains("turn_off"))),
++            (1, false)
++        );
++        let wake = wake_of("pc-off");
++        assert!(wake.switched.is_some() && !wake.was_on && wake.problem.is_none());
++    }
++
++    #[test]
++    fn a_plug_that_is_on_or_gone_says_so() {
++        let on = home("on");
++        let ha = HomeAssistant::new(&on.url, "right");
++        plug_on(&ha, "pc-on", "switch.pc").unwrap();
++        assert!(wake_of("pc-on").was_on);
++        assert!(
++            !on.asked
++                .lock()
++                .unwrap()
++                .iter()
++                .any(|a| a.contains("turn_on"))
++        );
++        let gone = home("unavailable");
++        let ha = HomeAssistant::new(&gone.url, "right");
++        assert!(plug_on(&ha, "pc-gone", "switch.pc").is_err());
++        assert!(wake_of("pc-gone").problem.is_some());
++    }
++}
+diff --git a/protocol/desktop/src/hosts/power.rs b/protocol/desktop/src/hosts/power.rs
+index 14da483..7a4d45f 100644
+--- a/protocol/desktop/src/hosts/power.rs
++++ b/protocol/desktop/src/hosts/power.rs
+@@ -253,6 +253,10 @@ impl Hosts {
+         if !self.wake_on_lan_allowed(&host.record) {
+             return WakeStart::Disabled;
+         }
++        // deck: Home Assistant switches the plug on from any network
++        if crate::deck::reaches(&host.record) {
++            return WakeStart::Lan;
++        }
+         let offline = host.reach != Reach::Online;
+         let on_network = wake_relay::on_pc_network_in(
+             own,
+@@ -407,7 +411,7 @@ impl Hosts {
+             Some(Event::Wake {
+                 id,
+                 run,
+-                result: crate::wol::wake(&record),
++                result: crate::deck::wake(&record), // deck
+             })
+         });
+     }
+diff --git a/protocol/desktop/src/link_channel.rs b/protocol/desktop/src/link_channel.rs
+index 72715ed..388632b 100644
+--- a/protocol/desktop/src/link_channel.rs
++++ b/protocol/desktop/src/link_channel.rs
+@@ -141,7 +141,7 @@ fn socket_path(
+         path.push("app");
+         path.push(id);
+     }
+-    path.push("nightjar-link");
++    path.push("artemisplus-link"); // deck: apart from Nightjar's
+     Some(path)
+ }
+ 
+@@ -686,7 +686,7 @@ pub(crate) mod os {
+     /// Each user has their own name.
+     pub fn address() -> Option<String> {
+         Some(format!(
+-            r"\\.\pipe\nightjar-link-{}",
++            r"\\.\pipe\artemisplus-link-{}",
+             User::current()?.text()?
+         ))
+     }
+@@ -1199,13 +1199,13 @@ mod tests {
+     fn the_socket_is_in_the_private_directory() {
+         let run = || Some(std::ffi::OsString::from("/run/user/1000"));
+         let base = std::path::Path::new("/run/user/1000");
+-        assert_eq!(socket_path(run(), None), Some(base.join("nightjar-link")));
++        assert_eq!(socket_path(run(), None), Some(base.join("artemisplus-link")));
+         assert_eq!(
+-            socket_path(run(), Some("io.github.ramazankara.nightjar".into())),
++            socket_path(run(), Some("de.max.artemisplus".into())),
+             Some(
+                 base.join("app")
+-                    .join("io.github.ramazankara.nightjar")
+-                    .join("nightjar-link")
++                    .join("de.max.artemisplus")
++                    .join("artemisplus-link")
+             ),
+             "shared between a Flatpak's starts"
+         );
+@@ -1250,7 +1250,7 @@ mod tests {
+ 
+     #[test]
+     fn the_packages_give_the_system_the_link() {
+-        let entry = include_str!("../packaging/linux/io.github.ramazankara.nightjar.desktop");
++        let entry = include_str!("../packaging/linux/de.max.artemisplus.desktop");
+         assert!(
+             entry.lines().any(|line| line == "Exec=nightjar %u"),
+             "the link is the one argument"
+diff --git a/protocol/desktop/src/main.rs b/protocol/desktop/src/main.rs
+index 5598e0a..4e6ec66 100644
+--- a/protocol/desktop/src/main.rs
++++ b/protocol/desktop/src/main.rs
+@@ -20,6 +20,7 @@ mod conn_test;
+ mod control_channel;
+ #[cfg(windows)]
+ mod crash_dump;
++mod deck; // deck: Artemis+
+ #[cfg(feature = "demo-library")]
+ mod demo_driver;
+ mod font_loader;
+@@ -149,7 +150,8 @@ struct App {
+     pending_replace: Option<Box<LaunchPlan>>,
+     /// The client command run of a start restarted automatically after a full-chroma refusal: its
+     /// start command already ran and its end command stays with the retried stream.
+-    pending_client_commands: Option<Arc<nightjar_desktop_media::client_commands::ClientCommandSide>>,
++    pending_client_commands:
++        Option<Arc<nightjar_desktop_media::client_commands::ClientCommandSide>>,
+     /// The PC and game being quit because the player chose quit on leave for it.
+     quitting_on_leave: Option<(u64, String)>,
+     /// How many PCs had answered when the start's stream tip was last looked for (`tip_step`).
+@@ -563,8 +565,7 @@ mod ios_main {
+                 // No passes drain the queue while suspended. Avoid accumulating
+                 // stale trackpad swipes and controller samples until wake.
+                 #[cfg(target_os = "tvos")]
+-                if state.backgrounded.load(Ordering::SeqCst)
+-                    && queued_event::discard_tv_sample(&ev)
++                if state.backgrounded.load(Ordering::SeqCst) && queued_event::discard_tv_sample(&ev)
+                 {
+                     return SDL_APP_CONTINUE;
+                 }
+@@ -1046,8 +1047,14 @@ fn init_app_inner(
+     // Asked before anything here saves them.
+     let nothing_saved = store.is_new();
+     let new_install = cfg!(target_os = "ios") && nothing_saved;
+-    let settings = store.settings();
++    let mut settings = store.settings();
++    // deck: Home starts with every app in one grid, as on the phone
++    if nothing_saved {
++        settings.home_layout = config::HomeLayout::Grid;
++        settings.home_group = nightjar_policy::console::HomeGroup::None;
++    }
+     private_networks::open(&store, settings.internet_play);
++    deck::open(store.dir()); // deck
+     if !settings.stream_tips
+         && let Err(error) = store.disable_tips(std::iter::empty())
+     {
+diff --git a/protocol/desktop/src/power.rs b/protocol/desktop/src/power.rs
+index ba1ac3a..e651fdd 100644
+--- a/protocol/desktop/src/power.rs
++++ b/protocol/desktop/src/power.rs
+@@ -323,7 +323,7 @@ mod tests {
+     #[test]
+     fn the_flatpak_reaches_every_system_bus_name_nightjar_calls() {
+         let manifest =
+-            include_str!("../packaging/linux/flatpak/io.github.ramazankara.nightjar.yml.in");
++            include_str!("../packaging/linux/flatpak/de.max.artemisplus.yml.in");
+         for name in [
+             "org.freedesktop.login1",
+             "org.freedesktop.NetworkManager",
+@@ -345,7 +345,7 @@ mod tests {
+     #[test]
+     fn the_flatpak_exposes_steam_input_and_host_gamescope_wsi_safely() {
+         let manifest =
+-            include_str!("../packaging/linux/flatpak/io.github.ramazankara.nightjar.yml.in");
++            include_str!("../packaging/linux/flatpak/de.max.artemisplus.yml.in");
+         for arg in [
+             "- --device=all",
+             "- --filesystem=xdg-data/Steam/config/virtualgamepadinfo.txt:ro",
+diff --git a/protocol/desktop/src/self_update.rs b/protocol/desktop/src/self_update.rs
+index 5a5ee6e..849953d 100644
+--- a/protocol/desktop/src/self_update.rs
++++ b/protocol/desktop/src/self_update.rs
+@@ -39,9 +39,9 @@ const PART_PREFIX: &str = ".nightjar-update-";
+ const STALE_AFTER: Duration = Duration::from_secs(3600);
+ /// Exists while any Nightjar streams. The setup's AppMutex names it too (nightjar.iss): Setup stops
+ /// before it deletes anything, instead of closing that stream with Restart Manager.
+-pub const STREAM_MUTEX: &str = "Local\\NightjarStream";
++pub const STREAM_MUTEX: &str = "Local\\ArtemisPlusStream";
+ /// Exists while the setup runs (SetupMutex in nightjar.iss).
+-const SETUP_MUTEX: &str = "Local\\NightjarSetup";
++const SETUP_MUTEX: &str = "Local\\ArtemisPlusSetup";
+ /// What the setup starts Nightjar with when it ends, so that isn't taken for a launch during the install.
+ const AFTER_SETUP: &str = "--after-setup";
+ /// How long a restarted AppImage gets to fail at once. After this it runs, and Nightjar can go.
+@@ -52,7 +52,7 @@ const START_WATCH: Duration = Duration::from_secs(1);
+ const SETUP_STARTING: Duration = Duration::from_secs(10);
+ /// The entry the setup writes for its AppId (nightjar.iss): per user, so under HKCU.
+ #[cfg(windows)]
+-const UNINSTALL_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{6A3C8F12-5E7B-4D2A-9C41-7B0E8D3F2A65}_is1";
++const UNINSTALL_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{432DC32A-409B-5B5A-94B1-46DE07E0C335}_is1";
+ 
+ /// Why an update didn't happen. update_check.rs says each of these in the UI.
+ #[derive(Clone, Debug, PartialEq, Eq)]
+@@ -204,6 +204,10 @@ fn native_machine() -> Option<u16> {
+ pub fn current() -> &'static CopyKind {
+     static COPY: OnceLock<CopyKind> = OnceLock::new();
+     COPY.get_or_init(|| {
++        // deck: Nightjar's releases never replace Artemis+.
++        if !cfg!(test) {
++            return CopyKind::Managed;
++        }
+         let copy = match std::env::current_exe() {
+             Ok(exe) => detect(&exe),
+             Err(e) => {
+@@ -251,8 +255,12 @@ fn detect(exe: &Path) -> CopyKind {
+ 
+ /// The package manager this copy came from, for About.
+ pub fn installed_by() -> Option<package::Package> {
++    // deck: Artemis+ is in no package manager's list.
++    if !cfg!(test) {
++        return None;
++    }
+     let exe = std::env::current_exe().ok()?;
+-    let recorded = user_registry_string("Software\\Nightjar", "InstalledBy");
++    let recorded = user_registry_string("Software\\ArtemisPlus", "InstalledBy");
+     package::package(
+         std::env::consts::OS,
+         current(),
+@@ -558,7 +566,7 @@ fn own_update_dir() -> Option<PathBuf> {
+ fn update_dir(config_override: Option<PathBuf>, local_data: Option<PathBuf>) -> Option<PathBuf> {
+     match config_override {
+         Some(config) => Some(config.join("update")),
+-        None => local_data.map(|local| local.join("Nightjar").join("update")),
++        None => local_data.map(|local| local.join("ArtemisPlus").join("update")),
+     }
+ }
+ 
+diff --git a/protocol/desktop/src/self_update/package.rs b/protocol/desktop/src/self_update/package.rs
+index de4eec7..67ee5fd 100644
+--- a/protocol/desktop/src/self_update/package.rs
++++ b/protocol/desktop/src/self_update/package.rs
+@@ -32,7 +32,7 @@ const HOMEBREW: Package = Package {
+ };
+ const FLATPAK: Package = Package {
+     name: "Flatpak",
+-    command: "flatpak update io.github.ramazankara.nightjar",
++    command: "flatpak update de.max.artemisplus",
+ };
+ const AUR: Package = Package {
+     name: "AUR",
+diff --git a/protocol/desktop/src/self_update/tests.rs b/protocol/desktop/src/self_update/tests.rs
+index af3ad9d..5695aa3 100644
+--- a/protocol/desktop/src/self_update/tests.rs
++++ b/protocol/desktop/src/self_update/tests.rs
+@@ -279,7 +279,7 @@ fn the_setup_keeps_what_the_update_relies_on() {
+     let iss = include_str!("../../packaging/windows/nightjar.iss").replace("\r\n", "\n");
+     assert!(iss.contains("PrivilegesRequired=lowest"), "no UAC prompt");
+     assert!(
+-        iss.contains("AppId={{6A3C8F12-5E7B-4D2A-9C41-7B0E8D3F2A65}"),
++        iss.contains("AppId={{432DC32A-409B-5B5A-94B1-46DE07E0C335}"),
+         "the same install is upgraded"
+     );
+     assert!(
+@@ -361,7 +361,7 @@ fn the_setup_keeps_what_the_update_relies_on() {
+     );
+     #[cfg(windows)]
+     assert!(
+-        UNINSTALL_KEY.contains("{6A3C8F12-5E7B-4D2A-9C41-7B0E8D3F2A65}_is1")
++        UNINSTALL_KEY.contains("{432DC32A-409B-5B5A-94B1-46DE07E0C335}_is1")
+             && iss.contains(UNINSTALL_KEY)
+     );
+ }
+diff --git a/protocol/desktop/src/startup.rs b/protocol/desktop/src/startup.rs
+index ebf81f4..a123520 100644
+--- a/protocol/desktop/src/startup.rs
++++ b/protocol/desktop/src/startup.rs
+@@ -574,7 +574,7 @@ pub(crate) fn message_box(flags: SDL_MessageBoxFlags, text: &str) {
+     unsafe {
+         SDL_ShowSimpleMessageBox(
+             flags,
+-            c"Nightjar".as_ptr(),
++            c"Artemis+".as_ptr(),
+             text.as_ptr(),
+             std::ptr::null_mut(),
+         )
+@@ -1079,8 +1079,8 @@ fn siri_remote_sends_keys_without_a_mouse_or_gamepad() {
+ 
+ /// Sets SDL hints, resolves Linux KMS/desktop backend selection, and initializes SDL subsystems.
+ pub(crate) fn init_sdl() -> Result<(), String> {
+-    sdl::set_hint(SDL_HINT_APP_NAME, c"Nightjar");
+-    sdl::set_hint(SDL_HINT_APP_ID, c"io.github.ramazankara.nightjar");
++    sdl::set_hint(SDL_HINT_APP_NAME, c"Artemis+");
++    sdl::set_hint(SDL_HINT_APP_ID, c"de.max.artemisplus");
+     #[cfg(windows)]
+     {
+         // The decoder shares the renderer's D3D11 device from its own thread.
+@@ -1332,7 +1332,7 @@ pub(crate) fn open_window_and_renderer(
+         let display = cfg!(windows)
+             .then(|| window_place::opens_on(second_screen::point(), placement.as_ref()))
+             .flatten();
+-        let window = window_place::create(c"Nightjar", (width, height), flags, display);
++        let window = window_place::create(c"Artemis+", (width, height), flags, display);
+         if window.is_null() {
+             return Err(format!("No window: {}", sdl::error()));
+         }
+diff --git a/protocol/desktop/src/tray.rs b/protocol/desktop/src/tray.rs
+index 855894d..18ae97d 100644
+--- a/protocol/desktop/src/tray.rs
++++ b/protocol/desktop/src/tray.rs
+@@ -125,8 +125,8 @@ pub fn wake_relay_tray_label(enabled: bool, status: &WakeRelayView) -> Option<St
+ /// Formats the hover tooltip for the tray icon.
+ pub fn tray_tooltip(relay_label: Option<&str>) -> String {
+     match relay_label {
+-        Some(line) => format!("Nightjar — {line}"),
+-        None => "Nightjar".to_owned(),
++        Some(line) => format!("Artemis+ — {line}"),
++        None => "Artemis+".to_owned(),
+     }
+ }
+ 
+@@ -632,7 +632,7 @@ mod platform {
+                 show: tr("Show Nightjar").to_owned(),
+                 quit: tr("Quit").to_owned(),
+                 wake_relay: None,
+-                tooltip: "Nightjar".into(),
++                tooltip: "Artemis+".into(),
+             });
+         let show_w = wide_null(&copy.show);
+         let quit_w = wide_null(&copy.quit);

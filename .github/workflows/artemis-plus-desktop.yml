@@ -1,0 +1,259 @@
+name: Artemis+ Desktop
+
+# Baut Artemis+ für Windows und für Linux (Flatpak für Bazzite). Grundlage ist Nightjar (GPL-3.0,
+# https://github.com/RamazanKara/nightjar) in einem festen Stand, darauf kommen die Patches aus desktop/patches.
+# Die Schritte folgen Nightjars release.yml. Veröffentlicht nichts: Die Pakete liegen als Artefakte am Lauf.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/artemis-plus-desktop.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artemis-plus-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # v8.2.1, derselbe Stand wie in desktop/nightjar.pin
+  NIGHTJAR_SHA: a0d3c25334ed81b591246a33b22e16af74500526
+  VERSION: 8.2.1
+  RUBYLIGHT_NETWORK_SDKS: '1'
+
+jobs:
+  linux:
+    name: Bazzite und Linux
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      RUBYLIGHT_SHA: 957ace5a9cdb14b5f39cffbe662f0df1dcb41caf
+      FFMPEG_VERSION: 9.0.2
+      FFMPEG_SHA256: 8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
+      NJ_ARCH: x86_64
+      NETWORK_ARCH: amd64
+      RUSTUP_TOOLCHAIN: 1.98.1-x86_64-unknown-linux-gnu
+      FEDORA_IMAGE: fedora:42@sha256:99e203b80b1c3d8f7e161ec10a68fd02b081ef83a3963553e513c82846b97814
+    steps:
+      - name: Nightjar holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: RamazanKara/nightjar
+          ref: ${{ env.NIGHTJAR_SHA }}
+          persist-credentials: false
+      - name: Artemis+ holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: artemis-plus
+          sparse-checkout: desktop
+          persist-credentials: false
+      - name: Unsere Änderungen einspielen
+        run: bash artemis-plus/desktop/apply.sh .
+      - name: Rust toolchain
+        run: rustup toolchain install 1.98.1-x86_64-unknown-linux-gnu --profile minimal --no-self-update
+      - name: SDL source
+        run: git submodule update --init --depth 1 protocol/vendor/sdl3-src/SDL
+      - name: Rubylight host files for the PyroWave SDK
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: RamazanKara/Rubylight
+          ref: ${{ env.RUBYLIGHT_SHA }}
+          path: rubylight-host
+          sparse-checkout: |
+            rust/tools/build_pyrowave.sh
+            rust/codec-patches/pyrowave
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Install the build packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends meson ninja-build pkg-config libclang-dev \
+            nasm patch libopus-dev libva-dev libx11-dev libxext-dev libxrandr-dev \
+            libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libxkbcommon-dev libwayland-dev \
+            wayland-protocols libegl-dev libgl-dev libgles-dev libdrm-dev libgbm-dev libpulse-dev \
+            libasound2-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev libdecor-0-dev \
+            libvulkan-dev
+      - name: Runner image
+        id: image
+        run: echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
+      - name: Decode-only FFmpeg cache
+        id: ffmpeg-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ffprefix
+          key: ffmpeg-decode-only-linux-x86_64-${{ steps.image.outputs.os }}-${{ env.FFMPEG_VERSION }}-${{ env.FFMPEG_SHA256 }}-${{ hashFiles('protocol/desktop-media/ffmpeg-decode-only.sh', 'protocol/desktop-media/ffmpeg-deps-linux.sh', 'protocol/desktop-media/ffmpeg-patches/*.patch') }}
+      - name: Build the decode-only FFmpeg
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        # Downloads retry for about 5 minutes: on 2026-11-08 ffmpeg.org and GitHub release
+        # assets answered the runners with 504s long enough to fail the 4.10.0 tag run.
+        run: |
+          curl -sSLf --retry 10 --retry-delay 30 --retry-all-errors -o ffmpeg.tar.xz "https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VERSION.tar.xz"
+          echo "$FFMPEG_SHA256  ffmpeg.tar.xz" | sha256sum -c -
+          tar -xf ffmpeg.tar.xz
+          bash protocol/desktop-media/ffmpeg-deps-linux.sh "$RUNNER_TEMP/ffdeps"
+          PKG_CONFIG_PATH="$RUNNER_TEMP/ffdeps/lib/pkgconfig" bash protocol/desktop-media/ffmpeg-decode-only.sh "$PWD/ffmpeg-$FFMPEG_VERSION" "$PWD/ffprefix"
+      - name: Check the FFmpeg source note
+        run: |
+          grep -qx "SHA-256: $FFMPEG_SHA256" ffprefix/licenses-ffmpeg/SOURCE.txt || { echo "::error::ffprefix/licenses-ffmpeg/SOURCE.txt has no SHA-256 $FFMPEG_SHA256"; exit 1; }
+      - name: PyroWave SDK cache
+        id: sdk-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            pyrowave-sdk/libpyrowave-shared.so
+            pyrowave-sdk/build-info.txt
+            pyrowave-sdk/licenses
+          key: pyrowave-sdk-linux-x86_64-${{ steps.image.outputs.os }}-${{ env.RUBYLIGHT_SHA }}-${{ hashFiles('protocol/desktop-media/pyrowave-sdk.pin', 'scripts/build-pyrowave-sdk.sh', 'app/src/main/jni/pyrowave-renderer/patches/*.patch') }}
+      - name: Build the PyroWave SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-pyrowave-sdk.sh -o "$GITHUB_WORKSPACE/pyrowave-sdk" -H "$GITHUB_WORKSPACE/rubylight-host"
+      - name: Rust version
+        id: rustc
+        run: echo "version=$(rustc -V | tr ' ()' '---')" >> "$GITHUB_OUTPUT"
+      - name: Cargo registry cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-registry-linux-${{ hashFiles('protocol/Cargo.lock') }}
+          restore-keys: cargo-registry-linux-
+      - name: Cargo target cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: protocol/target
+          key: desktop-linux-x86_64-${{ steps.image.outputs.os }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('protocol/Cargo.lock', 'protocol/Cargo.toml') }}
+          restore-keys: desktop-linux-x86_64-${{ steps.image.outputs.os }}-${{ steps.rustc.outputs.version }}-
+      - name: Install Go for the private network SDKs
+        uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Check native network SDK tools
+        run: |
+          gcc --version
+          g++ --version
+          cmake --version
+      - name: Build and package
+        run: bash protocol/desktop/package-linux.sh -f "$GITHUB_WORKSPACE/ffprefix" -s "$GITHUB_WORKSPACE/pyrowave-sdk" -v "$VERSION" -o "$GITHUB_WORKSPACE/dist"
+      - name: Check the package
+        run: |
+          name="nightjar-desktop-$VERSION-linux-$NJ_ARCH"
+          tar -tzf "dist/$name.tar.gz" | tee contents.txt
+          for file in nightjar README.md LINUX-RUNTIME.txt libpyrowave-shared.so pyrowave-sdk-build-info.txt licenses-pyrowave/LICENSE \
+              licenses-ffmpeg/COPYING.LGPLv2.1 licenses-ffmpeg/SOURCE.txt licenses-dav1d/COPYING; do
+            grep -qx "$name/$file" contents.txt || { echo "::error::$name.tar.gz has no $file"; exit 1; }
+          done
+          # The versioned names (libavcodec.so.62...) vary with the FFmpeg version: match the prefix.
+          for file in lib/libavcodec.so lib/libavutil.so lib/libdav1d.so; do
+            grep -Eq "^$name/$file\." contents.txt || { echo "::error::$name.tar.gz has no $file"; exit 1; }
+          done
+          # No FFmpeg library may resolve outside the unpacked archive, and none may be missing.
+          mkdir unpacked && tar -C unpacked -xzf "dist/$name.tar.gz"
+          python3 protocol/traverse/verify_networks.py linux "unpacked/$name" --linux-arch "$NETWORK_ARCH"
+          # Each derived package must install exactly these verified files beside the executable.
+          (cd "unpacked/$name" && sha256sum lib{rltsnet,zt}.so{,.notices.txt}) > dist/networks.sha256
+          ldd "unpacked/$name/nightjar" | tee ldd.txt
+          ! grep 'not found' ldd.txt || { echo "::error::nightjar has libraries that are not found"; exit 1; }
+          for lib in libavcodec libavformat libavutil libswscale libswresample libdav1d; do
+            ! grep -E "^[[:space:]]*$lib\.so" ldd.txt | grep -v " => $PWD/unpacked/$name/lib/" | grep . || { echo "::error::$lib resolves outside the package"; exit 1; }
+          done
+          grep -Eq "libavcodec\.so.* => $PWD/unpacked/$name/lib/" ldd.txt || { echo "::error::libavcodec is not the packaged one"; exit 1; }
+          tar -xzOf "dist/$name.tar.gz" "$name/LINUX-RUNTIME.txt"
+          grep -qx "$name/share/applications/de.max.artemisplus.desktop" contents.txt || { echo "::error::$name.tar.gz has no desktop entry"; exit 1; }
+      - name: Build the Flatpak bundle
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends flatpak flatpak-builder >/dev/null
+          bash protocol/desktop/packaging/linux/flatpak/build-bundle.sh "dist/nightjar-desktop-$VERSION-linux-$NJ_ARCH.tar.gz"
+      - name: Install and start the Flatpak bundle
+        run: |
+          docker run --rm --privileged -e VERSION -v "$PWD/dist:/dist:ro" -v "$PWD/protocol/desktop/packaging/linux:/linux:ro" "$FEDORA_IMAGE" \
+            bash /linux/flatpak/check-bundle.sh "/dist/nightjar-desktop-$VERSION-$NJ_ARCH.flatpak" "$VERSION" /linux/check-start.sh /dist/networks.sha256
+      - name: Namen für den Download
+        run: |
+          mkdir fertig
+          cp "dist/nightjar-desktop-$VERSION-x86_64.flatpak" fertig/ArtemisPlus-Bazzite.flatpak
+          cp "dist/nightjar-desktop-$VERSION-linux-x86_64.tar.gz" fertig/ArtemisPlus-Linux.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ArtemisPlus-Bazzite
+          path: fertig/*
+          if-no-files-found: error
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      RUSTUP_TOOLCHAIN: 1.98.1-x86_64-pc-windows-gnu
+    steps:
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+      - name: Nightjar holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: RamazanKara/nightjar
+          ref: ${{ env.NIGHTJAR_SHA }}
+          persist-credentials: false
+      - name: Artemis+ holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: artemis-plus
+          sparse-checkout: desktop
+          persist-credentials: false
+      - name: Unsere Änderungen einspielen
+        shell: bash
+        run: bash artemis-plus/desktop/apply.sh .
+      - uses: ./.github/actions/windows-libraries
+        with:
+          arch: x86_64
+      - name: Rust version
+        id: rustc
+        run: echo "version=$(rustc -V | tr ' ()' '---')" >> "$GITHUB_OUTPUT"
+      - name: Cargo registry cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-registry-windows-x86_64-${{ hashFiles('protocol/Cargo.lock') }}
+          restore-keys: cargo-registry-windows-x86_64-
+      - name: Cargo target cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: protocol/target
+          key: desktop-windows-x86_64-${{ steps.rustc.outputs.version }}-${{ hashFiles('protocol/Cargo.lock', 'protocol/Cargo.toml') }}
+          restore-keys: desktop-windows-x86_64-${{ steps.rustc.outputs.version }}-
+      - name: Install Go for the private network SDKs
+        uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Select MinGW for cgo and native Visual Studio CMake for libzt
+        shell: pwsh
+        env:
+          NETWORK_CC: ucrt64\bin\gcc.exe
+        run: python scripts/windows_network_tools.py
+      - uses: ./.github/actions/windows-package
+        with:
+          arch: x86_64
+          version: ${{ env.VERSION }}
+      - name: Verify network libraries and notices in the Windows zip
+        shell: pwsh
+        run: python protocol/traverse/verify_networks.py windows "dist/nightjar-desktop-$env:VERSION-windows-x86_64.zip" --windows-arch "amd64"
+      - name: Namen für den Download
+        run: |
+          mkdir fertig
+          cp "dist/nightjar-desktop-$VERSION-windows-x86_64-setup.exe" fertig/ArtemisPlus-Windows-Setup.exe
+          cp "dist/nightjar-desktop-$VERSION-windows-x86_64.zip" fertig/ArtemisPlus-Windows.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ArtemisPlus-Windows
+          path: fertig/*
+          if-no-files-found: error
