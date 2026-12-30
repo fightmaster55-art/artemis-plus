@@ -2277,6 +2277,41 @@ index 992ccb1..818f3b5 100644
  pub const DAY_POPOVER_FILL: Color32 = Color32::from_rgba_premultiplied(255, 255, 255, 255);
  pub const DAY_POPOVER_INK: Color32 = Color32::from_rgba_premultiplied(24, 22, 29, 255);
  pub const DAY_POPOVER_INK_SECONDARY: Color32 = Color32::from_rgba_premultiplied(69, 66, 75, 255);
+diff --git a/protocol/desktop-ui/src/ui/first_run/radar.rs b/protocol/desktop-ui/src/ui/first_run/radar.rs
+index f2ed0af..d379c58 100644
+--- a/protocol/desktop-ui/src/ui/first_run/radar.rs
++++ b/protocol/desktop-ui/src/ui/first_run/radar.rs
+@@ -90,6 +90,10 @@ pub(super) fn paint(ctx: &Context, out: &mut Vec<Shape>, place: Place, scan: Sca
+ 
+ /// The brand's folded nightjar, `side` wide around `center`.
+ fn bird(out: &mut Vec<Shape>, center: Pos2, side: f32) {
++    // deck
++    if crate::deck::layout() {
++        return wheel(out, center, side * 0.38);
++    }
+     let scale = side / BIRD_GRID;
+     let origin = center - Vec2::splat(side / 2.0);
+     // Its first face is the whole outline, which the triangles after it fill.
+@@ -104,6 +108,19 @@ fn bird(out: &mut Vec<Shape>, center: Pos2, side: f32) {
+     }
+ }
+ 
++/// deck: Artemis+'s own sign, the wheel of the app's icon.
++fn wheel(out: &mut Vec<Shape>, center: Pos2, radius: f32) {
++    const RIM: Color32 = Color32::from_rgb(0x54, 0x5B, 0x64);
++    let inner = radius * 0.74;
++    out.push(Shape::circle_filled(center, radius, RIM));
++    out.push(Shape::circle_filled(center, inner, Color32::WHITE));
++    for turn in 0..4 {
++        let way = Vec2::angled(turn as f32 * std::f32::consts::FRAC_PI_4) * (inner + 1.0);
++        let spoke = Stroke::new(radius * 0.06, RIM);
++        out.push(Shape::line_segment([center - way, center + way], spoke));
++    }
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
 diff --git a/protocol/desktop-ui/src/ui/frame.rs b/protocol/desktop-ui/src/ui/frame.rs
 index 6f3ca7f..bdc797e 100644
 --- a/protocol/desktop-ui/src/ui/frame.rs
