@@ -1,8 +1,8 @@
 diff --git a/design/tokens.json b/design/tokens.json
-index a4582a8..0446a54 100644
+index a4582a8..f1070cd 100644
 --- a/design/tokens.json
 +++ b/design/tokens.json
-@@ -1,32 +1,32 @@
+@@ -1,35 +1,35 @@
  {
   "$schema.note": "The single source of the design numbers. Flat key -> value. Colours are #RRGGBB or #RRGGBBAA. Sizes are dp at the reference scale (TV reference is 960x540 dp). Durations ms. day.* overrides the same key without the prefix when the day theme is on; oled.* and hc.* likewise. client/scripts/gen_design_tokens.py emits Android XML and Rust constants; client/design/prototype/check-tokens.mjs proves contrast and springs.",
 - "color.moon": "#CE1E49",
@@ -45,7 +45,7 @@ index a4582a8..0446a54 100644
 - "color.surfaceHigh": "#1D1B21",
 - "color.surfaceHighest": "#25232A",
 - "color.surfaceBright": "#302E36",
-+ "color.dangerSoftFill": "#3A2023",
++ "color.dangerSoftFill": "#3D1A1D",
 + "color.dangerBorder": "#74383A",
 + "color.dangerText": "#FF8A80",
 + "color.surfaceLowest": "#08090D",
@@ -56,7 +56,11 @@ index a4582a8..0446a54 100644
 + "color.surfaceBright": "#343949",
   "color.scrim": "#000000B8",
   "color.pageDim": "#00000080",
-  "hc.color.moon": "#FF85A3",
+- "hc.color.moon": "#FF85A3",
++ "hc.color.moon": "#FF90AB",
+  "hc.color.onMoon": "#000000",
+  "hc.color.label": "#FFFFFF",
+  "hc.color.labelSecondary": "#FFFFFF",
 @@ -39,15 +39,15 @@
   "hc.color.warn": "#FFE08A",
   "hc.color.error": "#FFCFC9",
@@ -251,7 +255,7 @@ index a4582a8..0446a54 100644
   "glass.menu.hud.saturate": 1,
   "glass.menu.hud.brightness": 1,
 - "glass.menu.hud.fill": "#131217CC",
-+ "glass.menu.hud.fill": "#181B24CC",
++ "glass.menu.hud.fill": "#11131ACC",
   "glass.menu.hud.sheenTop": "#00000000",
   "glass.menu.hud.sheenEnd": 0,
 - "glass.menu.hud.rimTop": "#25232A",
@@ -293,7 +297,7 @@ index a4582a8..0446a54 100644
 + "tint.selected.rimTop": "#343949FF",
 + "tint.groupOnArt.fill": "#181B24",
 + "tint.separator": "#252935",
-+ "stats.fill": "#181B24CC",
++ "stats.fill": "#11131ACC",
 + "solid.group.fill": "#12141BFF",
 + "solid.control.fill": "#20242FFF",
 + "play.fillTop": "#D92B50",
@@ -383,7 +387,7 @@ index a4582a8..0446a54 100644
 + "surface.controlCenter.card.rimOn": "#FF7590",
 + "surface.controlCenter.label": "#F4F5F9",
 + "surface.controlCenter.labelSecondary": "#A6ACBD",
-+ "surface.hud.fill": "#181B24CC",
++ "surface.hud.fill": "#11131ACC",
   "surface.hud.rim": "#FFFFFF24",
 - "surface.hud.label": "#F6F5F8",
 + "surface.hud.label": "#F4F5F9",
@@ -993,6 +997,29 @@ index 89de4bf..c49b51a 100644
  pub mod device;
  pub mod folders_page;
  pub mod glyphs;
+diff --git a/protocol/desktop-ui/src/theme/tests.rs b/protocol/desktop-ui/src/theme/tests.rs
+index e4492b9..b5a1dd9 100644
+--- a/protocol/desktop-ui/src/theme/tests.rs
++++ b/protocol/desktop-ui/src/theme/tests.rs
+@@ -634,15 +634,15 @@ fn the_look_follows_the_console_type_space_and_shape() {
+     assert_eq!(style.spacing.button_padding.x, 16.0);
+     assert_eq!(
+         style.visuals.widgets.inactive.corner_radius,
+-        egui::CornerRadius::same(12)
++        egui::CornerRadius::same(20)
+     );
+     assert_eq!(
+         style.visuals.window_corner_radius,
+-        egui::CornerRadius::same(24)
++        egui::CornerRadius::same(30)
+     );
+     assert_eq!(
+         style.visuals.menu_corner_radius,
+-        egui::CornerRadius::same(18)
++        egui::CornerRadius::same(22)
+     );
+     assert_eq!(
+         [
 diff --git a/protocol/desktop-ui/src/ui.rs b/protocol/desktop-ui/src/ui.rs
 index cb4f87b..59f3294 100644
 --- a/protocol/desktop-ui/src/ui.rs
@@ -1310,6 +1337,25 @@ index 128847c..9c8bc69 100644
          };
          if tile::tile(ui, back, item_id(cancel.id), &cancel, look).clicked() {
              answer = Some(Answer::No);
+diff --git a/protocol/desktop-ui/src/ui/control_center/tests/look.rs b/protocol/desktop-ui/src/ui/control_center/tests/look.rs
+index ec22aff..b9ac01b 100644
+--- a/protocol/desktop-ui/src/ui/control_center/tests/look.rs
++++ b/protocol/desktop-ui/src/ui/control_center/tests/look.rs
+@@ -45,11 +45,12 @@ fn over_white(ctx: &Context, demo: &mut Demo) {
+ 
+ const VIEWS: [View; 4] = [View::Row, View::Tune, View::More, View::Module];
+ 
+-/// Every word over a white game reads as well as it does anywhere: 5.38:1, and 9.14:1 in high contrast.
++/// deck: Artemis+'s red is lighter than Nightjar's, white on it is 4.76:1.
++/// Every word over a white game reads as well as it does anywhere: 4.76:1, and 9.14:1 in high contrast.
+ /// Measured on the rendered picture around each word, against the ink it is written in.
+ #[test]
+ fn every_word_keeps_its_contrast_over_a_white_game() {
+-    for (look, least) in [(Look::Night, 5.38), (Look::HighContrast, 9.14)] {
++    for (look, least) in [(Look::Night, 4.76), (Look::HighContrast, 9.14)] {
+         for view in VIEWS {
+             for poor in [false, true] {
+                 let ctx = looking(look);
 diff --git a/protocol/desktop-ui/src/ui/control_center/tile.rs b/protocol/desktop-ui/src/ui/control_center/tile.rs
 index 7cafa89..c78942e 100644
 --- a/protocol/desktop-ui/src/ui/control_center/tile.rs
@@ -1940,7 +1986,7 @@ index 0000000..3c1650d
 +    }
 +}
 diff --git a/protocol/desktop-ui/src/ui/design_tokens.rs b/protocol/desktop-ui/src/ui/design_tokens.rs
-index e8d88a6..24170d9 100644
+index e8d88a6..26443c2 100644
 --- a/protocol/desktop-ui/src/ui/design_tokens.rs
 +++ b/protocol/desktop-ui/src/ui/design_tokens.rs
 @@ -4,44 +4,44 @@
@@ -1987,7 +2033,7 @@ index e8d88a6..24170d9 100644
 -    pub const COLOR_SURFACE_HIGH: Color32 = Color32::from_rgba_premultiplied(29, 27, 33, 255);
 -    pub const COLOR_SURFACE_HIGHEST: Color32 = Color32::from_rgba_premultiplied(37, 35, 42, 255);
 -    pub const COLOR_SURFACE_BRIGHT: Color32 = Color32::from_rgba_premultiplied(48, 46, 54, 255);
-+    pub const COLOR_DANGER_SOFT_FILL: Color32 = Color32::from_rgba_premultiplied(58, 32, 35, 255);
++    pub const COLOR_DANGER_SOFT_FILL: Color32 = Color32::from_rgba_premultiplied(61, 26, 29, 255);
 +    pub const COLOR_DANGER_BORDER: Color32 = Color32::from_rgba_premultiplied(116, 56, 58, 255);
 +    pub const COLOR_DANGER_TEXT: Color32 = Color32::from_rgba_premultiplied(255, 138, 128, 255);
 +    pub const COLOR_SURFACE_LOWEST: Color32 = Color32::from_rgba_premultiplied(8, 9, 13, 255);
@@ -2063,7 +2109,7 @@ index e8d88a6..24170d9 100644
 +    pub const TINT_SELECTED_RIM_TOP: Color32 = Color32::from_rgba_premultiplied(52, 57, 73, 255);
 +    pub const TINT_GROUP_ON_ART_FILL: Color32 = Color32::from_rgba_premultiplied(24, 27, 36, 255);
 +    pub const TINT_SEPARATOR: Color32 = Color32::from_rgba_premultiplied(37, 41, 53, 255);
-+    pub const STATS_FILL: Color32 = Color32::from_rgba_premultiplied(19, 22, 29, 204);
++    pub const STATS_FILL: Color32 = Color32::from_rgba_premultiplied(14, 15, 21, 204);
 +    pub const SOLID_GROUP_FILL: Color32 = Color32::from_rgba_premultiplied(18, 20, 27, 255);
 +    pub const SOLID_CONTROL_FILL: Color32 = Color32::from_rgba_premultiplied(32, 36, 47, 255);
 +    pub const PLAY_FILL_TOP: Color32 = Color32::from_rgba_premultiplied(217, 43, 80, 255);
@@ -2139,7 +2185,7 @@ index e8d88a6..24170d9 100644
 +    pub const SURFACE_CONTROL_CENTER_CARD_RIM_ON: Color32 = Color32::from_rgba_premultiplied(255, 117, 144, 255);
 +    pub const SURFACE_CONTROL_CENTER_LABEL: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
 +    pub const SURFACE_CONTROL_CENTER_LABEL_SECONDARY: Color32 = Color32::from_rgba_premultiplied(166, 172, 189, 255);
-+    pub const SURFACE_HUD_FILL: Color32 = Color32::from_rgba_premultiplied(19, 22, 29, 204);
++    pub const SURFACE_HUD_FILL: Color32 = Color32::from_rgba_premultiplied(14, 15, 21, 204);
      pub const SURFACE_HUD_RIM: Color32 = Color32::from_rgba_premultiplied(36, 36, 36, 36);
 -    pub const SURFACE_HUD_LABEL: Color32 = Color32::from_rgba_premultiplied(246, 245, 248, 255);
 +    pub const SURFACE_HUD_LABEL: Color32 = Color32::from_rgba_premultiplied(244, 245, 249, 255);
@@ -2205,9 +2251,18 @@ index e8d88a6..24170d9 100644
      pub const AGENT_ACTIVE_FILL: Color32 = Color32::from_rgba_premultiplied(4, 42, 41, 230);
      pub const AGENT_ACTIVE_RIM: Color32 = Color32::from_rgba_premultiplied(45, 212, 191, 255);
 diff --git a/protocol/desktop-ui/src/ui/design_tokens/looks.rs b/protocol/desktop-ui/src/ui/design_tokens/looks.rs
-index 992ccb1..babc94a 100644
+index 992ccb1..818f3b5 100644
 --- a/protocol/desktop-ui/src/ui/design_tokens/looks.rs
 +++ b/protocol/desktop-ui/src/ui/design_tokens/looks.rs
+@@ -5,7 +5,7 @@
+ 
+ use egui::Color32;
+ 
+-pub const HC_COLOR_MOON: Color32 = Color32::from_rgba_premultiplied(255, 133, 163, 255);
++pub const HC_COLOR_MOON: Color32 = Color32::from_rgba_premultiplied(255, 144, 171, 255);
+ pub const HC_COLOR_ON_MOON: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 255);
+ pub const HC_COLOR_LABEL: Color32 = Color32::from_rgba_premultiplied(255, 255, 255, 255);
+ pub const HC_COLOR_LABEL_SECONDARY: Color32 = Color32::from_rgba_premultiplied(255, 255, 255, 255);
 @@ -91,10 +91,10 @@ pub const OLED_COLOR_NIGHT: Color32 = Color32::from_rgba_premultiplied(0, 0, 0,
  pub const OLED_SKY_TOP: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 255);
  pub const OLED_SKY_MID: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 255);
@@ -2820,6 +2875,32 @@ index 074d78f..0d92c31 100644
          current,
          ink,
          count,
+diff --git a/protocol/desktop-ui/src/ui/stage/art.rs b/protocol/desktop-ui/src/ui/stage/art.rs
+index e789bb0..28a7039 100644
+--- a/protocol/desktop-ui/src/ui/stage/art.rs
++++ b/protocol/desktop-ui/src/ui/stage/art.rs
+@@ -63,7 +63,7 @@ fn scrim() -> Scrim {
+         },
+         Look::Night | Look::Oled => Scrim {
+             top: (0.80, 0.66),
+-            words: 0.74,
++            words: 0.80, // deck: our second ink is darker
+         },
+     }
+ }
+diff --git a/protocol/desktop-ui/src/ui/stream_hud.rs b/protocol/desktop-ui/src/ui/stream_hud.rs
+index ba47266..a304803 100644
+--- a/protocol/desktop-ui/src/ui/stream_hud.rs
++++ b/protocol/desktop-ui/src/ui/stream_hud.rs
+@@ -1790,7 +1790,7 @@ mod tests {
+         assert_eq!(fill(100).a(), 255);
+         assert_eq!(
+             fill(100),
+-            Color32::from_rgb(0x13, 0x12, 0x17),
++            Color32::from_rgb(0x12, 0x13, 0x1A),
+             "the panel's own colour"
+         );
+         let (usual, eighty) = (ob::SURFACE_HUD_FILL.to_array(), fill(80).to_array());
 diff --git a/protocol/desktop-ui/src/ui/widgets.rs b/protocol/desktop-ui/src/ui/widgets.rs
 index a9e8491..a99320c 100644
 --- a/protocol/desktop-ui/src/ui/widgets.rs
@@ -4116,7 +4197,7 @@ index de4eec7..67ee5fd 100644
  const AUR: Package = Package {
      name: "AUR",
 diff --git a/protocol/desktop/src/self_update/tests.rs b/protocol/desktop/src/self_update/tests.rs
-index af3ad9d..5695aa3 100644
+index af3ad9d..66d45c9 100644
 --- a/protocol/desktop/src/self_update/tests.rs
 +++ b/protocol/desktop/src/self_update/tests.rs
 @@ -279,7 +279,7 @@ fn the_setup_keeps_what_the_update_relies_on() {
@@ -4128,6 +4209,24 @@ index af3ad9d..5695aa3 100644
          "the same install is upgraded"
      );
      assert!(
+@@ -296,7 +296,7 @@ fn the_setup_keeps_what_the_update_relies_on() {
+     );
+     assert!(
+         iss.contains(
+-            "RegDeleteValue(HKCU, 'Software\\Microsoft\\Windows\\CurrentVersion\\Run', 'Nightjar')"
++            "RegDeleteValue(HKCU, 'Software\\Microsoft\\Windows\\CurrentVersion\\Run', 'ArtemisPlus')"
+         ),
+         "the uninstaller takes the sign-in start along"
+     );
+@@ -332,7 +332,7 @@ fn the_setup_keeps_what_the_update_relies_on() {
+     );
+     assert!(iss.contains("if CurStep = ssInstall then begin\n    WasUpgrade := IsUpgradeOfThisFolder();\n    if WasUpgrade then\n      BackUpDlls();"), "the libraries [Files] replaces are kept first");
+     assert!(
+-        iss.contains(r#"Subkey: "Software\Nightjar"; ValueType: string; ValueName: "InstalledBy"; ValueData: "{param:INSTALLEDBY}"; Flags: uninsdeletevalue uninsdeletekeyifempty; Check: HasInstalledBy"#),
++        iss.contains(r#"Subkey: "Software\ArtemisPlus"; ValueType: string; ValueName: "InstalledBy"; ValueData: "{param:INSTALLEDBY}"; Flags: uninsdeletevalue uninsdeletekeyifempty; Check: HasInstalledBy"#),
+         "a package manager's name is kept by later updates and goes with the uninstall"
+     );
+     let closing = iss.split("procedure DeinitializeSetup").nth(1).unwrap();
 @@ -361,7 +361,7 @@ fn the_setup_keeps_what_the_update_relies_on() {
      );
      #[cfg(windows)]
@@ -4135,6 +4234,24 @@ index af3ad9d..5695aa3 100644
 -        UNINSTALL_KEY.contains("{6A3C8F12-5E7B-4D2A-9C41-7B0E8D3F2A65}_is1")
 +        UNINSTALL_KEY.contains("{432DC32A-409B-5B5A-94B1-46DE07E0C335}_is1")
              && iss.contains(UNINSTALL_KEY)
+     );
+ }
+@@ -575,7 +575,7 @@ fn the_setup_waits_in_the_users_own_folder() {
+     let (config, local) = (PathBuf::from("config"), PathBuf::from("local"));
+     assert_eq!(
+         update_dir(None, Some(local.clone())),
+-        Some(local.join("Nightjar").join("update"))
++        Some(local.join("ArtemisPlus").join("update"))
+     );
+     assert_eq!(
+         update_dir(Some(config.clone()), Some(local)),
+@@ -585,7 +585,7 @@ fn the_setup_waits_in_the_users_own_folder() {
+     assert_eq!(update_dir(None, None), None);
+     let iss = include_str!("../../packaging/windows/nightjar.iss");
+     assert!(
+-        iss.contains(r#"Name: "{localappdata}\Nightjar\update""#),
++        iss.contains(r#"Name: "{localappdata}\ArtemisPlus\update""#),
+         "and it goes with the uninstall"
      );
  }
 diff --git a/protocol/desktop/src/startup.rs b/protocol/desktop/src/startup.rs
@@ -4171,7 +4288,7 @@ index ebf81f4..a123520 100644
              return Err(format!("No window: {}", sdl::error()));
          }
 diff --git a/protocol/desktop/src/tray.rs b/protocol/desktop/src/tray.rs
-index 855894d..18ae97d 100644
+index 855894d..7a84884 100644
 --- a/protocol/desktop/src/tray.rs
 +++ b/protocol/desktop/src/tray.rs
 @@ -125,8 +125,8 @@ pub fn wake_relay_tray_label(enabled: bool, status: &WakeRelayView) -> Option<St
@@ -4185,6 +4302,24 @@ index 855894d..18ae97d 100644
      }
  }
  
+@@ -474,7 +474,7 @@ mod platform {
+                 }
+             };
+             let hinstance = HINSTANCE(hmodule.0);
+-            let class_name = w!("NightjarSystemTrayWindow");
++            let class_name = w!("Artemis+SystemTrayWindow");
+             let wc = WNDCLASSW {
+                 lpfnWndProc: Some(tray_wnd_proc),
+                 hInstance: hinstance,
+@@ -486,7 +486,7 @@ mod platform {
+             let hwnd = match CreateWindowExW(
+                 WINDOW_EX_STYLE(0),
+                 class_name,
+-                w!("Nightjar Tray"),
++                w!("Artemis+ Tray"),
+                 WS_OVERLAPPED,
+                 0,
+                 0,
 @@ -632,7 +632,7 @@ mod platform {
                  show: tr("Show Nightjar").to_owned(),
                  quit: tr("Quit").to_owned(),
@@ -4194,3 +4329,12 @@ index 855894d..18ae97d 100644
              });
          let show_w = wide_null(&copy.show);
          let quit_w = wide_null(&copy.quit);
+@@ -957,7 +957,7 @@ mod tests {
+         );
+         assert_eq!(
+             tray_tooltip(wake_relay_tray_label(true, &active_one).as_deref()),
+-            "Nightjar — Wake relay: active (1 PC)"
++            "Artemis+ — Wake relay: active (1 PC)"
+         );
+ 
+         let active_many = WakeRelayView {
