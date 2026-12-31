@@ -17,6 +17,12 @@ Lokal (Linux, zum Ausprobieren):
     bash <artemis-plus>/desktop/apply.sh .
     cd protocol && RUSTUP_TOOLCHAIN=1.98.1 cargo build --locked -p nightjar-desktop --features demo-library   # Demo ohne PC
 
+## Tasten und Legion Go
+
+Jede Controller-Taste, auch LT und RT, kann eine Taste oder Maustaste am PC drücken (`desktop-config/src/pc_key.rs`, `desktop-media/src/gamepad/deck_keys.rs`).
+Auf einem Legion Go (DMI 83E1, 83N0, 83N1) lädt die App im Vordergrund ein geändertes Profil in InputPlumber (D-Bus), das M1, M2, Desktop, Page und Legion R als seltene Tasten F14 bis F18 schickt. Mit Steam Input kommen Y1 bis M3 ebenso. Beim Verlassen kommt das alte Profil zurück, nach einem Absturz beim nächsten Start (`desktop/src/deck/legion.rs`).
+Ohne Gerät ausprobieren: `ARTEMIS_HANDHELD=83N0` und `DBUS_SYSTEM_BUS_ADDRESS` auf einen Bus mit nachgebautem Dienst. Am echten Gerät noch nicht getestet.
+
 ## Regeln
 
 - Unsere Stellen tragen `// deck:`. Eigener Code liegt in `desktop/src/deck*`, `desktop-ui/src/deck.rs`, `desktop-ui/src/ui/deck_look.rs`,

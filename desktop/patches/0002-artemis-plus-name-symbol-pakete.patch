@@ -5673,7 +5673,7 @@ diff --git a/protocol/desktop/packaging/linux/flatpak/io.github.ramazankara.nigh
 similarity index 93%
 rename from protocol/desktop/packaging/linux/flatpak/io.github.ramazankara.nightjar.yml.in
 rename to protocol/desktop/packaging/linux/flatpak/de.max.artemisplus.yml.in
-index 71fefce..663fd41 100644
+index 71fefce..bc367a5 100644
 --- a/protocol/desktop/packaging/linux/flatpak/io.github.ramazankara.nightjar.yml.in
 +++ b/protocol/desktop/packaging/linux/flatpak/de.max.artemisplus.yml.in
 @@ -2,10 +2,10 @@
@@ -5690,7 +5690,15 @@ index 71fefce..663fd41 100644
  default-branch: stable
  runtime: org.freedesktop.Platform
  # build-bundle.sh, check-bundle.sh and tools/hw/nuc-gamescope/flatpak.sh read the branch from here.
-@@ -81,9 +81,9 @@ modules:
+@@ -34,6 +34,7 @@ finish-args:
+   - --system-talk-name=org.freedesktop.login1
+   - --system-talk-name=org.freedesktop.NetworkManager
+   - --system-talk-name=org.freedesktop.RealtimeKit1
++  - --system-talk-name=org.shadowblip.InputPlumber
+   # Vulkan layer extensions (org.freedesktop.Platform.VulkanLayer.gamescope, whose WSI layer
+   # offers gamescope's HDR swapchains in Steam's Game Mode) mount in /usr/lib/extensions/vulkan;
+   # the Vulkan loader finds their manifests through XDG_DATA_DIRS.
+@@ -81,9 +82,9 @@ modules:
        # repository's own list is made from too. --no-net keeps the screenshots' web addresses; the
        # build has no network, and without it they would be left out. The 26.08 SDK has no appstreamcli.
        - >-

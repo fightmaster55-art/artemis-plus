@@ -491,12 +491,59 @@ index 2ad7272..ee71ce9 100644
                  .map(|d| d.config_dir().to_path_buf())
                  .ok_or_else(|| std::io::Error::other("no config directory"))
          }
+diff --git a/protocol/desktop-config/src/controller_layers.rs b/protocol/desktop-config/src/controller_layers.rs
+index dc9b384..60767d5 100644
+--- a/protocol/desktop-config/src/controller_layers.rs
++++ b/protocol/desktop-config/src/controller_layers.rs
+@@ -49,7 +49,12 @@ impl ControlLayer {
+         let target = Target::read(self.0.get(&format!("b{index}"))?)?;
+         let known = match target {
+             Target::Own => true,
+-            Target::To(flag) => flag == 0 || BUTTON_MAP.iter().any(|b| i64::from(*b) == flag),
++            Target::To(flag) => {
++                flag == 0
++                    || BUTTON_MAP.iter().any(|b| i64::from(*b) == flag)
++                    // deck
++                    || u32::try_from(flag).is_ok_and(|f| crate::pc_key::PcKey::read(f).is_some())
++            }
+         };
+         (known && index < BUTTON_MAP.len()).then_some(target)
+     }
+@@ -200,6 +205,28 @@ mod tests {
+         BTreeMap::from([(KEY.to_owned(), serde_json::from_value(json).unwrap())])
+     }
+ 
++    /// deck
++    #[test]
++    fn a_button_and_a_trigger_press_a_key_of_the_pc_and_nothing_else() {
++        use crate::pc_key::{CTRL, PcKey};
++        let (space, copy) = (PcKey::new(0x20), PcKey { held: CTRL, key: 0x43 });
++        let mut main = Mapping::default();
++        main.buttons[PADDLE1] = Some(space.flag());
++        main.trigger_keys[1] = PcKey::new(1).flag();
++        assert!(main.valid());
++        let layers = MappingLayers {
++            pc: ScopeMaps::default(),
++            game: maps(serde_json::json!({"b17": copy.flag()})),
++        };
++        let saved = serde_json::to_string(&main).unwrap();
++        let mapping = layers.resolve(KEY, Some(&serde_json::from_str(&saved).unwrap()));
++        let held = 1 << PADDLE1 | 1 << PADDLE2 | 1;
++        let keys: Vec<_> = mapping.keys(held, [true; 2]).collect();
++        assert_eq!(keys, [space, copy, PcKey::new(1)]);
++        let report = mapping.apply(held, [0, 0, 0, 0, 32767, 32767], false.into());
++        assert_eq!((report.buttons, report.lt, report.rt), (button::A, 255, 0));
++    }
++
+     #[test]
+     fn paddles_are_remapped_for_the_main_mapping_a_pc_and_a_game() {
+         let mut main = Mapping::default();
 diff --git a/protocol/desktop-config/src/deck.rs b/protocol/desktop-config/src/deck.rs
 new file mode 100644
-index 0000000..ab05e25
+index 0000000..b96f26b
 --- /dev/null
 +++ b/protocol/desktop-config/src/deck.rs
-@@ -0,0 +1,248 @@
+@@ -0,0 +1,311 @@
 +//! What Artemis+ adds to Nightjar and keeps in its own file, `artemis.json` beside the settings: Home
 +//! Assistant's address and token, each PC's plug and power sensor, and whether Home shows the last picture.
 +//! The token never goes into a backup, a log or a problem report.
@@ -527,6 +574,68 @@ index 0000000..ab05e25
 +    pub pcs: BTreeMap<String, Power>,
 +    /// Home shows the last picture of the last stream.
 +    pub last_picture: bool,
++    pub legion: Legion,
++}
++
++/// The buttons of a Legion Go that no controller driver passes on, in the order of [`Legion::buttons`].
++pub const LEGION_BUTTONS: [&str; 5] = ["M1", "M2", "Desktop", "Page", "Legion R"];
++
++#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
++#[serde(default)]
++pub struct Legion {
++    /// Fetches the buttons from the system's controller service while this app is in front.
++    pub take: bool,
++    /// What each sends: a button's flag, a key ([`crate::pc_key::PcKey`]), or 0 for what the system does
++    /// with it.
++    pub buttons: [u32; 5],
++}
++
++impl Default for Legion {
++    fn default() -> Self {
++        Self {
++            take: true,
++            buttons: [0; 5],
++        }
++    }
++}
++
++/// The Legion Go this runs on.
++#[derive(Clone, Debug, Default, PartialEq, Eq)]
++pub struct Handheld {
++    pub name: String,
++    /// Which of [`LEGION_BUTTONS`] the service knows.
++    pub has: [bool; 5],
++    /// Why the buttons cannot be fetched.
++    pub problem: Option<String>,
++}
++
++static HANDHELD: RwLock<Option<Handheld>> = RwLock::new(None);
++
++pub fn handheld() -> Option<Handheld> {
++    HANDHELD.read().unwrap_or_else(|e| e.into_inner()).clone()
++}
++
++pub fn set_handheld(handheld: Option<Handheld>) {
++    *HANDHELD.write().unwrap_or_else(|e| e.into_inner()) = handheld;
++}
++
++/// What a Legion Go prints on the back button that comes as this one of `BUTTON_MAP`.
++pub fn back_button(index: usize) -> Option<&'static str> {
++    let name = match index {
++        16 => "Y3",
++        17 => "Y1",
++        18 => "M3",
++        19 => "Y2",
++        _ => return None,
++    };
++    let here = HANDHELD.read().unwrap_or_else(|e| e.into_inner()).is_some();
++    here.then_some(name)
++}
++
++/// Asked for every event, so without a copy.
++pub fn legion() -> Legion {
++    let deck = DECK.read().unwrap_or_else(|e| e.into_inner());
++    deck.as_ref().map(|deck| deck.legion.clone()).unwrap_or_default()
 +}
 +
 +impl Default for Deck {
@@ -536,6 +645,7 @@ index 0000000..ab05e25
 +            token: String::new(),
 +            pcs: BTreeMap::new(),
 +            last_picture: true,
++            legion: Legion::default(),
 +        }
 +    }
 +}
@@ -745,8 +855,85 @@ index 0000000..ab05e25
 +        assert_eq!((deck.plug("other"), deck.sensor("pc")), (None, None));
 +    }
 +}
+diff --git a/protocol/desktop-config/src/gamepad_types.rs b/protocol/desktop-config/src/gamepad_types.rs
+index b270694..ec379cc 100644
+--- a/protocol/desktop-config/src/gamepad_types.rs
++++ b/protocol/desktop-config/src/gamepad_types.rs
+@@ -2,6 +2,7 @@
+ //! saved configuration (`config`), UI settings and the SDL3 gamepad driver.
+ 
+ use crate::config::{GamepadMenuCombo, GamepadQuitCombo};
++use crate::pc_key::PcKey; // deck
+ use crate::strings::en;
+ use nightjar_policy::controller::slots::{ContextInput, fuse_contexts};
+ use nightjar_policy::controllers::Controllers;
+@@ -106,6 +107,8 @@ pub struct Mapping {
+     pub gyro_yaw: u16,
+     /// Up and down gyroscope speed in percent, likewise.
+     pub gyro_pitch: u16,
++    /// deck: the PC's key the left and right trigger press in place of their travel, 0 for none.
++    pub trigger_keys: [u32; 2],
+ }
+ 
+ pub const MIN_GYRO_SPEED: u16 = 10;
+@@ -168,6 +171,7 @@ impl Default for Mapping {
+             gyro_axes: [1, 2, 3],
+             gyro_yaw: 100,
+             gyro_pitch: 100,
++            trigger_keys: [0; 2],
+         }
+     }
+ }
+@@ -299,7 +303,7 @@ impl Mapping {
+         self.deadzone <= MAX_STICK_DEADZONE
+             && self.stick_outer_deadzone <= MAX_STICK_OUTER_DEADZONE
+             && self.trigger_deadzone <= MAX_TRIGGER_DEADZONE
+-            && self.buttons.iter().flatten().all(|b| *b == 0 || BUTTON_MAP.contains(b))
++            && self.buttons.iter().flatten().all(|b| *b == 0 || BUTTON_MAP.contains(b) || PcKey::read(*b).is_some())
+             && self.axes.iter().enumerate().all(|(i, source)| valid_axis_source(i, *source))
+             && self.gyro_axes.iter().all(|s| (1..=3).contains(&s.unsigned_abs()))
+             && (1..=3).all(|axis| self.gyro_axes.iter().any(|s| s.unsigned_abs() == axis))
+@@ -352,10 +356,24 @@ impl Mapping {
+ 
+     pub fn map_buttons(&self, raw: u32, swap: bool) -> u32 {
+         self.buttons.iter().enumerate().filter(|(i, _)| raw & (1 << i) != 0).fold(0, |buttons, (i, target)| {
++            // deck: a key of the PC is no button
++            let target = target.map(|target| if PcKey::read(target).is_some() { 0 } else { target });
+             buttons | target.unwrap_or(BUTTON_MAP[if swap && i < 4 { i ^ 1 } else { i }])
+         })
+     }
+ 
++    /// deck: what the physical button `i` sends: a button's flag, a key ([`PcKey`]) or 0.
++    pub fn sends(&self, i: usize, swap: bool) -> u32 {
++        self.buttons[i].unwrap_or_else(|| self.map_buttons(1 << i, swap))
++    }
++
++    /// deck: the keys of the PC the physical `buttons` and pulled `triggers` hold down.
++    pub fn keys(&self, buttons: u32, triggers: [bool; 2]) -> impl Iterator<Item = PcKey> {
++        let held = self.buttons.iter().enumerate().filter(move |(i, _)| buttons & (1 << i) != 0);
++        let pulled = self.trigger_keys.iter().zip(triggers).filter(|(_, pulled)| *pulled);
++        held.filter_map(|(_, target)| *target).chain(pulled.map(|(key, _)| *key)).filter_map(PcKey::read)
++    }
++
+     /// The dead zones this mapping streams with: its own, and `defaults` (the settings') where it
+     /// sets none (0).
+     pub fn dead_zones(&self, defaults: DeadZones) -> DeadZones {
+@@ -372,6 +390,13 @@ impl Mapping {
+ 
+     /// The physical `buttons` (bits of `1 << SDL_GamepadButton`) and `axes` as the PC gets them.
+     pub fn apply(&self, buttons: u32, axes: [i16; 6], settings: PadSettings) -> Report {
++        // deck: a trigger that presses a key does not travel
++        let mut axes = axes;
++        for (axis, key) in axes[4..].iter_mut().zip(self.trigger_keys) {
++            if PcKey::read(key).is_some() {
++                *axis = 0;
++            }
++        }
+         let mut mapped = [0; 6];
+         for (value, source) in mapped.iter_mut().zip(self.axes) {
+             if source != 0 {
 diff --git a/protocol/desktop-config/src/lib.rs b/protocol/desktop-config/src/lib.rs
-index c2eb168..37569cc 100644
+index c2eb168..ffff7a1 100644
 --- a/protocol/desktop-config/src/lib.rs
 +++ b/protocol/desktop-config/src/lib.rs
 @@ -4,11 +4,15 @@
@@ -765,6 +952,163 @@ index c2eb168..37569cc 100644
  pub mod failure_text;
  pub mod gamepad_types;
  pub mod host_error;
+@@ -16,6 +20,7 @@ pub mod hosts_types;
+ pub mod latency_bench_state;
+ pub mod network_types;
+ pub mod pads_view;
++pub mod pc_key; // deck
+ pub mod performance;
+ pub mod pin_lock;
+ pub mod power_types;
+diff --git a/protocol/desktop-config/src/pc_key.rs b/protocol/desktop-config/src/pc_key.rs
+new file mode 100644
+index 0000000..e22d70c
+--- /dev/null
++++ b/protocol/desktop-config/src/pc_key.rs
+@@ -0,0 +1,143 @@
++//! deck: a key or mouse button of the PC, with the keys held along with it, as what a controller's button
++//! sends. In a mapping it stands where a button's flag stands, told from one by its top bit.
++
++use nightjar_policy::shortcuts::{key_code, key_label, try_key_name};
++
++/// No button's flag has this bit.
++const MARK: u32 = 1 << 31;
++
++pub const CTRL: u8 = 1;
++pub const SHIFT: u8 = 2;
++pub const ALT: u8 = 4;
++pub const WIN: u8 = 8;
++/// The keys held along with another, in the order they are pressed, with their virtual-key codes.
++pub const MODIFIERS: [(u8, u8); 4] = [(CTRL, 0xA2), (SHIFT, 0xA0), (ALT, 0xA4), (WIN, 0x5B)];
++
++/// The mouse's buttons by their virtual-key codes: left, right, middle, back, forward.
++pub const MOUSE: [u8; 5] = [1, 2, 4, 5, 6];
++
++/// Keys worth a button that the shortcut editor does not offer: right Ctrl, Shift and Alt, Pause, and the
++/// signs every layout has.
++pub const MORE: [u8; 8] = [0xA3, 0xA1, 0xA5, 0x13, 0xBC, 0xBE, 0xBD, 0xBB];
++
++/// The number pad.
++pub const PAD: [u8; 16] = [
++    0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6D, 0x6E, 0x6F, 0x90,
++];
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct PcKey {
++    pub held: u8,
++    /// The virtual-key code.
++    pub key: u8,
++}
++
++impl PcKey {
++    pub fn new(key: u8) -> Self {
++        Self { held: 0, key }
++    }
++
++    /// None for a button's flag and for a key this version does not know.
++    pub fn read(flag: u32) -> Option<Self> {
++        let [key, held, middle, top] = flag.to_le_bytes();
++        let known = MOUSE.contains(&key)
++            || try_key_name(key.into()).and_then(|name| key_code(&name)) == Some(key.into());
++        (top == 0x80 && middle == 0 && held < 16 && known).then_some(Self { held, key })
++    }
++
++    pub fn flag(self) -> u32 {
++        MARK | u32::from(self.held) << 8 | u32::from(self.key)
++    }
++
++    /// The codes in the order they go down.
++    pub fn codes(self) -> impl Iterator<Item = u8> {
++        let held = MODIFIERS
++            .into_iter()
++            .filter(move |(bit, code)| self.held & bit != 0 && *code != self.key);
++        held.map(|(_, code)| code).chain([self.key])
++    }
++
++    pub fn label(self) -> String {
++        self.codes().map(label).collect::<Vec<_>>().join(" + ")
++    }
++}
++
++/// What the key or mouse button is called. The PC has Windows' names, whatever this device runs.
++pub fn label(code: u8) -> String {
++    use crate::deck::say;
++    match code {
++        1 => say("Linke Maustaste", "Left mouse button").into(),
++        2 => say("Rechte Maustaste", "Right mouse button").into(),
++        4 => say("Mittlere Maustaste", "Middle mouse button").into(),
++        5 => say("Maus zurück", "Mouse back").into(),
++        6 => say("Maus vor", "Mouse forward").into(),
++        0xA2 => say("Strg", "Ctrl").into(),
++        0xA0 => say("Umschalt", "Shift").into(),
++        0x20 => say("Leertaste", "Space").into(),
++        0x08 => say("Rücktaste", "Backspace").into(),
++        0x2E => say("Entf", "Del").into(),
++        0x2D => say("Einfg", "Ins").into(),
++        0x24 => say("Pos1", "Home").into(),
++        0x23 => say("Ende", "End").into(),
++        0x21 => say("Bild auf", "PgUp").into(),
++        0x22 => say("Bild ab", "PgDn").into(),
++        0x2C => say("Druck", "PrtSc").into(),
++        0x14 => say("Feststell", "Caps Lock").into(),
++        0x5D => say("Menütaste", "Menu").into(),
++        0x13 => "Pause".into(),
++        0xA3 => say("Strg rechts", "Right Ctrl").into(),
++        0xA1 => say("Umschalt rechts", "Right Shift").into(),
++        0xA5 => say("AltGr", "Right Alt").into(),
++        0xBC => ",".into(),
++        0xBE => ".".into(),
++        0xBD => "-".into(),
++        0xBB => say("+", "=").into(),
++        0x90 => "Num".into(),
++        0x60..=0x69 => format!("Num {}", code - 0x60),
++        0x6A => "Num *".into(),
++        0x6B => "Num +".into(),
++        0x6D => "Num -".into(),
++        0x6E => say("Num ,", "Num .").into(),
++        0x6F => "Num /".into(),
++        _ => try_key_name(code.into()).map_or_else(String::new, |name| key_label(&name)),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::gamepad_types::BUTTON_MAP;
++    use nightjar_policy::shortcuts::PICKER;
++
++    #[test]
++    fn every_key_offered_is_read_back_and_no_button_is_a_key() {
++        for name in PICKER {
++            let key = PcKey {
++                held: CTRL | WIN,
++                key: key_code(name).unwrap() as u8,
++            };
++            assert_eq!(PcKey::read(key.flag()), Some(key), "{name}");
++        }
++        for key in MOUSE.into_iter().chain(MORE).chain(PAD).map(PcKey::new) {
++            assert_eq!(PcKey::read(key.flag()), Some(key));
++        }
++        for flag in BUTTON_MAP.into_iter().chain([0, MARK, MARK | 0x1_0041]) {
++            assert_eq!(PcKey::read(flag), None);
++        }
++    }
++
++    #[test]
++    fn held_keys_go_down_first_and_a_key_is_not_its_own() {
++        let save = PcKey {
++            held: CTRL | SHIFT,
++            key: 0x53,
++        };
++        assert_eq!(save.codes().collect::<Vec<_>>(), [0xA2, 0xA0, 0x53]);
++        assert_eq!(save.label(), "Ctrl + Shift + S");
++        let ctrl = PcKey {
++            held: CTRL,
++            key: 0xA2,
++        };
++        assert_eq!(ctrl.codes().collect::<Vec<_>>(), [0xA2]);
++    }
++}
 diff --git a/protocol/desktop-config/src/strings.rs b/protocol/desktop-config/src/strings.rs
 index 5d8d134..bf892de 100644
 --- a/protocol/desktop-config/src/strings.rs
@@ -778,6 +1122,429 @@ index 5d8d134..bf892de 100644
  }
  
  /// A bitrate in the player's language: 12.5 Mbps, in German 12,5 Mbit/s.
+diff --git a/protocol/desktop-media/src/gamepad.rs b/protocol/desktop-media/src/gamepad.rs
+index 6f0ea76..067fa65 100644
+--- a/protocol/desktop-media/src/gamepad.rs
++++ b/protocol/desktop-media/src/gamepad.rs
+@@ -25,6 +25,7 @@ mod arbitration;
+ mod arrival;
+ mod audio;
+ mod controls;
++mod deck_keys; // deck
+ pub(crate) mod pad;
+ mod protocol;
+ mod steam_deck_grips;
+@@ -150,6 +151,8 @@ pub struct Gamepads {
+     /// The gamepad slots this stream's host takes ([`InputQueue::max_controllers`]), set when a
+     /// stream starts. None before one, which takes every slot.
+     limit: Option<u8>,
++    /// deck: what the buttons mapped to the PC's keys hold down there.
++    deck_keys: deck_keys::Keys,
+     /// The stream's one notice for controllers past [`Self::limit`] has been shown.
+     refused_notice_shown: bool,
+     /// Controllers left closed while they are forwarded over USB to the host, with what matched
+@@ -785,6 +788,7 @@ impl Gamepads {
+             #[cfg(target_os = "macos")]
+             apple_puck,
+             c_down: false,
++            deck: Default::default(),
+             mouse: crate::controller_mouse::Mouse::default(),
+             touchpad: crate::controller_mouse::Touchpad::default(),
+             buttons: 0,
+@@ -843,6 +847,7 @@ impl Gamepads {
+             pad.mouse.release(queue);
+             pad.touchpad.release(queue);
+             pad.cancel_touchpad_contacts_for(forced_ctype, queue);
++            self.sync_deck_keys(queue); // deck
+         }
+         let slot = pad.slot();
+         if let Some(audio) = &pad.audio {
+@@ -1149,6 +1154,18 @@ impl Gamepads {
+         event: &SDL_Event,
+         local_actions: bool,
+         queue: &mut InputQueue,
++    ) -> Option<Action> {
++        // deck: the keys follow whatever the event changed
++        let action = self.handle_buttons(event, local_actions, queue);
++        self.sync_deck_keys(queue);
++        action
++    }
++
++    fn handle_buttons(
++        &mut self,
++        event: &SDL_Event,
++        local_actions: bool,
++        queue: &mut InputQueue,
+     ) -> Option<Action> {
+         let pad_settings = self.pad_settings();
+         let forced_ctype = self.forced_ctype;
+diff --git a/protocol/desktop-media/src/gamepad/controls.rs b/protocol/desktop-media/src/gamepad/controls.rs
+index a9c5486..6ba03f0 100644
+--- a/protocol/desktop-media/src/gamepad/controls.rs
++++ b/protocol/desktop-media/src/gamepad/controls.rs
+@@ -45,6 +45,7 @@ impl Gamepads {
+             }
+         }
+         self.sc26.release(mask, queue);
++        self.release_deck_keys(queue); // deck
+     }
+ 
+     /// Cancels pending local controller chords (Hold-Guide, Back-waiting, Start-hold controller
+@@ -146,6 +147,18 @@ impl Gamepads {
+         now: std::time::Instant,
+         suppress_host: bool,
+         queue: &mut InputQueue,
++    ) -> bool {
++        // deck
++        let open = self.guide_tick_buttons(now, suppress_host, queue);
++        self.sync_deck_keys(queue);
++        open
++    }
++
++    fn guide_tick_buttons(
++        &mut self,
++        now: std::time::Instant,
++        suppress_host: bool,
++        queue: &mut InputQueue,
+     ) -> bool {
+         let (pad_settings, forced_ctype, mask, motion) = (
+             self.pad_settings(),
+@@ -347,6 +360,7 @@ impl Gamepads {
+             #[cfg(target_os = "macos")]
+             apple_puck: false,
+             c_down: false,
++            deck: Default::default(),
+             mouse,
+             touchpad: crate::controller_mouse::Touchpad::default(),
+             buttons: 0,
+diff --git a/protocol/desktop-media/src/gamepad/deck_keys.rs b/protocol/desktop-media/src/gamepad/deck_keys.rs
+new file mode 100644
+index 0000000..585bd8b
+--- /dev/null
++++ b/protocol/desktop-media/src/gamepad/deck_keys.rs
+@@ -0,0 +1,279 @@
++//! deck: controller buttons and triggers that press a key or mouse button of the PC, and the buttons of a
++//! Legion Go that come beside the controller's own.
++
++use nightjar_core::input::InputQueue;
++use nightjar_core::input::packets::{modifier, mouse_button};
++use sdl3_sys::everything::*;
++
++use super::Gamepads;
++use super::protocol::send_state;
++use crate::gamepad_types::back_as_guide;
++use crate::pc_key::PcKey;
++
++/// A trigger presses its key from here and lets go of it below [`PULL_END`].
++const PULL: i16 = 12000;
++const PULL_END: i16 = 8000;
++
++/// What a controller holds that SDL does not tell of.
++#[derive(Clone, Copy, Debug, Default)]
++pub(crate) struct Extra {
++    /// Flags for the PC, already mapped.
++    pub flags: u32,
++    /// Paddles by SDL's number, not mapped yet.
++    pub paddles: u32,
++    pulled: [bool; 2],
++}
++
++#[derive(Debug, Default)]
++pub(super) struct Keys {
++    /// Down on the PC, in the order they went down.
++    down: Vec<u8>,
++    /// The Legion Go's buttons held, with what each sends.
++    extra: Vec<(usize, u32)>,
++}
++
++fn modifier_of(code: u8) -> u8 {
++    match code {
++        0xA0 | 0xA1 => modifier::SHIFT,
++        0xA2 | 0xA3 => modifier::CTRL,
++        0xA4 | 0xA5 => modifier::ALT,
++        0x5B | 0x5C => modifier::META,
++        _ => 0,
++    }
++}
++
++/// Whether the PC gets it: a full queue takes it at the next event or tick.
++fn send(queue: &mut InputQueue, code: u8, down: bool, held: &[u8]) -> bool {
++    let button = match code {
++        1 => mouse_button::LEFT,
++        2 => mouse_button::RIGHT,
++        4 => mouse_button::MIDDLE,
++        5 => mouse_button::X1,
++        6 => mouse_button::X2,
++        _ => {
++            let mut modifiers = held.iter().fold(0, |all, code| all | modifier_of(*code));
++            if down {
++                modifiers |= modifier_of(code);
++            }
++            let key = 0x8000 | u16::from(code);
++            // Letters and signs by what the PC's own layout calls them: Ctrl+Z stays Ctrl+Z on a German one.
++            let flags = match code {
++                b'A'..=b'Z' | 0xBA..=0xDE => crate::keymap::FLAG_NON_NORMALIZED,
++                _ => 0,
++            };
++            return queue.send_keyboard(key, down, modifiers, flags).is_ok();
++        }
++    };
++    queue.send_mouse_button(button, down).is_ok()
++}
++
++impl Keys {
++    fn sync(&mut self, wanted: &[u8], queue: &mut InputQueue) {
++        for at in (0..self.down.len()).rev() {
++            let code = self.down[at];
++            if !wanted.contains(&code) {
++                self.down.remove(at);
++                if !send(queue, code, false, &self.down) {
++                    self.down.insert(at, code);
++                }
++            }
++        }
++        for &code in wanted {
++            if !self.down.contains(&code) && send(queue, code, true, &self.down) {
++                self.down.push(code);
++            }
++        }
++    }
++}
++
++impl Gamepads {
++    /// Presses and lets go of the PC's keys as the controllers' buttons are now.
++    pub(super) fn sync_deck_keys(&mut self, queue: &mut InputQueue) {
++        let settings = self.pad_settings();
++        let mut wanted: Vec<PcKey> = Vec::new();
++        for pad in &mut self.pads {
++            for (pulled, travel) in pad.deck.pulled.iter_mut().zip(&pad.raw_axes[4..]) {
++                *pulled = *travel >= if *pulled { PULL_END } else { PULL };
++            }
++            if pad.refused || pad.mouse.active {
++                continue;
++            }
++            let held = match &pad.shortcut_gate {
++                Some(gate) => gate.visible(pad.raw_buttons),
++                None => pad.raw_buttons,
++            };
++            let held = back_as_guide(held, settings.back_as_guide);
++            wanted.extend(pad.mapping.keys(held, pad.deck.pulled));
++        }
++        wanted.extend(
++            self.deck_keys
++                .extra
++                .iter()
++                .filter_map(|(_, to)| PcKey::read(*to)),
++        );
++        if wanted.is_empty() && self.deck_keys.down.is_empty() {
++            return;
++        }
++        let codes: Vec<u8> = wanted.into_iter().flat_map(PcKey::codes).collect();
++        self.deck_keys.sync(&codes, queue);
++    }
++
++    pub(super) fn release_deck_keys(&mut self, queue: &mut InputQueue) {
++        self.deck_keys.extra.clear();
++        for pad in &mut self.pads {
++            pad.deck = Extra::default();
++        }
++        self.sync_deck_keys(queue);
++    }
++
++    /// The Legion Go's button `button` was pressed and sends `to`, or was let go of (0).
++    pub fn deck_button(&mut self, button: usize, to: u32, queue: &mut InputQueue) {
++        self.deck_keys.extra.retain(|(held, _)| *held != button);
++        if to != 0 {
++            self.deck_keys.extra.push((button, to));
++        }
++        let flags = self.deck_keys.extra.iter().map(|(_, to)| *to);
++        let flags = flags
++            .filter(|to| PcKey::read(*to).is_none())
++            .fold(0, |all, to| all | to);
++        let mask = self.active_mask();
++        if let Some(at) = self.pads.iter().position(|pad| !pad.refused)
++            && self.pads[at].deck.flags != flags
++        {
++            self.pads[at].deck.flags = flags;
++            let pad = &self.pads[at];
++            send_state(
++                pad,
++                self.peers(pad.id, queue.controller_identity()),
++                mask,
++                queue,
++            );
++        }
++        self.sync_deck_keys(queue);
++    }
++
++    /// Steam Input stands between the controller and this app and passes no paddles on.
++    pub fn paddles_hidden(&self) -> bool {
++        self.pads.iter().any(super::pad::Pad::is_steam_virtual)
++    }
++
++    /// A paddle by SDL's number that came past Steam Input, as the event of the first controller.
++    pub fn deck_paddle(&mut self, paddle: u8, down: bool, time: u64) -> Option<SDL_Event> {
++        let pad = self.pads.iter_mut().find(|pad| pad.is_steam_virtual())?;
++        let bit = 1 << paddle;
++        pad.deck.paddles = pad.deck.paddles & !bit | if down { bit } else { 0 };
++        let kind = if down {
++            SDL_EVENT_GAMEPAD_BUTTON_DOWN
++        } else {
++            SDL_EVENT_GAMEPAD_BUTTON_UP
++        };
++        Some(SDL_Event {
++            gbutton: SDL_GamepadButtonEvent {
++                r#type: kind,
++                timestamp: time,
++                which: pad.id,
++                button: paddle,
++                down,
++                ..Default::default()
++            },
++        })
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::pc_key::CTRL;
++    use nightjar_core::input::packets::button;
++
++    fn pads() -> Gamepads {
++        let mut pads = Gamepads::default();
++        pads.push_test_mouse_pad((0, 0), (0, 0));
++        pads.pads[0].mouse.active = false;
++        pads
++    }
++
++    fn queue() -> InputQueue {
++        InputQueue::new(&nightjar_core::control::HostCapabilities {
++            app_version: [7, 1, 431, -1],
++            feature_flags: 0x03,
++            ..Default::default()
++        })
++    }
++
++    fn press(pads: &mut Gamepads, queue: &mut InputQueue, button: i32, down: bool) {
++        let event = SDL_Event {
++            gbutton: SDL_GamepadButtonEvent {
++                r#type: if down {
++                    SDL_EVENT_GAMEPAD_BUTTON_DOWN
++                } else {
++                    SDL_EVENT_GAMEPAD_BUTTON_UP
++                },
++                which: pads.pads[0].id,
++                button: button as u8,
++                down,
++                ..Default::default()
++            },
++        };
++        pads.handle(&event, queue);
++    }
++
++    #[test]
++    fn a_paddle_presses_a_chord_and_lets_go_of_it_in_reverse() {
++        let (mut pads, mut queue) = (pads(), queue());
++        let paddle = SDL_GAMEPAD_BUTTON_LEFT_PADDLE1.0;
++        pads.pads[0].mapping.buttons[paddle as usize] = Some(
++            PcKey {
++                held: CTRL,
++                key: 0x43,
++            }
++            .flag(),
++        );
++        press(&mut pads, &mut queue, paddle, true);
++        assert_eq!(pads.deck_keys.down, [0xA2, 0x43]);
++        assert_eq!(pads.pads[0].report().buttons, 0, "no button as well");
++        press(&mut pads, &mut queue, paddle, false);
++        assert!(pads.deck_keys.down.is_empty());
++    }
++
++    #[test]
++    fn a_key_two_buttons_hold_stays_down_until_both_are_up() {
++        let (mut pads, mut queue) = (pads(), queue());
++        let space = PcKey::new(0x20).flag();
++        pads.pads[0].mapping.buttons[0] = Some(space);
++        press(&mut pads, &mut queue, 0, true);
++        pads.deck_button(0, space, &mut queue);
++        press(&mut pads, &mut queue, 0, false);
++        assert_eq!(pads.deck_keys.down, [0x20]);
++        pads.deck_button(0, 0, &mut queue);
++        assert!(pads.deck_keys.down.is_empty());
++    }
++
++    #[test]
++    fn a_trigger_presses_its_key_and_the_menu_lets_go_of_everything() {
++        let (mut pads, mut queue) = (pads(), queue());
++        pads.pads[0].mapping.trigger_keys[1] = PcKey::new(1).flag();
++        pads.pads[0].raw_axes[5] = PULL;
++        pads.sync_deck_keys(&mut queue);
++        pads.pads[0].raw_axes[5] = PULL_END;
++        pads.sync_deck_keys(&mut queue);
++        assert_eq!(pads.deck_keys.down, [1], "still pulled enough");
++        pads.deck_button(1, button::A, &mut queue);
++        assert_eq!(pads.pads[0].report().buttons, button::A);
++        pads.release(&mut queue);
++        assert!(pads.deck_keys.down.is_empty());
++        assert_eq!(pads.pads[0].report().buttons, 0);
++    }
++
++    #[test]
++    fn a_paddle_past_steam_input_is_mapped_like_one_of_the_controller() {
++        let (mut pads, mut queue) = (pads(), queue());
++        assert!(pads.deck_paddle(17, true, 0).is_none(), "no Steam Input");
++        pads.pads[0].steam_virtual = true;
++        pads.pads[0].mapping.buttons[17] = Some(button::X);
++        let event = pads.deck_paddle(17, true, 0).unwrap();
++        pads.handle(&event, &mut queue);
++        assert_eq!(pads.pads[0].report().buttons, button::X);
++        assert_eq!(pads.pads[0].deck.paddles, 1 << 17);
++    }
++}
+diff --git a/protocol/desktop-media/src/gamepad/pad.rs b/protocol/desktop-media/src/gamepad/pad.rs
+index dd43541..1e08a33 100644
+--- a/protocol/desktop-media/src/gamepad/pad.rs
++++ b/protocol/desktop-media/src/gamepad/pad.rs
+@@ -39,6 +39,7 @@ pub struct Pad {
+     /// mapping and goes as `button::C`, which only a host that takes controller identities
+     /// gets (its flag is a Steam Controller's left grip touch, nightjar#125).
+     pub(super) c_down: bool,
++    pub(super) deck: super::deck_keys::Extra, // deck
+     pub(super) mouse: crate::controller_mouse::Mouse,
+     pub(super) touchpad: crate::controller_mouse::Touchpad,
+     pub(super) buttons: u32,
+@@ -172,7 +173,7 @@ impl Pad {
+         unsafe {
+             let buttons = (0..21)
+                 .filter(|i| SDL_GetGamepadButton(self.handle, SDL_GamepadButton(*i)))
+-                .fold(0, |bits, i| bits | (1 << i));
++                .fold(self.deck.paddles, |bits, i| bits | (1 << i)); // deck: and those SDL never sees
+             let axes =
+                 std::array::from_fn(|i| SDL_GetGamepadAxis(self.handle, SDL_GamepadAxis(i as i32)));
+             (buttons, axes)
+@@ -330,7 +331,7 @@ impl Pad {
+             self.mapping.map_buttons(raw, false)
+         };
+         Report {
+-            buttons: self.buttons | extra,
++            buttons: self.buttons | extra | self.deck.flags, // deck
+             lt: self.lt,
+             rt: self.rt,
+             ls: self.ls,
+diff --git a/protocol/desktop-media/src/lib.rs b/protocol/desktop-media/src/lib.rs
+index a765722..b014193 100644
+--- a/protocol/desktop-media/src/lib.rs
++++ b/protocol/desktop-media/src/lib.rs
+@@ -4,7 +4,7 @@
+ #![allow(clippy::not_unsafe_ptr_arg_deref, reason = "SDL3 raw pointers are valid only on the UI thread by crate contract")]
+ 
+ pub use nightjar_desktop_config::{
+-    app_types, config, controller_layers, gamepad_types, hosts_types, latency_bench_state, network_types, pads_view,
++    app_types, config, controller_layers, gamepad_types, hosts_types, latency_bench_state, network_types, pads_view, pc_key,
+     pin_lock, power_types, shortcuts, stream_types, strings, version_name, window_place_types,
+     wol_types, VERSION,
+ };
 diff --git a/protocol/desktop-media/src/linux_video.rs b/protocol/desktop-media/src/linux_video.rs
 index 9a584ba..fd86151 100644
 --- a/protocol/desktop-media/src/linux_video.rs
@@ -986,9 +1753,18 @@ index 0000000..15a7663
 +    (hooks.watts)(pc, Box::new(move || again.request_repaint()))
 +}
 diff --git a/protocol/desktop-ui/src/lib.rs b/protocol/desktop-ui/src/lib.rs
-index 89de4bf..c49b51a 100644
+index 89de4bf..04ab0b9 100644
 --- a/protocol/desktop-ui/src/lib.rs
 +++ b/protocol/desktop-ui/src/lib.rs
+@@ -3,7 +3,7 @@
+ 
+ pub use nightjar_desktop_config::VERSION;
+ pub use nightjar_desktop_config::{
+-    app_types, config, controller_layers, gamepad_types, hosts_types, latency_bench_state,
++    app_types, config, controller_layers, gamepad_types, hosts_types, latency_bench_state, pc_key,
+     network_types, pads_view, pin_lock, power_types, shortcuts, stream_types, strings,
+     window_place_types, wol_types,
+ };
 @@ -14,6 +14,7 @@ pub mod console;
  pub mod coop_page;
  pub mod cover_choice;
@@ -1021,11 +1797,14 @@ index e4492b9..b5a1dd9 100644
      assert_eq!(
          [
 diff --git a/protocol/desktop-ui/src/ui.rs b/protocol/desktop-ui/src/ui.rs
-index cb4f87b..59f3294 100644
+index cb4f87b..87004d2 100644
 --- a/protocol/desktop-ui/src/ui.rs
 +++ b/protocol/desktop-ui/src/ui.rs
-@@ -10,12 +10,13 @@ pub mod control_center_cards;
+@@ -8,14 +8,16 @@ mod color_lut;
+ pub mod control_center;
+ pub mod control_center_cards;
  mod controller_remaps;
++mod pc_keys; // deck
  mod controller_studio;
  mod covers;
 -#[cfg(any(feature = "demo-library", test))]
@@ -1040,7 +1819,7 @@ index cb4f87b..59f3294 100644
  pub(crate) mod design_tokens;
  mod destinations;
  mod dialogs;
-@@ -33,13 +34,13 @@ mod hdr_calibration;
+@@ -33,13 +35,13 @@ mod hdr_calibration;
  mod help;
  mod home;
  mod host_details_limiter;
@@ -1055,7 +1834,7 @@ index cb4f87b..59f3294 100644
  mod navigation;
  pub mod numpad;
  pub mod onscreen_pad;
-@@ -88,8 +89,8 @@ pub use about::SOURCE as ABOUT_SOURCE;
+@@ -88,8 +90,8 @@ pub use about::SOURCE as ABOUT_SOURCE;
  pub use cards::focus_has_options;
  use cards::*;
  pub(crate) use chrome::BACK_SIZE;
@@ -1065,7 +1844,7 @@ index cb4f87b..59f3294 100644
  #[cfg(any(target_os = "ios", test))]
  pub use dialogs::MenuOutcome;
  use dialogs::*;
-@@ -1083,6 +1084,9 @@ impl Launcher {
+@@ -1083,6 +1085,9 @@ impl Launcher {
          });
          cover_page(&ctx, false);
          self.paint_ground(ui);
@@ -1075,7 +1854,7 @@ index cb4f87b..59f3294 100644
          self.paint_hints(ui, &view);
          if blocked {
              self.focus_screen = held_focus;
-@@ -1129,7 +1133,9 @@ impl Launcher {
+@@ -1129,7 +1134,9 @@ impl Launcher {
          if let Some(waking_view) = &view.waking {
              waking(&ctx, waking_view, &mut commands);
          }
@@ -1440,6 +2219,203 @@ index 7cafa89..c78942e 100644
  /// How much of its strength something keeps that can't be pressed now.
  const DISABLED: f32 = 0.55;
  
+diff --git a/protocol/desktop-ui/src/ui/controller_remaps.rs b/protocol/desktop-ui/src/ui/controller_remaps.rs
+index acd1298..c5df61c 100644
+--- a/protocol/desktop-ui/src/ui/controller_remaps.rs
++++ b/protocol/desktop-ui/src/ui/controller_remaps.rs
+@@ -29,15 +29,9 @@ pub(super) enum Remaps<'a> {
+     },
+ }
+ 
+-fn button_name(target: Option<u32>, own: &'static str, layout: StudioLayout) -> &'static str {
+-    match target {
+-        None => tr(own),
+-        Some(0) => tr("Disabled"),
+-        Some(flag) => BUTTON_MAP
+-            .iter()
+-            .position(|b| *b == flag)
+-            .map_or(tr("Disabled"), |at| Point::Button(at).label(layout)),
+-    }
++fn button_name(target: Option<u32>, own: &'static str, layout: StudioLayout) -> String {
++    // deck: keys of the PC have names of their own
++    target.map_or_else(|| tr(own).to_owned(), |flag| pc_keys::name(flag, layout))
+ }
+ 
+ fn axis_name(source: i8) -> String {
+@@ -113,15 +107,15 @@ fn button_row(ui: &mut Ui, remaps: &mut Remaps<'_>, i: usize, layout: StudioLayo
+             let was = layer.button(i);
+             let mut target = was;
+             let selected = match was {
+-                None => under,
+-                Some(Target::Own) => tr(own),
++                None => under.clone(),
++                Some(Target::Own) => tr(own).to_owned(),
+                 Some(Target::To(flag)) => button_name(u32::try_from(flag).ok(), own, layout),
+             };
+             let line = source_line(was.map(|_| *scope), from_pc);
+             let response = row(ui, name, line, |ui| {
+                 list.selected_text(selected)
+                     .show_ui(ui, |ui| {
+-                        ui.selectable_value(&mut target, None, default_label(from_pc, under));
++                        ui.selectable_value(&mut target, None, default_label(from_pc, &under));
+                         ui.selectable_value(&mut target, Some(Target::Own), tr(own));
+                         let off = Some(Target::To(0));
+                         ui.selectable_value(&mut target, off, tr("Disabled"));
+@@ -188,6 +182,33 @@ fn axis_row(ui: &mut Ui, remaps: &mut Remaps<'_>, i: usize) -> Response {
+ }
+ 
+ impl Remaps<'_> {
++    /// deck: the key of the PC `point` presses, chosen under its row.
++    fn key_row(&mut self, ui: &mut Ui, point: Point) {
++        match (self, point) {
++            (Self::Main(map), Point::Button(i)) => {
++                if let Some(key) = pc_keys::row_for(ui, point, map.buttons[i].unwrap_or(0)) {
++                    map.buttons[i] = (key != 0).then_some(key);
++                }
++            }
++            (Self::Main(map), Point::Trigger(i)) => {
++                if let Some(key) = pc_keys::row_for(ui, point, map.trigger_keys[i]) {
++                    map.trigger_keys[i] = key;
++                }
++            }
++            (Self::Scope { layer, .. }, Point::Button(i)) => {
++                let now = match layer.button(i) {
++                    Some(Target::To(flag)) => u32::try_from(flag).unwrap_or(0),
++                    _ => 0,
++                };
++                if let Some(key) = pc_keys::row_for(ui, point, now) {
++                    layer.set_button(i, (key != 0).then_some(Target::To(key.into())));
++                }
++            }
++            // A PC or game keeps the main mapping's key for a trigger.
++            (Self::Scope { .. }, Point::Trigger(_)) => {}
++        }
++    }
++
+     /// Digital buttons send a flag. A trigger takes the travel of one of the two triggers.
+     /// Pressing a different kind of control selects that control without changing the map.
+     fn assign(&mut self, input: Point, output: Point) -> bool {
+@@ -283,6 +304,7 @@ impl Editor {
+         let response = match point {
+             Point::Button(i) => {
+                 let response = button_row(ui, remaps, i, layout);
++                remaps.key_row(ui, point); // deck
+                 if matches!(i, 7 | 8) {
+                     let axis = 2 * (i - 7);
+                     axis_row(ui, remaps, axis);
+@@ -290,7 +312,11 @@ impl Editor {
+                 }
+                 response
+             }
+-            Point::Trigger(i) => axis_row(ui, remaps, 4 + i),
++            Point::Trigger(i) => {
++                let response = axis_row(ui, remaps, 4 + i);
++                remaps.key_row(ui, point); // deck
++                response
++            }
+         };
+         flush_group_run(ui.ctx());
+         if egui::Popup::is_any_open(ui.ctx()) {
+diff --git a/protocol/desktop-ui/src/ui/controller_studio.rs b/protocol/desktop-ui/src/ui/controller_studio.rs
+index 800a846..1ef0cb5 100644
+--- a/protocol/desktop-ui/src/ui/controller_studio.rs
++++ b/protocol/desktop-ui/src/ui/controller_studio.rs
+@@ -733,6 +733,15 @@ impl Telemetry {
+     }
+ }
+ 
++/// deck: the paddles as the device in the hand has them printed on.
++fn back_tags() -> [&'static str; 4] {
++    let mut tags = ["P1", "P2", "P3", "P4"];
++    for (n, tag) in tags.iter_mut().enumerate() {
++        *tag = nightjar_desktop_config::deck::back_button(16 + n).unwrap_or(tag);
++    }
++    tags
++}
++
+ fn telemetry(
+     s: &Settings,
+     layout: StudioLayout,
+@@ -749,7 +758,7 @@ fn telemetry(
+     let paddles = if layout == StudioLayout::SteamDeck {
+         ["R4", "L4", "R5", "L5"]
+     } else {
+-        ["P1", "P2", "P3", "P4"]
++        back_tags()
+     };
+     let badge_map: [(usize, &str); 20] = [
+         (0, face[0]),
+diff --git a/protocol/desktop-ui/src/ui/controller_studio/feel.rs b/protocol/desktop-ui/src/ui/controller_studio/feel.rs
+index 100d69d..5a74cc5 100644
+--- a/protocol/desktop-ui/src/ui/controller_studio/feel.rs
++++ b/protocol/desktop-ui/src/ui/controller_studio/feel.rs
+@@ -182,6 +182,10 @@ fn glyph(ui: &Ui, at: Pos2, name: &str, lit: bool, room: f32) {
+ 
+ /// The name of the button behind `flag`, as the game's controller has it.
+ fn sent_name(flag: u32, layout: StudioLayout) -> String {
++    // deck
++    if let Some(key) = crate::pc_key::PcKey::read(flag) {
++        return key.label();
++    }
+     match BUTTON_MAP.iter().position(|each| *each == flag) {
+         Some(n @ 0..4) => layout.face_labels(false)[n].to_owned(),
+         Some(n) => tr(BUTTON_NAMES[n]).to_owned(),
+@@ -197,7 +201,7 @@ pub(in crate::ui) fn buttons(ui: &mut Ui, shown: &Shown, s: &Settings, game: Stu
+         .into_iter()
+         .map(|n: usize| Pair {
+             from: from[n].to_owned(),
+-            to: sent_name(shown.map.map_buttons(1 << n, s.swap_face_buttons), game),
++            to: sent_name(shown.map.sends(n, s.swap_face_buttons), game),
+             down: shown.reading.raw_buttons & (1 << n) != 0,
+         })
+         .collect();
+@@ -207,12 +211,12 @@ pub(in crate::ui) fn buttons(ui: &mut Ui, shown: &Shown, s: &Settings, game: Stu
+ /// What the four paddles send, for their button on the card.
+ pub(in crate::ui) fn paddle_names(map: &Mapping, game: StudioLayout) -> String {
+     let paddles = [17, 16, 19, 18];
+-    let sent = paddles.map(|n: usize| map.map_buttons(1 << n, false));
++    let sent = paddles.map(|n: usize| map.sends(n, false));
+     if sent == paddles.map(|n| BUTTON_MAP[n]) {
+         return tr("Default").to_owned();
+     }
+     sent.map(|flag| {
+-        if BUTTON_MAP[16..20].contains(&flag) || !BUTTON_MAP.contains(&flag) {
++        if BUTTON_MAP[16..20].contains(&flag) || flag == 0 {
+             "–".to_owned()
+         } else {
+             sent_name(flag, game)
+@@ -228,7 +232,7 @@ pub(in crate::ui) fn paddles(ui: &mut Ui, shown: &Shown, game: StudioLayout) {
+     let tags = if deck {
+         ["R4", "L4", "R5", "L5"]
+     } else {
+-        ["P1", "P2", "P3", "P4"]
++        back_tags()
+     };
+     let down = |n: usize| shown.reading.raw_buttons & (1 << (16 + n)) != 0;
+     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), BACK_H), Sense::hover());
+@@ -286,7 +290,7 @@ pub(in crate::ui) fn paddles(ui: &mut Ui, shown: &Shown, game: StudioLayout) {
+         .into_iter()
+         .map(|n: usize| Pair {
+             from: tags[n].to_owned(),
+-            to: sent_name(shown.map.map_buttons(1 << (16 + n), false), game),
++            to: sent_name(shown.map.sends(16 + n, false), game),
+             down: down(n),
+         })
+         .collect();
+diff --git a/protocol/desktop-ui/src/ui/controller_studio/remap.rs b/protocol/desktop-ui/src/ui/controller_studio/remap.rs
+index 613dec4..bd6eac1 100644
+--- a/protocol/desktop-ui/src/ui/controller_studio/remap.rs
++++ b/protocol/desktop-ui/src/ui/controller_studio/remap.rs
+@@ -19,7 +19,8 @@ impl Point {
+             {
+                 layout.face_labels(false)[i]
+             }
+-            Self::Button(i) => tr(BUTTON_NAMES[i]),
++            // deck: Y1 to M3 on a Legion Go
++            Self::Button(i) => nightjar_desktop_config::deck::back_button(i).unwrap_or_else(|| tr(BUTTON_NAMES[i])),
+             Self::Trigger(i) => tr(AXIS_NAMES[4 + i]),
+         }
+     }
 diff --git a/protocol/desktop-ui/src/ui/deck_look.rs b/protocol/desktop-ui/src/ui/deck_look.rs
 new file mode 100644
 index 0000000..3c1650d
@@ -2515,6 +3491,176 @@ index 7327716..bdb5390 100644
          glass::forget_soft(ctx);
      }
  
+diff --git a/protocol/desktop-ui/src/ui/pc_keys.rs b/protocol/desktop-ui/src/ui/pc_keys.rs
+new file mode 100644
+index 0000000..7c305de
+--- /dev/null
++++ b/protocol/desktop-ui/src/ui/pc_keys.rs
+@@ -0,0 +1,164 @@
++//! deck: chooses the key or mouse button of the PC a controller's button presses.
++
++use super::controller_studio::{Point, StudioLayout};
++use super::*;
++use crate::gamepad_types::BUTTON_MAP;
++use crate::pc_key::{self, MODIFIERS, MORE, MOUSE, PAD, PcKey};
++use nightjar_desktop_config::deck::say;
++use nightjar_policy::shortcuts::{PICKER, key_code};
++
++/// What a button's flag or a key is called.
++pub(super) fn name(sends: u32, layout: StudioLayout) -> String {
++    if let Some(key) = PcKey::read(sends) {
++        return key.label();
++    }
++    BUTTON_MAP
++        .iter()
++        .position(|flag| *flag == sends)
++        .map_or_else(|| tr("Disabled"), |at| Point::Button(at).label(layout))
++        .to_owned()
++}
++
++/// Under a control's row: what key it presses, and the keys to choose from once opened. The answer is the
++/// new choice, 0 for no key.
++pub(super) fn row_for(
++    ui: &mut Ui,
++    salt: impl std::hash::Hash + std::fmt::Debug,
++    sends: u32,
++) -> Option<u32> {
++    let id = ui.make_persistent_id(("pc-keys", salt));
++    let mut open: bool = ui.data(|d| d.get_temp(id)).unwrap_or_default();
++    let key = PcKey::read(sends);
++    let mut chosen = None;
++    let hint = say(
++        "Drückt am PC eine Taste oder Maustaste, auch mit Strg, Umschalt, Alt oder Windows.",
++        "Presses a key or mouse button on the PC, with Ctrl, Shift, Alt or Windows if you like.",
++    );
++    row(
++        ui,
++        say("Tastatur und Maus", "Keyboard and mouse"),
++        hint,
++        |ui| {
++            ui.horizontal(|ui| {
++                let shown = key.map(PcKey::label);
++                let label = match &shown {
++                    _ if open => say("Fertig", "Done"),
++                    Some(label) => label.as_str(),
++                    None => say("Taste wählen", "Choose key"),
++                };
++                if quiet_button(ui, label).clicked() {
++                    open = !open;
++                }
++                if key.is_some() && quiet_button(ui, say("Entfernen", "Remove")).clicked() {
++                    chosen = Some(0);
++                    open = false;
++                }
++            })
++            .response
++        },
++    );
++    if open {
++        group_row(ui, |ui| {
++            if let Some(key) = keys(ui, key) {
++                chosen = Some(key.flag());
++            }
++        });
++    }
++    ui.data_mut(|d| d.insert_temp(id, open));
++    chosen
++}
++
++/// The keys as caps. The four that are held along come first and add to the chosen one.
++fn keys(ui: &mut Ui, now: Option<PcKey>) -> Option<PcKey> {
++    let mut chosen = None;
++    // Remembered from before a key is chosen; alone they press nothing yet.
++    let held_id = ui.scope_id().with("held");
++    let mut held = match now {
++        Some(key) => key.held,
++        None => ui.data(|d| d.get_temp(held_id)).unwrap_or_default(),
++    };
++    ui.label(say("Zusammen mit", "Together with"));
++    let names = MODIFIERS.map(|(_, code)| code);
++    if let Some(at) = caps(ui, &names, |at| held & MODIFIERS[at].0 != 0) {
++        held ^= MODIFIERS[at].0;
++        chosen = now.map(|key| PcKey { held, ..key });
++    }
++    ui.data_mut(|d| d.insert_temp(held_id, held));
++    let groups: [(&str, Vec<u8>); 3] = [
++        (say("Maus", "Mouse"), MOUSE.to_vec()),
++        (
++            say("Tastatur", "Keyboard"),
++            PICKER
++                .iter()
++                .filter_map(|name| key_code(name))
++                .map(|code| code as u8)
++                .chain(MORE)
++                .collect(),
++        ),
++        (say("Ziffernblock", "Number pad"), PAD.to_vec()),
++    ];
++    for (title, codes) in groups {
++        ui.add_space(space::S);
++        ui.label(title);
++        let picked = |at: usize| now.is_some_and(|key| key.key == codes[at]);
++        if let Some(at) = caps(ui, &codes, picked) {
++            chosen = Some(PcKey {
++                held,
++                key: codes[at],
++            });
++        }
++    }
++    chosen
++}
++
++fn caps(ui: &mut Ui, codes: &[u8], picked: impl Fn(usize) -> bool) -> Option<usize> {
++    let mut clicked = None;
++    let names: Vec<String> = codes.iter().map(|code| pc_key::label(*code)).collect();
++    let font = semibold(text::LABEL);
++    let widest = names
++        .iter()
++        .map(|name| {
++            ui.painter()
++                .layout_no_wrap(name.clone(), font.clone(), *ON_SURFACE)
++                .size()
++                .x
++        })
++        .fold(0.0, f32::max);
++    let gap = glass::focus_reach(ui.ctx()) + 2.0;
++    let available = ui.available_width();
++    let columns =
++        (((available + gap) / (widest + 20.0 + gap)) as usize).clamp(1, codes.len().max(1));
++    let width = ((available - gap * (columns as f32 - 1.0)) / columns as f32)
++        .floor()
++        .min(180.0);
++    let row_gap = std::mem::replace(&mut ui.spacing_mut().item_spacing.y, gap);
++    for (line, row) in names.chunks(columns).enumerate() {
++        ui.horizontal(|ui| {
++            ui.spacing_mut().item_spacing.x = gap;
++            for (n, name) in row.iter().enumerate() {
++                let at = line * columns + n;
++                let look = widgets::Size {
++                    height: widgets::Size::COMPACT.height,
++                    pad: 0.0,
++                    font: text::LABEL,
++                };
++                let tone = if picked(at) {
++                    widgets::Tone::Selected
++                } else {
++                    widgets::Tone::Quiet
++                };
++                let (id, rect) = ui.allocate_space(vec2(width, look.height));
++                let face = widgets::Face::new(None, name, tone, look);
++                let response = widgets::button_in(ui, rect, id, face, true);
++                response.widget_info(|| {
++                    egui::WidgetInfo::selected(egui::Role::Button, true, picked(at), name)
++                });
++                if response.clicked() {
++                    clicked = Some(at);
++                }
++            }
++        });
++    }
++    ui.spacing_mut().item_spacing.y = row_gap;
++    clicked
++}
 diff --git a/protocol/desktop-ui/src/ui/settings.rs b/protocol/desktop-ui/src/ui/settings.rs
 index ed47906..ee59311 100644
 --- a/protocol/desktop-ui/src/ui/settings.rs
@@ -2549,6 +3695,18 @@ index ed47906..ee59311 100644
          };
          let screen = self.screen;
          // Variable refresh rate needs tearing on Windows and VRR capability on Linux: where the
+diff --git a/protocol/desktop-ui/src/ui/settings/controller_section.rs b/protocol/desktop-ui/src/ui/settings/controller_section.rs
+index 133ecf0..355fb30 100644
+--- a/protocol/desktop-ui/src/ui/settings/controller_section.rs
++++ b/protocol/desktop-ui/src/ui/settings/controller_section.rs
+@@ -180,6 +180,7 @@ fn controller_rows(
+         );
+     }
+     if !layered {
++        super::deck::legion(ui, s, rows, crate::ui::controller_studio::StudioLayout::Xbox); // deck
+         rows.action("controller_test");
+         setting_row(
+             ui,
 diff --git a/protocol/desktop-ui/src/ui/settings/controls_sections.rs b/protocol/desktop-ui/src/ui/settings/controls_sections.rs
 index 78c590f..4c7f536 100644
 --- a/protocol/desktop-ui/src/ui/settings/controls_sections.rs
@@ -2575,10 +3733,10 @@ index 78c590f..4c7f536 100644
              s,
 diff --git a/protocol/desktop-ui/src/ui/settings/deck.rs b/protocol/desktop-ui/src/ui/settings/deck.rs
 new file mode 100644
-index 0000000..11d6dcb
+index 0000000..7f134a7
 --- /dev/null
 +++ b/protocol/desktop-ui/src/ui/settings/deck.rs
-@@ -0,0 +1,229 @@
+@@ -0,0 +1,321 @@
 +//! Artemis+: Home Assistant's address and token, and each PC's plug and power sensor.
 +
 +use super::*;
@@ -2667,6 +3825,98 @@ index 0000000..11d6dcb
 +    );
 +    if on != before
 +        && let Err(error) = kept::change(|deck| deck.last_picture = on)
++    {
++        eprintln!("nightjar: artemis: not saved: {error}");
++    }
++}
++
++/// The buttons of a Legion Go beside the controller's own. Other devices do not show it.
++pub(super) fn legion(
++    ui: &mut Ui,
++    settings: &mut Settings,
++    rows: &mut Rows<'_>,
++    layout: crate::ui::controller_studio::StudioLayout,
++) {
++    let Some(device) = kept::handheld() else { return };
++    let id = ui.make_persistent_id("legion-buttons");
++    let mut open: bool = ui.data(|d| d.get_temp(id)).unwrap_or_default();
++    let before = kept::legion();
++    let mut now = before.clone();
++    rows.action("legion_take");
++    let shown = setting_row(
++        ui,
++        settings,
++        rows,
++        &[],
++        say("Zusatztasten des Legion Go", "Legion Go’s extra buttons"),
++        say(
++            "Holt M1, M2, Desktop, Page und Legion R in den Stream, sobald du ihnen etwas zuweist, und die Rücktasten auch dann, wenn Steam Input sie versteckt. Außerhalb von Artemis+ bleiben sie, wie sie waren.",
++            "Brings M1, M2, Desktop, Page and Legion R into the stream once you give them something to do, and the back buttons even when Steam Input hides them. Outside Artemis+ they stay as they were.",
++        ),
++        |ui, _| toggle(ui, &mut now.take),
++    );
++    if let Some(problem) = device.problem.as_ref().filter(|_| shown.is_some()) {
++        group_row(ui, |ui| {
++            ui.colored_label(*WARN, problem);
++        });
++    }
++    rows.action("legion_buttons");
++    rows.when(now.take);
++    let shown = setting_row(
++        ui,
++        settings,
++        rows,
++        &[],
++        say("Zusatztasten belegen", "Assign extra buttons"),
++        say(
++            "Was M1, M2, Desktop, Page und Legion R im Stream tun.",
++            "What M1, M2, Desktop, Page and Legion R do in the stream.",
++        ),
++        |ui, _| {
++            let button = quiet_button(ui, if open { en("Close") } else { en("Configure") });
++            if button.clicked() {
++                open = !open;
++            }
++            button
++        },
++    );
++    rows.always();
++    if shown.is_some() && open && now.take {
++        group_row(ui, |ui| {
++            ui.label(RichText::new(say(
++                "Nur belegte Tasten holt Artemis+ zu sich, und nur solange es im Vordergrund ist. Danach tun sie wieder, was Bazzite vorgibt. Die Rücktasten Y1, Y2, Y3 und M3 stehen unter „Tastenbelegung“.",
++                "Artemis+ only takes the buttons you assign, and only while it is in front. After that they do what the system says again. The back buttons Y1, Y2, Y3 and M3 are under “Button remapping”.",
++            )).color(*ON_SURFACE_VARIANT));
++        });
++        for (at, name) in kept::LEGION_BUTTONS.into_iter().enumerate() {
++            if !device.has[at] && device.problem.is_none() {
++                continue;
++            }
++            let sends = &mut now.buttons[at];
++            crate::ui::widgets::row(ui, name, "", |ui| {
++                let unset = say("Wie vom System vorgegeben", "As the system has it");
++                let shown = match *sends {
++                    0 => unset.to_owned(),
++                    sends => crate::ui::pc_keys::name(sends, layout),
++                };
++                Combo::from_id_salt(("legion-button", at))
++                    .selected_text(shown)
++                    .show_ui(ui, |ui| {
++                        ui.selectable_value(sends, 0, unset);
++                        for flag in crate::gamepad_types::BUTTON_MAP {
++                            ui.selectable_value(sends, flag, crate::ui::pc_keys::name(flag, layout));
++                        }
++                    })
++                    .response
++            });
++            if let Some(key) = crate::ui::pc_keys::row_for(ui, ("legion", at), *sends) {
++                *sends = key;
++            }
++        }
++    }
++    ui.data_mut(|d| d.insert_temp(id, open));
++    if now != before
++        && let Err(error) = kept::change(|deck| deck.legion = now)
 +    {
 +        eprintln!("nightjar: artemis: not saved: {error}");
 +    }
@@ -2809,15 +4059,15 @@ index 0000000..11d6dcb
 +    }
 +}
 diff --git a/protocol/desktop-ui/src/ui/settings/rows.rs b/protocol/desktop-ui/src/ui/settings/rows.rs
-index 229eb8d..81d68b7 100644
+index 229eb8d..6cb4f98 100644
 --- a/protocol/desktop-ui/src/ui/settings/rows.rs
 +++ b/protocol/desktop-ui/src/ui/settings/rows.rs
-@@ -624,16 +624,22 @@ pub(in crate::ui) const ANDROID_KEYS: &[(&str, &str)] = &[
+@@ -624,16 +624,26 @@ pub(in crate::ui) const ANDROID_KEYS: &[(&str, &str)] = &[
  /// Main rows Android has no match for: the desktop's window (and the Mac's Restart now under it
  /// after a change to or from Own Space), and the graphics card and renderer beside Android's own
  /// Advanced main rows.
 -pub(in crate::ui) const DESKTOP_MAIN: [&str; 4] = [
-+pub(in crate::ui) const DESKTOP_MAIN: [&str; 6] = [
++pub(in crate::ui) const DESKTOP_MAIN: [&str; 8] = [
      "window_mode",
      "restart_nightjar",
      "graphics_card",
@@ -2825,15 +4075,19 @@ index 229eb8d..81d68b7 100644
 +    // deck: Artemis+
 +    "home_assistant",
 +    "last_picture",
++    "legion_take",
++    "legion_buttons",
  ];
  
  /// The action rows: they open a page or run a test and store nothing, so no setting key names them.
  #[cfg_attr(not(test), allow(dead_code))]
 -pub(in crate::ui) const ACTION_ROWS: [&str; 31] = [
-+pub(in crate::ui) const ACTION_ROWS: [&str; 33] = [
++pub(in crate::ui) const ACTION_ROWS: [&str; 35] = [
 +    // deck: Artemis+
 +    "home_assistant",
 +    "last_picture",
++    "legion_take",
++    "legion_buttons",
      "mobile_bitrate",
      "hdr_calibration",
      "color_lut",
@@ -2973,6 +4227,18 @@ index 3057470..591d893 100644
  
  [dev-dependencies]
  nightjar-desktop-config = { path = "../desktop-config", features = ["test-lang", "test-support"] }
+diff --git a/protocol/desktop/src/app.rs b/protocol/desktop/src/app.rs
+index 8aa2275..2c1124f 100644
+--- a/protocol/desktop/src/app.rs
++++ b/protocol/desktop/src/app.rs
+@@ -323,6 +323,7 @@ impl App {
+     }
+ 
+     pub(crate) fn shutdown(&mut self) {
++        crate::deck::give_buttons_back(); // deck
+         // Remove the tray icon, stop any active controller test rumble, and release the UI
+         // feedback audio stream immediately before shutdown/SDL_Quit so no orphan icon, stuck
+         // rumble motor, or dangling SDL audio stream stays behind.
 diff --git a/protocol/desktop/src/app/control_center.rs b/protocol/desktop/src/app/control_center.rs
 index 1137f07..69b1d53 100644
 --- a/protocol/desktop/src/app/control_center.rs
@@ -3016,8 +4282,29 @@ index 65559fc..f1e7591 100644
              // Stays a dialog: the body is firmware advice the player must act on, not a transient.
              // A slow PC often answers the second time, so it offers Retry.
              ctx.launcher.ask_after(Dialog::WakeFailed {
+diff --git a/protocol/desktop/src/app/launcher.rs b/protocol/desktop/src/app/launcher.rs
+index 6df6846..dc11a77 100644
+--- a/protocol/desktop/src/app/launcher.rs
++++ b/protocol/desktop/src/app/launcher.rs
+@@ -784,6 +784,16 @@ impl App {
+     }
+ 
+     pub(super) fn handle_launcher_event(&mut self, event: &SDL_Event) {
++        // deck: the buttons of a handheld that come as keys
++        let placed;
++        let event = match self.deck_button_event(event) {
++            crate::deck::Pressed::Nothing => event,
++            crate::deck::Pressed::Paddle(paddle) => {
++                placed = paddle;
++                &placed
++            }
++            crate::deck::Pressed::Done => return,
++        };
+         if cfg!(target_os = "tvos") && nightjar_desktop_media::siri_remote::pointer_select(event) {
+             return;
+         }
 diff --git a/protocol/desktop/src/app/session.rs b/protocol/desktop/src/app/session.rs
-index 1f3a0a5..1866493 100644
+index 1f3a0a5..4957a97 100644
 --- a/protocol/desktop/src/app/session.rs
 +++ b/protocol/desktop/src/app/session.rs
 @@ -9,7 +9,11 @@ pub(crate) use runtime::{PendingEnd, StreamDiskIo, TimerResolution};
@@ -3090,7 +4377,24 @@ index 1f3a0a5..1866493 100644
          // The stream doctor's report when it found something, unless the stream goes on.
          let health = streaming.health_summary().filter(|_| reconnect.is_none());
          if !local_video {
-@@ -3206,8 +3253,11 @@ impl App {
+@@ -2338,6 +2385,16 @@ impl App {
+     }
+ 
+     pub(super) fn dispatch_stream_event(&mut self, event: &SDL_Event) {
++        // deck: the buttons of a handheld that come as keys
++        let placed;
++        let event = match self.deck_button_event(event) {
++            crate::deck::Pressed::Nothing => event,
++            crate::deck::Pressed::Paddle(paddle) => {
++                placed = paddle;
++                &placed
++            }
++            crate::deck::Pressed::Done => return,
++        };
+         // The stream ends on it (`render_device_ended`); the launcher then makes the renderer again.
+         // SAFETY: reading the event type.
+         let kind = SDL_EventType(unsafe { event.r#type });
+@@ -3206,8 +3263,11 @@ impl App {
                                  // Send synthetic down immediately and defer release by ~55 ms so
                                  // games polling at 30-60 Hz reliably observe the short press.
                                  self.flush_pending_radial_start_tap();
@@ -3185,29 +4489,83 @@ index 4da0587..fdd368d 100644
          let _ = std::fs::remove_dir_all(&home);
 diff --git a/protocol/desktop/src/deck.rs b/protocol/desktop/src/deck.rs
 new file mode 100644
-index 0000000..ffccd63
+index 0000000..873613d
 --- /dev/null
 +++ b/protocol/desktop/src/deck.rs
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,74 @@
 +//! What Artemis+ adds to Nightjar on a computer: Home Assistant switches a PC's plug on and tells what the
 +//! PC draws, and Home shows the last picture of the last stream. The pages are in `desktop-ui`'s `deck`.
 +
++use sdl3_sys::everything::*;
++
 +mod home_assistant;
 +mod last_picture;
++mod legion;
 +mod power;
 +
 +pub(crate) use last_picture::keep as keep_last_picture;
++pub(crate) use legion::stop as give_buttons_back;
 +pub(crate) use power::{failed_words, reaches, still_starting, wake};
 +
 +/// Once at start, with the folder of the settings.
 +pub(crate) fn open(dir: &std::path::Path) {
 +    nightjar_desktop_config::deck::open(dir);
 +    last_picture::keep_in(dir);
++    legion::start(dir);
 +    let _ = nightjar_desktop_ui::deck::HOOKS.set(nightjar_desktop_ui::deck::Hooks {
 +        connect: power::connect,
 +        watts: power::watts,
 +        last_picture: last_picture::load,
 +    });
++}
++
++/// What becomes of an event that may come from a button of the handheld ([`legion`]).
++pub(crate) enum Pressed {
++    /// It goes its usual way.
++    Nothing,
++    /// A paddle Steam Input hides: this event takes its place.
++    Paddle(SDL_Event),
++    Done,
++}
++
++impl crate::App {
++    /// Called with every event, first of all.
++    pub(crate) fn deck_button_event(&mut self, event: &SDL_Event) -> Pressed {
++        let window = self.window;
++        // SAFETY: the app's window lives as long as the app.
++        let front = || unsafe { SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS != 0 };
++        legion::follow(front, || self.pads.paddles_hidden());
++        // SAFETY: the type says which member of the union is set.
++        let kind = SDL_EventType(unsafe { event.r#type });
++        if !matches!(kind, SDL_EVENT_KEY_DOWN | SDL_EVENT_KEY_UP) {
++            return Pressed::Nothing;
++        }
++        // SAFETY: a key event.
++        let key = unsafe { event.key };
++        let Some(button) = legion::button_of(key.scancode) else {
++            return Pressed::Nothing;
++        };
++        if key.repeat {
++            return Pressed::Done;
++        }
++        match button {
++            legion::Button::Paddle(paddle) => {
++                let event = self.pads.deck_paddle(paddle, key.down, key.timestamp);
++                event.map_or(Pressed::Done, Pressed::Paddle)
++            }
++            legion::Button::Extra(at) => {
++                if let Some((streaming, _)) = self.streaming.as_ref() {
++                    let to = if key.down && !streaming.menu_visible {
++                        nightjar_desktop_config::deck::legion().buttons[at]
++                    } else {
++                        0
++                    };
++                    streaming.session.input(|q| self.pads.deck_button(at, to, q));
++                }
++                Pressed::Done
++            }
++        }
++    }
 +}
 diff --git a/protocol/desktop/src/deck/home_assistant.rs b/protocol/desktop/src/deck/home_assistant.rs
 new file mode 100644
@@ -3779,6 +5137,489 @@ index 0000000..e39e42d
 +        }
 +        assert_eq!(std::fs::read_dir(&home).unwrap().count(), KEEPS);
 +        std::fs::remove_dir_all(&home).unwrap();
++    }
++}
+diff --git a/protocol/desktop/src/deck/legion.rs b/protocol/desktop/src/deck/legion.rs
+new file mode 100644
+index 0000000..324799d
+--- /dev/null
++++ b/protocol/desktop/src/deck/legion.rs
+@@ -0,0 +1,477 @@
++//! The buttons of a Legion Go that reach no program by themselves. Bazzite and SteamOS run InputPlumber,
++//! which shows programs an Xbox Elite pad: M1, M2, Desktop, Page and Legion R have no place on it, and Steam
++//! Input takes the four back buttons away as well. While this app is in front, InputPlumber sends the wanted
++//! ones as rare keys of its own keyboard, which this app reads and keeps from the PC. The profile that was
++//! loaded before comes back once the app is left.
++
++use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
++
++use sdl3_sys::everything::*;
++
++/// A button: InputPlumber's name for it, the key it sends meanwhile, and that key in SDL. The first five are
++/// `deck::LEGION_BUTTONS`, the rest SDL's paddles from [`FIRST_PADDLE`] on. The keys do nothing on a desktop.
++const BUTTONS: [(&str, &str, SDL_Scancode); 9] = [
++    ("LeftStickTouch", "KeyF14", SDL_SCANCODE_F14),
++    ("RightStickTouch", "KeyF15", SDL_SCANCODE_F15),
++    ("Keyboard", "KeyF16", SDL_SCANCODE_F16),
++    ("QuickAccess2", "KeyF17", SDL_SCANCODE_F17),
++    ("QuickAccess", "KeyF18", SDL_SCANCODE_F18),
++    ("RightPaddle1", "KeyF19", SDL_SCANCODE_F19),
++    ("LeftPaddle1", "KeyF24", SDL_SCANCODE_F24),
++    ("RightPaddle2", "KeyHenkan", SDL_SCANCODE_INTERNATIONAL4),
++    ("LeftPaddle2", "KeyMuhenkan", SDL_SCANCODE_INTERNATIONAL5),
++];
++const EXTRAS: usize = 5;
++const FIRST_PADDLE: u8 = 16;
++const PADDLES: u16 = 0b1111 << EXTRAS;
++
++/// A bit for each of [`BUTTONS`]: what the app wants, and what the service sends as keys now.
++static WANTED: AtomicU16 = AtomicU16::new(0);
++static TAKEN: AtomicU16 = AtomicU16::new(0);
++/// This is a Legion Go.
++static HERE: AtomicBool = AtomicBool::new(false);
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(crate) enum Button {
++    /// One of `deck::LEGION_BUTTONS`.
++    Extra(usize),
++    /// A paddle by SDL's number.
++    Paddle(u8),
++}
++
++fn wanted(
++    front: bool,
++    paddles_hidden: bool,
++    legion: &nightjar_desktop_config::deck::Legion,
++) -> u16 {
++    if !front || !legion.take {
++        return 0;
++    }
++    let extras = legion.buttons.iter().enumerate();
++    let extras = extras.fold(0, |all, (at, to)| all | u16::from(*to != 0) << at);
++    extras | if paddles_hidden { PADDLES } else { 0 }
++}
++
++/// Says what is needed now. Called for every event: it costs nothing on another device.
++pub(crate) fn follow(front: impl FnOnce() -> bool, paddles_hidden: impl FnOnce() -> bool) {
++    if !HERE.load(Ordering::Relaxed) {
++        return;
++    }
++    let wanted = wanted(
++        front(),
++        paddles_hidden(),
++        &nightjar_desktop_config::deck::legion(),
++    );
++    if WANTED.swap(wanted, Ordering::AcqRel) != wanted {
++        #[cfg(target_os = "linux")]
++        service::wake();
++    }
++}
++
++/// The button behind a key, while the service sends it as one.
++pub(crate) fn button_of(key: SDL_Scancode) -> Option<Button> {
++    let taken = TAKEN.load(Ordering::Acquire);
++    if taken == 0 {
++        return None;
++    }
++    let at = BUTTONS.iter().position(|(_, _, code)| *code == key)?;
++    (taken & 1 << at != 0).then(|| match at.checked_sub(EXTRAS) {
++        Some(paddle) => Button::Paddle(FIRST_PADDLE + paddle as u8),
++        None => Button::Extra(at),
++    })
++}
++
++#[cfg(not(target_os = "linux"))]
++pub(crate) fn start(_dir: &std::path::Path) {}
++#[cfg(not(target_os = "linux"))]
++pub(crate) fn stop() {}
++#[cfg(target_os = "linux")]
++pub(crate) use service::{start, stop};
++
++/// This app's name for a profile it loaded.
++#[cfg(any(target_os = "linux", test))]
++const PROFILE: &str = "Artemis+";
++
++/// The line starts something new at this depth or above.
++#[cfg(any(target_os = "linux", test))]
++fn depth(line: &str) -> usize {
++    line.len() - line.trim_start().len()
++}
++
++/// `profile`, as InputPlumber writes it, with the buttons of `wanted` sent as keys in place of what it says
++/// of them, and without the devices it asks for: they are there, and asking again would unplug the pad.
++/// None when it does not look as expected.
++#[cfg(any(target_os = "linux", test))]
++fn edited(profile: &str, wanted: u16) -> Option<String> {
++    let mut out: Vec<String> = Vec::new();
++    let lines: Vec<&str> = profile
++        .lines()
++        .filter(|line| !line.trim().is_empty())
++        .collect();
++    let mut at = 0;
++    let mut indent = None;
++    while at < lines.len() {
++        let line = lines[at];
++        // Everything that belongs to this top-level key.
++        let end = (at + 1..lines.len())
++            .find(|&n| depth(lines[n]) == 0 && !lines[n].starts_with("- "))
++            .unwrap_or(lines.len());
++        match line.split_once(':')?.0 {
++            "name" => out.push(format!("name: {PROFILE}")),
++            "target_devices" => {}
++            "mapping" => {
++                let items = &lines[at + 1..end];
++                let own = items.first().map_or(0, |first| depth(first));
++                indent = Some(own);
++                out.push("mapping:".into());
++                let starts: Vec<usize> = (0..items.len())
++                    .filter(|&n| depth(items[n]) == own && items[n].trim_start().starts_with("- "))
++                    .collect();
++                for (n, &from) in starts.iter().enumerate() {
++                    let item = &items[from..starts.get(n + 1).copied().unwrap_or(items.len())];
++                    let source = item.iter().skip_while(|l| !l.contains("source_event:"));
++                    let source = source.take_while(|l| !l.contains("target_events:"));
++                    let button = source
++                        .filter_map(|l| l.trim().strip_prefix("button:"))
++                        .next()
++                        .map(|name| name.trim().trim_matches(['"', '\'']));
++                    let replaced = BUTTONS
++                        .iter()
++                        .enumerate()
++                        .any(|(n, (name, ..))| wanted & 1 << n != 0 && button == Some(name));
++                    if !replaced {
++                        out.extend(item.iter().map(|l| (*l).to_owned()));
++                    }
++                }
++                for (n, (name, key, _)) in BUTTONS.iter().enumerate() {
++                    if wanted & 1 << n != 0 {
++                        out.push(format!(
++                            "{:own$}- {{name: \"{PROFILE} {name}\", source_event: {{gamepad: {{button: {name}}}}}, target_events: [{{keyboard: {key}}}]}}",
++                            ""
++                        ));
++                    }
++                }
++            }
++            _ => out.extend(lines[at..end].iter().map(|l| (*l).to_owned())),
++        }
++        at = end;
++    }
++    indent?;
++    Some(out.join("\n") + "\n")
++}
++
++#[cfg(target_os = "linux")]
++mod service {
++    use super::{BUTTONS, EXTRAS, HERE, PROFILE, TAKEN, WANTED, edited};
++    use nightjar_desktop_config::deck::{Handheld, say, set_handheld};
++    use std::path::{Path, PathBuf};
++    use std::sync::atomic::{AtomicBool, Ordering};
++    use std::sync::{OnceLock, mpsc};
++    use std::time::Duration;
++    use zbus::blocking::{Connection, Proxy, connection::Builder};
++
++    const SERVICE: &str = "org.shadowblip.InputPlumber";
++    /// The Legion Go and Legion Go 2 by the firmware's name.
++    const MODELS: [&str; 3] = ["83E1", "83N0", "83N1"];
++    /// The service forgets a profile when the controllers come back after sleep, so it is asked this often.
++    const LOOK: Duration = Duration::from_secs(5);
++    /// The profile from before, for a start after this app was killed.
++    const BEFORE: &str = "legion-profile.yaml";
++
++    static WAKE: OnceLock<mpsc::SyncSender<()>> = OnceLock::new();
++    static STOP: AtomicBool = AtomicBool::new(false);
++    static DONE: OnceLock<std::sync::Mutex<mpsc::Receiver<()>>> = OnceLock::new();
++
++    pub(super) fn wake() {
++        if let Some(wake) = WAKE.get() {
++            let _ = wake.try_send(());
++        }
++    }
++
++    pub(crate) fn start(dir: &Path) {
++        let model = std::fs::read_to_string("/sys/class/dmi/id/product_name").unwrap_or_default();
++        // For trying it out without the device.
++        let model = std::env::var("ARTEMIS_HANDHELD").unwrap_or(model);
++        if !MODELS.contains(&model.trim()) || WAKE.get().is_some() {
++            return;
++        }
++        let (wake, woken) = mpsc::sync_channel(1);
++        let (done, ended) = mpsc::channel();
++        let before = dir.join(BEFORE);
++        let started = std::thread::Builder::new()
++            .name("artemis-legion".into())
++            .spawn(move || {
++                work(&before, &woken);
++                let _ = done.send(());
++            });
++        if started.is_ok() {
++            let _ = WAKE.set(wake);
++            let _ = DONE.set(ended.into());
++            HERE.store(true, Ordering::Relaxed);
++        }
++    }
++
++    /// Gives the buttons back before the app ends.
++    pub(crate) fn stop() {
++        if HERE.swap(false, Ordering::Relaxed) {
++            WANTED.store(0, Ordering::Release);
++            STOP.store(true, Ordering::Release);
++            wake();
++            if let Some(Ok(done)) = DONE.get().map(|done| done.lock()) {
++                let _ = done.recv_timeout(Duration::from_secs(3));
++            }
++        }
++    }
++
++    fn work(before: &Path, woken: &mpsc::Receiver<()>) {
++        let mut said = String::new();
++        let mut taker = Taker {
++            before: before.to_owned(),
++            device: None,
++        };
++        loop {
++            let wanted = WANTED.load(Ordering::Acquire);
++            let found = taker.apply(wanted);
++            let problem = found
++                .as_ref()
++                .err()
++                .map(ToString::to_string)
++                .unwrap_or_default();
++            if let Err(error) = &found {
++                TAKEN.store(0, Ordering::Release);
++                taker.device = None;
++                set_handheld(Some(Handheld {
++                    name: "Legion Go".into(),
++                    has: [false; EXTRAS],
++                    problem: Some(words(error)),
++                }));
++            }
++            if problem != said {
++                eprintln!(
++                    "nightjar: artemis: Legion Go's buttons: {}",
++                    if problem.is_empty() {
++                        "ready"
++                    } else {
++                        &problem
++                    }
++                );
++                said = problem;
++            }
++            if STOP.load(Ordering::Acquire) {
++                return;
++            }
++            // At rest nothing has to be looked after.
++            let _ = if WANTED.load(Ordering::Acquire) == 0 && found.is_ok() {
++                woken
++                    .recv()
++                    .map_err(|_| mpsc::RecvTimeoutError::Disconnected)
++            } else {
++                woken.recv_timeout(LOOK)
++            };
++        }
++    }
++
++    fn words(error: &zbus::Error) -> String {
++        let text = error.to_string();
++        if text.contains("ServiceUnknown")
++            || text.contains("NameHasNoOwner")
++            || text.contains("NoDevice")
++        {
++            say(
++                "Der Controller-Dienst InputPlumber läuft nicht oder kennt das Gerät nicht.",
++                "The controller service InputPlumber is not running or does not know this device.",
++            )
++            .into()
++        } else if text.contains("AccessDenied")
++            || text.contains("NotAuthorized")
++            || text.contains("not authorized")
++        {
++            say(
++                "Bazzite erlaubt diesem Benutzer nicht, die Tasten umzustellen.",
++                "The system does not let this user change the buttons.",
++            )
++            .into()
++        } else {
++            text
++        }
++    }
++
++    struct Taker {
++        before: PathBuf,
++        device: Option<Proxy<'static>>,
++    }
++
++    impl Taker {
++        /// The Legion Go's controller in the service.
++        fn device(&mut self) -> zbus::Result<&Proxy<'static>> {
++            if self.device.is_none() {
++                self.device = Some(find()?);
++            }
++            Ok(self.device.as_ref().expect("just found"))
++        }
++
++        fn apply(&mut self, wanted: u16) -> zbus::Result<()> {
++            let before = self.before.clone();
++            let device = self.device()?;
++            let has: Vec<String> = device.get_property("Capabilities")?;
++            let has = |name: &str| {
++                has.iter()
++                    .any(|c| c.strip_prefix("Gamepad:Button:") == Some(name))
++            };
++            let known = BUTTONS.iter().enumerate();
++            let known = known.fold(0, |all, (n, (name, ..))| all | u16::from(has(name)) << n);
++            let targets: Vec<String> = device.get_property("TargetCapabilities")?;
++            let keyboard = targets.iter().any(|c| c == "Keyboard:KeyF14");
++            set_handheld(Some(Handheld {
++                name: device.get_property("Name")?,
++                has: std::array::from_fn(|n| known & 1 << n != 0),
++                problem: (!keyboard).then(|| {
++                    say(
++                        "Dem Controller-Dienst fehlt gerade seine Tastatur. Stell den Controller-Typ in Steam auf den Standard zurück.",
++                        "The controller service has no keyboard right now. Set the controller type in Steam back to its default.",
++                    )
++                    .into()
++                }),
++            }));
++            let wanted = if keyboard { wanted & known } else { 0 };
++            let ours = device.get_property::<String>("ProfileName")? == PROFILE;
++            if wanted == 0 {
++                if ours {
++                    give_back(device, &before)?;
++                }
++                TAKEN.store(0, Ordering::Release);
++                return Ok(());
++            }
++            if ours && TAKEN.load(Ordering::Acquire) == wanted {
++                return Ok(());
++            }
++            let profile = if ours {
++                std::fs::read_to_string(&before).map_err(failed)?
++            } else {
++                let profile: String = device.call("GetProfileYaml", &())?;
++                nightjar_desktop_config::config::write_private(&before, profile.as_bytes())
++                    .map_err(failed)?;
++                profile
++            };
++            let edited = edited(&profile, wanted)
++                .ok_or_else(|| zbus::Error::Failure("the profile reads differently".into()))?;
++            device.call::<_, _, ()>("LoadProfileFromYaml", &(edited,))?;
++            TAKEN.store(wanted, Ordering::Release);
++            Ok(())
++        }
++    }
++
++    fn failed(error: std::io::Error) -> zbus::Error {
++        zbus::Error::Failure(error.to_string())
++    }
++
++    /// Loads what was there before this app. Its devices are still there, so they are not asked for.
++    fn give_back(device: &Proxy<'_>, before: &Path) -> zbus::Result<()> {
++        const DEFAULT: &str = "/usr/share/inputplumber/profiles/default.yaml";
++        let Some(profile) = std::fs::read_to_string(before).ok().and_then(|p| {
++            let name = p.lines().find(|line| line.starts_with("name:"))?.to_owned();
++            Some(edited(&p, 0)?.replacen(&format!("name: {PROFILE}"), &name, 1))
++        }) else {
++            return device.call("LoadProfilePath", &(DEFAULT,));
++        };
++        device.call("LoadProfileFromYaml", &(profile,))
++    }
++
++    fn find() -> zbus::Result<Proxy<'static>> {
++        let connection: Connection = Builder::system()?
++            .method_timeout(Duration::from_secs(5))
++            .build()?;
++        let mut last = None;
++        for n in 0..8 {
++            // Asked anew each time: whether the service tells of a changed profile is not certain.
++            let device: Proxy<'static> = zbus::blocking::proxy::Builder::new(&connection)
++                .destination(SERVICE)?
++                .path(format!("/org/shadowblip/InputPlumber/CompositeDevice{n}"))?
++                .interface("org.shadowblip.Input.CompositeDevice")?
++                .cache_properties(zbus::proxy::CacheProperties::No)
++                .build()?;
++            match device.get_property::<String>("Name") {
++                Ok(name) if name.contains("Legion Go") => return Ok(device),
++                Ok(_) => {}
++                Err(error) => {
++                    let text = error.to_string();
++                    // Numbers may have gaps.
++                    if !text.contains("UnknownObject") {
++                        last = Some(error);
++                        break;
++                    }
++                }
++            }
++        }
++        Err(last.unwrap_or_else(|| zbus::Error::Failure("NoDevice".into())))
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use nightjar_desktop_config::deck::Legion;
++
++    /// As InputPlumber 0.86 writes its default profile.
++    const DEFAULT: &str = "version: 1
++kind: DeviceProfile
++name: Default
++target_devices:
++- xbox-elite
++mapping:
++- name: Keyboard
++  source_event:
++    gamepad:
++      button: Keyboard
++  target_events:
++  - gamepad:
++      button: Guide
++  - gamepad:
++      button: North
++- name: LeftTop
++  source_event:
++    gamepad:
++      button: LeftTop
++  target_events:
++  - gamepad:
++      button: LeftPaddle1
++";
++
++    #[test]
++    fn a_wanted_button_loses_what_the_profile_said_and_the_rest_stays() {
++        let edited = edited(DEFAULT, 0b101 | 1 << 6).unwrap();
++        assert!(!edited.contains("North") && !edited.contains("target_devices"));
++        assert!(!edited.contains("xbox-elite"));
++        assert!(edited.contains("name: Artemis+\n") && edited.contains("button: LeftTop\n"));
++        assert!(
++            edited.contains("  - gamepad:\n      button: LeftPaddle1\n"),
++            "{edited}"
++        );
++        for (button, key) in [
++            ("LeftStickTouch", "KeyF14"),
++            ("Keyboard", "KeyF16"),
++            ("LeftPaddle1", "KeyF24"),
++        ] {
++            let line = format!("{{button: {button}}}}}, target_events: [{{keyboard: {key}}}]}}\n");
++            assert!(edited.contains(&line), "{edited}");
++        }
++        assert!(super::edited("nothing here", 1).is_none());
++        assert!(
++            super::edited("version: 1\nmapping: []\n", 1)
++                .unwrap()
++                .contains("KeyF14")
++        );
++    }
++
++    #[test]
++    fn only_buttons_in_use_are_taken_and_only_in_front() {
++        let mut legion = Legion::default();
++        assert_eq!(wanted(true, false, &legion), 0);
++        assert_eq!(wanted(true, true, &legion), PADDLES);
++        legion.buttons[1] = 0x1000;
++        assert_eq!(wanted(true, false, &legion), 0b10);
++        assert_eq!(wanted(false, true, &legion), 0);
++        legion.take = false;
++        assert_eq!(wanted(true, true, &legion), 0);
 +    }
 +}
 diff --git a/protocol/desktop/src/deck/power.rs b/protocol/desktop/src/deck/power.rs
