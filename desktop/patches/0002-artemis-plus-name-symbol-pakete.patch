@@ -6001,7 +6001,7 @@ index 1214b91..6ba98b7 100755
      <message>Authentication is required to forward a USB device to the PC you stream from</message>
      <defaults>
 diff --git a/protocol/desktop/packaging/windows/build-installer.ps1 b/protocol/desktop/packaging/windows/build-installer.ps1
-index 3bb74b8..f78ac83 100644
+index 3bb74b8..c3fe3cd 100644
 --- a/protocol/desktop/packaging/windows/build-installer.ps1
 +++ b/protocol/desktop/packaging/windows/build-installer.ps1
 @@ -84,9 +84,9 @@ if (-not $Smoke) { return }
@@ -6026,7 +6026,7 @@ index 3bb74b8..f78ac83 100644
      if (Test-Path $data) { throw "$data exists on this runner" }
      $dataSetup = $setup
  } else {
-@@ -230,7 +230,7 @@ function Assert-MatchesZip {
+@@ -230,10 +230,10 @@ function Assert-MatchesZip {
  }
  # One Apps & features entry, for this version and folder.
  function Assert-Entry {
@@ -6034,7 +6034,11 @@ index 3bb74b8..f78ac83 100644
 +    $entries = @(Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -eq 'Artemis+' })
      if ($entries.Count -ne 1) { throw "there are $($entries.Count) Nightjar entries in Apps & features" }
      $entry = Get-ItemProperty $uninstallKey
-     if ($entry.DisplayVersion -ne $version -or $entry.Publisher -ne 'RamazanKara' -or -not $entry.DisplayIcon -or "$($entry.InstallLocation)".TrimEnd('\') -ne $dir) {
+-    if ($entry.DisplayVersion -ne $version -or $entry.Publisher -ne 'RamazanKara' -or -not $entry.DisplayIcon -or "$($entry.InstallLocation)".TrimEnd('\') -ne $dir) {
++    if ($entry.DisplayVersion -ne $version -or $entry.Publisher -ne 'Artemis+ (based on Nightjar by RamazanKara)' -or -not $entry.DisplayIcon -or "$($entry.InstallLocation)".TrimEnd('\') -ne $dir) {
+         throw "the uninstall entry is wrong: version '$($entry.DisplayVersion)', publisher '$($entry.Publisher)', icon '$($entry.DisplayIcon)', folder '$($entry.InstallLocation)'"
+     }
+ }
 @@ -342,7 +342,7 @@ try {
      # A stream in another Nightjar (AppMutex, STREAM_MUTEX in self_update.rs): Setup stops before it
      # changes anything and Nightjar comes back. Once the stream has ended the same Setup installs.
